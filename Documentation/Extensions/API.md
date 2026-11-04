@@ -85,3 +85,21 @@ For UI imports, use `install(from:expectedManifest:prepareActivation:healthCheck
 `validatePackage(from:expectedManifest:)` validates trust and exact metadata for local available-package previews. The developer catalog passes only validated bundles to image decoding, with artwork paths constrained to the bundle's resource directory. Display-only metadata from broken records has no artwork authority.
 
 Catalog replay protection is persisted separately from the replaceable signed-cache file as a `.highwater` sidecar containing the authenticated sequence and payload digest. A damaged cache or a retired cache-signing key can be replaced by a fresh authenticated feed response without resetting this accepted sequence. A damaged high-water record fails closed. Legacy valid caches establish the sidecar when read; an already unreadable legacy cache cannot supply an otherwise unrecorded historical sequence.
+
+## Audio presentation
+
+`FeatureDescriptor.section` optionally places a feature in Audio or Controls.
+`groupID` optionally groups related editors into one section. These are visual
+hints only and never change access, support, device identity or command routing.
+An absent hint uses the host's common-feature and editor defaults; an unknown
+future section is ignored by older hosts.
+
+Equalizer descriptors belong in Audio, including provider-specific equalizers.
+Use `groupID: CommonFeature.equalizer` for a preset selector, editable bands and
+additional EQ properties such as Clear Bass. Extra numeric properties remain
+sliders beneath the graph. Supply actual center frequencies in `frequencyHz`
+when known, along with the device's gain bounds, step and unit. Unknown center
+frequencies retain named evenly spaced bands; the host must not invent Hz or dB.
+Preset-only devices retain their advertised selector without simulated editable
+bands. A drawn interpolation connects band settings; it is not a measured
+acoustic frequency response.

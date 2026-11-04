@@ -552,5 +552,5 @@
   ],
   "protocolSelection" : "MDR V2 if the device exposes 956c7b26-d49a-4ba8-b03f-b17d393cb6e2, else V1 if it exposes 96cc203e-5068-46ad-b32d-e316f5e069ba; otherwise no channel is opened",
   "schema" : "provider-support-matrix/1",
-  "version" : "0.1.1"
+  "version" : "0.1.2"
 }

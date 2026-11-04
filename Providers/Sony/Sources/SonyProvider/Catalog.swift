@@ -21,7 +21,7 @@ public struct SonyModel: Sendable, Equatable {
 public enum Catalog {
     public static let extensionID = "com.kshmlg.extension.sony-headphones"
     public static let publisherID = "com.kshmlg"
-    public static let version = ExtensionVersion(0, 1, 1)
+    public static let version = ExtensionVersion(0, 1, 2)
     public static let executable = "SonyHeadphonesExtension"
     public static let v1FamilyID = "sony.mdr-v1-family"
     public static let v2FamilyID = "sony.mdr-v2-family"

@@ -223,6 +223,7 @@
           "gestures" : [
 
           ],
+          "groupID" : "common.equalizer",
           "id" : "common.equalizer",
           "name" : "Equalizer",
           "noiseModes" : [
@@ -231,6 +232,7 @@
           "requiresFeatures" : [
 
           ],
+          "section" : "audio",
           "verification" : "experimental"
         },
         {
@@ -420,6 +422,7 @@
           "gestures" : [
 
           ],
+          "groupID" : "common.equalizer",
           "id" : "common.equalizer",
           "name" : "Equalizer",
           "noiseModes" : [
@@ -428,6 +431,7 @@
           "requiresFeatures" : [
 
           ],
+          "section" : "audio",
           "verification" : "experimental"
         },
         {
@@ -656,6 +660,7 @@
           "gestures" : [
 
           ],
+          "groupID" : "common.equalizer",
           "id" : "common.equalizer",
           "name" : "Equalizer",
           "noiseModes" : [
@@ -664,6 +669,7 @@
           "requiresFeatures" : [
 
           ],
+          "section" : "audio",
           "verification" : "experimental"
         },
         {
@@ -892,6 +898,7 @@
           "gestures" : [
 
           ],
+          "groupID" : "common.equalizer",
           "id" : "common.equalizer",
           "name" : "Equalizer",
           "noiseModes" : [
@@ -900,6 +907,7 @@
           "requiresFeatures" : [
 
           ],
+          "section" : "audio",
           "verification" : "experimental"
         },
         {
@@ -1098,6 +1106,7 @@
           "gestures" : [
 
           ],
+          "groupID" : "common.equalizer",
           "id" : "common.equalizer",
           "name" : "Equalizer",
           "noiseModes" : [
@@ -1106,6 +1115,7 @@
           "requiresFeatures" : [
 
           ],
+          "section" : "audio",
           "verification" : "experimental"
         },
         {
@@ -1338,6 +1348,7 @@
           "gestures" : [
 
           ],
+          "groupID" : "common.equalizer",
           "id" : "common.equalizer",
           "name" : "Equalizer",
           "noiseModes" : [
@@ -1346,6 +1357,7 @@
           "requiresFeatures" : [
 
           ],
+          "section" : "audio",
           "verification" : "experimental"
         },
         {
@@ -1548,6 +1560,7 @@
           "gestures" : [
 
           ],
+          "groupID" : "common.equalizer",
           "id" : "common.equalizer",
           "name" : "Equalizer",
           "noiseModes" : [
@@ -1556,6 +1569,7 @@
           "requiresFeatures" : [
 
           ],
+          "section" : "audio",
           "verification" : "experimental"
         },
         {
@@ -1788,6 +1802,7 @@
           "gestures" : [
 
           ],
+          "groupID" : "common.equalizer",
           "id" : "common.equalizer",
           "name" : "Equalizer",
           "noiseModes" : [
@@ -1796,6 +1811,7 @@
           "requiresFeatures" : [
 
           ],
+          "section" : "audio",
           "verification" : "experimental"
         },
         {
@@ -2028,6 +2044,7 @@
           "gestures" : [
 
           ],
+          "groupID" : "common.equalizer",
           "id" : "common.equalizer",
           "name" : "Equalizer",
           "noiseModes" : [
@@ -2036,6 +2053,7 @@
           "requiresFeatures" : [
 
           ],
+          "section" : "audio",
           "verification" : "experimental"
         },
         {
@@ -2241,6 +2259,6 @@
   "version" : {
     "major" : 0,
     "minor" : 1,
-    "patch" : 1
+    "patch" : 2
   }
 }

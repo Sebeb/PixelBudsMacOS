@@ -200,3 +200,17 @@ clean-machine validation.
 See [the SDK API](Documentation/Extensions/API.md) for concrete messages and
 installer APIs, and [manufacturer coverage](Reference/MANUFACTURER_SUPPORT.md)
 for model/protocol evidence and licensing boundaries.
+
+## Equalizer and optional spectrum
+
+The Audio pane groups equalizer presets, a shared band graph and related numeric
+properties from neutral descriptors. Providers may declare optional section and
+group metadata without introducing manufacturer branches in the host. Node edits
+preview locally and send a completed value after the gesture ends. Device reports
+remain canonical, and device/session changes discard drafts.
+
+The optional system-audio spectrum is host-owned analysis, independent of device
+commands and provider protocols. It requires an explicit start and macOS audio
+capture permission. It does not apply software EQ, route audio or capture the
+microphone. It represents system output before headphone hardware processing,
+not an acoustic measurement or proof of the headphone's actual response.
