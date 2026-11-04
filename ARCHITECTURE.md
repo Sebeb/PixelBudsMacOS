@@ -374,8 +374,12 @@ maximum sizes. Each hosting controller disables automatic fitting-size updates
 and declares the same preferred content size to prevent tab-switch geometry
 changes.
 
-`StatusDisplay` renders native monochrome template symbols in left-bud, case,
-right-bud order. Each component appears only when the current connected session
+`StatusDisplay` renders hand-authored Pixel Buds Pro 2 SVG templates in left-bud,
+case, right-bud order. The white-on-transparent vectors depict mirrored stemless
+buds with round touch surfaces and small eartips/wings, plus an open oval case.
+AppKit loads the SVGs directly from flat app resources (or the SwiftPM bundle in
+tests), sizes them to 18 points, and applies native template tinting. Colored-dot
+composites tint the same vector alpha masks to the current label color. Each component appears only when the current connected session
 reports a known battery state for it. This means reported availability, not
 independent Bluetooth connectivity: the protocol exposes no per-component link
 state. In-case buds may appear, and case telemetry may remain reported while the
@@ -396,4 +400,5 @@ template composites keep native menu-bar tinting. A bitmap regression test check
 that non-template glyph pixels remain light in dark appearance and dark in light
 appearance.
 `StatusDisplayTests` covers unknown telemetry, zero-percent availability,
-component ordering, single-bud readings, and distinct noise-control symbols.
+component ordering, single-bud readings, SVG loading and rendering, native
+noise-control symbol availability, and distinct noise-control symbols.

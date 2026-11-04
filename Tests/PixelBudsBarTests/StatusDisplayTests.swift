@@ -7,7 +7,9 @@ final class StatusDisplayTests: XCTestCase {
         for (appearanceName, expectsLightGlyph) in [(NSAppearance.Name.darkAqua, true), (.aqua, false)] {
             let appearance = NSAppearance(named: appearanceName)!
             appearance.performAsCurrentDrawingAppearance {
-                let image = StatusDisplay.image(components: [], mode: .hidden, noiseSymbol: nil, dot: .systemBlue)
+                let components = StatusDisplay.components(left: 70, leftKnown: true, right: nil, rightKnown: false,
+                                                          caseLevel: nil, caseKnown: false)
+                let image = StatusDisplay.image(components: components, mode: .hidden, noiseSymbol: nil, dot: .systemBlue)
                 XCTAssertFalse(image.isTemplate)
                 let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(image.size.width),
                                               pixelsHigh: 18, bitsPerSample: 8, samplesPerPixel: 4,
@@ -37,7 +39,26 @@ final class StatusDisplayTests: XCTestCase {
     func testRenderedSymbolsExist() {
         let components = StatusDisplay.components(left: 10, leftKnown: true, right: 20, rightKnown: true,
                                                   caseLevel: 30, caseKnown: true)
-        let names = components.map(\.symbol) + ["headphones"] +
+        for component in components {
+            let image = StatusDisplay.componentImage(named: component.assetName)
+            XCTAssertNotNil(image, component.assetName)
+            XCTAssertTrue(image?.isValid == true, component.assetName)
+            XCTAssertTrue(image?.isTemplate == true, component.assetName)
+            XCTAssertEqual(image?.size, NSSize(width: 18, height: 18))
+            let raster = image?.cgImage(forProposedRect: nil, context: nil, hints: nil)
+            XCTAssertNotNil(raster, component.assetName)
+            if let raster {
+                let bitmap = NSBitmapImageRep(cgImage: raster)
+                var opaquePixels = 0
+                for x in 0..<bitmap.pixelsWide {
+                    for y in 0..<bitmap.pixelsHigh where bitmap.colorAt(x: x, y: y)!.alphaComponent > 0.8 {
+                        opaquePixels += 1
+                    }
+                }
+                XCTAssertGreaterThan(opaquePixels, 10, component.assetName)
+            }
+        }
+        let names = ["headphones", "exclamationmark.circle"] +
             [StatusDisplay.noiseSymbol(.off), StatusDisplay.noiseSymbol(.active),
              StatusDisplay.noiseSymbol(.aware), StatusDisplay.noiseSymbol(.adaptive)].compactMap { $0 }
         for name in names {
@@ -60,7 +81,7 @@ final class StatusDisplayTests: XCTestCase {
     func testSingleComponentAndMissingCase() {
         let components = StatusDisplay.components(left: nil, leftKnown: false, right: 42, rightKnown: true,
                                                   caseLevel: nil, caseKnown: false)
-        XCTAssertEqual(components.map(\.symbol), ["earbud.right"])
+        XCTAssertEqual(components.map(\.assetName), ["PixelBudRight"])
     }
 
     func testEveryNoiseModeHasDistinctSymbol() {
