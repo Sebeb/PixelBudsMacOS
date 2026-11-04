@@ -155,7 +155,31 @@ final class StatusDisplayTests: XCTestCase {
     func testSingleComponentAndMissingCase() {
         let components = StatusDisplay.components(left: nil, leftKnown: false, right: 42, rightKnown: true,
                                                   caseLevel: nil, caseKnown: false)
-        XCTAssertEqual(components.map(\.assetName), ["PixelBudRight"])
+        XCTAssertEqual(components.map(\.assetName), ["PixelBudUnknownLeft"])
+    }
+
+    func testVerifiedHardwareUsesInwardBudsAndSharedCase() {
+        let families: [(UInt32, String, String)] = [
+            (10999712, "PixelBudGen1", "PixelBudsCase"),
+            (12934265, "PixelBud", "PixelBudsCase"),
+            (9895602, "PixelBud2020", "PixelBudsCase"),
+            (7441431, "PixelBudWing", "PixelBudsCase")
+        ]
+        for (id, bud, caseUnit) in families {
+            let components = StatusDisplay.components(left: 70, leftKnown: true, right: 80, rightKnown: true,
+                caseLevel: 90, caseKnown: true, artwork: DeviceArtwork.find(id))
+            XCTAssertEqual(components.map(\.assetName), [bud + "Right", caseUnit, bud + "Left"])
+            XCTAssertEqual(components.map(\.label), ["Left", "Case", "Right"])
+            XCTAssertEqual(components.map(\.level), [70, 90, 80])
+            for component in components {
+                let image = StatusDisplay.componentImage(named: component.assetName)
+                XCTAssertTrue(image?.isTemplate == true, component.assetName)
+                XCTAssertNotNil(image?.cgImage(forProposedRect: nil, context: nil, hints: nil), component.assetName)
+            }
+        }
+        XCTAssertEqual(StatusDisplay.deviceIcons(model: .gen1).caseUnit, "PixelBudsCase")
+        XCTAssertEqual(StatusDisplay.deviceIcons(model: .gen2).left, "PixelBudRight")
+        XCTAssertEqual(StatusDisplay.deviceIcons(model: .unknown).left, "PixelBudUnknownRight")
     }
 
     func testSharedNoiseModeMappingAndSVGRendering() {
@@ -272,7 +296,7 @@ final class DeviceDisplayStateTests: XCTestCase {
         XCTAssertEqual(BudsConnection.Model.from(productID: 0x3004), .gen1)
         XCTAssertEqual(BudsConnection.Model.from(productID: nil), .unknown)
         let components = StatusDisplay.components(left: 40, leftKnown: true, right: 50, rightKnown: true, caseLevel: nil, caseKnown: false, model: .gen1)
-        XCTAssertEqual(components.map(\.assetName), ["PixelBudGen1Left", "PixelBudGen1Right"])
+        XCTAssertEqual(components.map(\.assetName), ["PixelBudGen1Right", "PixelBudGen1Left"])
         for component in components {
             XCTAssertNotNil(StatusDisplay.componentImage(named: component.assetName)?.cgImage(forProposedRect: nil, context: nil, hints: nil))
         }

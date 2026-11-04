@@ -493,8 +493,19 @@ remains the sole live battery source. No second runtime subscription is opened.
 Find and Settings remain available as appropriate; ring requires current GFPS
 availability. The contextual menu retains Quit and manual Reconnect.
 
-`StatusDisplay` uses distinct SVG silhouettes for original Pixel Buds Pro and
-Pixel Buds Pro 2. Cached SDP Device ID records identify Google vendor `0x00E0`
+`StatusDisplay` uses distinct SVG silhouettes for original Pixel Buds Pro,
+Pixel Buds Pro 2, Pixel Buds (2020), and A-Series.
+The silhouettes follow the official Fast Pair component images, retaining their
+tip angles and shell orientation. The left and right images are swapped so tips
+point inward, while battery readings and labels retain their physical identity.
+Each ear tip sits behind an intact housing silhouette. A mask clips only the
+tip against an expanded housing outline, leaving transparent clearance on the
+tip side of their overlap without cutting into the body. Accent-color seams, microphone
+and vent cutouts are omitted. All families share the original
+open-case symbol. Verified artwork identity
+selects the physical family independently of Maestro feature support; unknown
+hardware uses neutral earbud outlines. The empty status item uses the same case
+symbol. Cached SDP Device ID records identify Google vendor `0x00E0`
 with product `0x3004` (Pro) or `0x3005` (Pro 2), including while disconnected.
 Missing or unrecognized product IDs keep the model explicitly unknown; personal
 names and class of device do not establish generation. Cached readings remain in

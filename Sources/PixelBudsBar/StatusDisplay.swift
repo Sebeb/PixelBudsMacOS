@@ -70,21 +70,52 @@ enum StatusDisplay {
         let level: Int32
     }
 
+    struct DeviceIcons {
+        let left: String
+        let caseUnit: String
+        let right: String
+    }
+
+    static func deviceIcons(model: BudsConnection.Model, artwork: DeviceArtwork? = nil) -> DeviceIcons {
+        let bud: String
+        // Older winged models share a functional .unknown classification, but
+        // verified Fast Pair identity still establishes their physical shape.
+        switch artwork?.name ?? model.displayName {
+        case "Pixel Buds Pro":
+            bud = "PixelBudGen1"
+        case "Pixel Buds Pro 2":
+            bud = "PixelBud"
+        case "Pixel Buds":
+            bud = "PixelBud2020"
+        case "Pixel Buds A-Series":
+            bud = "PixelBudWing"
+        default:
+            bud = "PixelBudUnknown"
+        }
+        // Swap only the artwork so tips face inward; battery identity stays physical.
+        return DeviceIcons(left: bud + "Right", caseUnit: "PixelBudsCase", right: bud + "Left")
+    }
+
     // Battery state is the available presence signal. Placement alone cannot
     // establish component connectivity, and zero is a valid reported level.
     static func components(left: Int32?, leftKnown: Bool, right: Int32?, rightKnown: Bool,
                            caseLevel: Int32?, caseKnown: Bool, model: BudsConnection.Model = .unknown,
+                           artwork: DeviceArtwork? = nil,
                            leftAvailable: Bool = true, rightAvailable: Bool = true, caseAvailable: Bool = true) -> [Component] {
         var result: [Component] = []
-        if leftKnown, leftAvailable, let left { result.append(Component(label: "Left", assetName: model == .gen1 ? "PixelBudGen1Left" : "PixelBudLeft", level: left)) }
-        if caseKnown, caseAvailable, let caseLevel { result.append(Component(label: "Case", assetName: "PixelBudsCase", level: caseLevel)) }
-        if rightKnown, rightAvailable, let right { result.append(Component(label: "Right", assetName: model == .gen1 ? "PixelBudGen1Right" : "PixelBudRight", level: right)) }
+        let icons = deviceIcons(model: model, artwork: artwork)
+        if leftKnown, leftAvailable, let left { result.append(Component(label: "Left", assetName: icons.left, level: left)) }
+        if caseKnown, caseAvailable, let caseLevel { result.append(Component(label: "Case", assetName: icons.caseUnit, level: caseLevel)) }
+        if rightKnown, rightAvailable, let right { result.append(Component(label: "Right", assetName: icons.right, level: right)) }
         return result
     }
 
     private static let componentImages: [String: NSImage] = {
         var images: [String: NSImage] = [:]
-        for name in ["PixelBudLeft", "PixelBudsCase", "PixelBudRight", "PixelBudGen1Left", "PixelBudGen1Right"] {
+        for name in ["PixelBudLeft", "PixelBudsCase", "PixelBudRight", "PixelBudGen1Left", "PixelBudGen1Right",
+                     "PixelBudWingLeft", "PixelBudWingRight",
+                     "PixelBud2020Left", "PixelBud2020Right",
+                     "PixelBudUnknownLeft", "PixelBudUnknownRight"] {
             let url = Bundle.main.url(forResource: name, withExtension: "svg")
                 ?? Bundle.module.url(forResource: name, withExtension: "svg")!
             let image = NSImage(contentsOf: url)!

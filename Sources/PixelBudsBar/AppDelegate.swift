@@ -178,9 +178,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     private func observeModel() {
         Publishers
-            .CombineLatest(model.$snapshot, model.$connectionState)
+            .CombineLatest3(model.$snapshot, model.$connectionState, model.$lastKnown)
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] _, _ in self?.refreshStatusItem() }
+            .sink { [weak self] _, _, _ in self?.refreshStatusItem() }
             .store(in: &cancellables)
 
         // Funnel each new snapshot into the low-battery notifier. Distinct
@@ -249,10 +249,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         guard let button = statusItem?.button else { return }
         let connected = model.connectionState == .connected
         let display = model.lastKnown
+        let artwork = DeviceArtwork.resolved(reported: display?.reportedModelID,
+                                             selected: display?.selectedArtworkID, model: display?.model ?? .unknown)
         let components = StatusDisplay.components(
             left: display?.leftBattery, leftKnown: display?.leftBattery != nil,
             right: display?.rightBattery, rightKnown: display?.rightBattery != nil,
             caseLevel: display?.caseBattery, caseKnown: display?.caseBattery != nil, model: display?.model ?? .unknown,
+            artwork: artwork,
             leftAvailable: connected && model.snapshot?.leftBatteryKnown == true,
             rightAvailable: connected && model.snapshot?.rightBatteryKnown == true,
             caseAvailable: connected && model.snapshot?.caseChargingKnown == true
