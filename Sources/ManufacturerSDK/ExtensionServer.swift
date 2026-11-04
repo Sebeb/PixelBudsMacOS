@@ -1,4 +1,5 @@
 import Foundation
+import Darwin
 import HeadphoneCore
 import ExtensionProtocol
 
@@ -47,7 +48,11 @@ public actor ExtensionServer {
         let arguments = CommandLine.arguments
         guard let index = arguments.firstIndex(of: "--extension-instance"), arguments.indices.contains(index + 1),
               let instance = UUID(uuidString: arguments[index + 1]) else { throw IPCError.incompatible }
-        let peer = PipePeer(input: .standardInput, output: .standardOutput, instanceID: instance)
+        let peer = PipePeer(input: .standardInput, output: .standardOutput, instanceID: instance, onClose: {
+            // A trusted provider can still wedge during cleanup. Host pipe EOF must
+            // bound the executable lifetime even if its cleanup never returns.
+            DispatchQueue.global().asyncAfter(deadline: .now() + 2) { exit(0) }
+        })
         let server = ExtensionServer(manifest: manifest, provider: provider, peer: peer)
         await server.run()
     }
@@ -80,9 +85,15 @@ public actor ExtensionServer {
             if let session { await provider.close(session) }
             session = request.context
             await peer.setSession(request.context, preservingRequest: message.id)
-            let snapshot = try await provider.open(request, client: ExtensionClient(peer: peer, context: request.context))
-            guard session == request.context, snapshot.context == request.context else { throw IPCError.staleSession }
-            return try JSONEncoder().encode(snapshot)
+            do {
+                let snapshot = try await provider.open(request, client: ExtensionClient(peer: peer, context: request.context))
+                guard session == request.context, snapshot.context == request.context else { throw IPCError.staleSession }
+                return try JSONEncoder().encode(snapshot)
+            } catch {
+                await provider.close(request.context)
+                if session == request.context { session = nil }
+                throw error
+            }
         case WireMethod.closeSession:
             guard let context = message.context, context == session else { throw IPCError.staleSession }
             await provider.close(context)

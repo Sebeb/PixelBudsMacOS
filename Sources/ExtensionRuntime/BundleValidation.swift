@@ -1,4 +1,5 @@
 import Foundation
+import Darwin
 import Security
 import HeadphoneCore
 
@@ -134,6 +135,9 @@ public struct ReleaseBundleTrust: BundleTrustVerifier {
         DispatchQueue.global().async { assessment.waitUntilExit(); completed.signal() }
         if completed.wait(timeout: .now() + 30) == .timedOut {
             assessment.terminate()
+            DispatchQueue.global().asyncAfter(deadline: .now() + 1) {
+                if assessment.isRunning { kill(assessment.processIdentifier, SIGKILL) }
+            }
             throw InstallationError.signatureRejected
         }
         guard assessment.terminationStatus == 0 else { throw InstallationError.signatureRejected }

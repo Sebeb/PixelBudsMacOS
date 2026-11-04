@@ -94,12 +94,13 @@ public struct WireEnvelope: Codable, Sendable {
     public var revision: UInt64?
     public var payload: Data
     public var error: String?
+    public var errorCode: String?
     public init(version: Int = 1, instanceID: UUID, context: SessionContext? = nil,
                 id: UUID = UUID(), kind: Kind, method: String, deadline: Date? = nil,
-                revision: UInt64? = nil, payload: Data = Data(), error: String? = nil) {
+                revision: UInt64? = nil, payload: Data = Data(), error: String? = nil, errorCode: String? = nil) {
         self.version = version; self.instanceID = instanceID; self.context = context
         self.id = id; self.kind = kind; self.method = method; self.deadline = deadline
-        self.revision = revision; self.payload = payload; self.error = error
+        self.revision = revision; self.payload = payload; self.error = error; self.errorCode = errorCode
     }
     public func decode<T: Decodable>(_ type: T.Type) throws -> T { try JSONDecoder().decode(type, from: payload) }
 }

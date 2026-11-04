@@ -30,6 +30,8 @@ final class ContractTests: XCTestCase {
         XCTAssertThrowsError(try compatibility.negotiate(manifest))
         manifest.requiredServices = []; manifest.protocolVersions = [2]
         XCTAssertThrowsError(try compatibility.negotiate(manifest))
+        XCTAssertTrue(MatchRule(modelID: "test", manufacturerID: "00E0", productID: "300A", serviceIDs: ["ABC-DEF"])
+            .matches(.init(id: "test", name: "Personal name", manufacturerID: "00e0", productID: "300a", serviceIDs: ["abc-def"])))
         XCTAssertFalse(MatchRule(modelID: "test").matches(.init(id: "1", name: "Pixel Buds")))
     }
     func testFragmentedCoalescedFramesAndSizeRejection() throws {
@@ -87,10 +89,10 @@ final class ContractTests: XCTestCase {
 let compatibility = HostCompatibility(version: .init(1, 0, 0), osVersion: .init(14, 0, 0), architecture: "arm64")
 func fixtureManifest() -> ExtensionManifest {
     .init(id: "org.example.fixture", publisherID: "fixture", name: "Fixture", version: .init(1, 0, 0),
-          executable: "Fixture", models: [.init(id: "fixture.headset", manufacturer: "Fixture", name: "Test Headset",
+          transportServices: ["fixture.service"], executable: "Fixture", models: [.init(id: "fixture.headset", manufacturer: "Fixture", name: "Test Headset",
           verification: .untested, components: [.init(id: "headset", role: .headset, name: "Headset")], features: [])])
 }
-func launchFixture() async throws -> ExtensionProcess {
+func launchFixture(broker: (any HostTransportBroker)? = nil) async throws -> ExtensionProcess {
     let executable = Bundle(for: ContractTests.self).bundleURL.deletingLastPathComponent().appendingPathComponent("ExtensionFixture")
-    return try await ExtensionProcess.launch(executable: executable, manifest: fixtureManifest(), compatibility: compatibility)
+    return try await ExtensionProcess.launch(executable: executable, manifest: fixtureManifest(), compatibility: compatibility, broker: broker)
 }
