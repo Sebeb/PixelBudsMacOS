@@ -54,6 +54,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
 
+        let menu = NSMenu()
+        let applicationItem = NSMenuItem()
+        let applicationMenu = NSMenu()
+        let settingsItem = NSMenuItem(title: "Settings…", action: #selector(menuOpenSettings), keyEquivalent: ",")
+        settingsItem.target = self
+        applicationMenu.addItem(settingsItem)
+        applicationMenu.addItem(.separator())
+        applicationMenu.addItem(withTitle: "Quit Pixel Buds Bar", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        applicationItem.submenu = applicationMenu
+        menu.addItem(applicationItem)
+        NSApp.mainMenu = menu
+
         configureStatusItem()
         configurePopover()
         observeModel()
@@ -81,14 +93,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             object: nil,
             queue: .main
         ) { [weak self] _ in
-            // `queue: .main` guarantees we're on the main queue at runtime,
-            // but the closure type itself is nonisolated. Assume isolation
-            // so the call into our @MainActor method type-checks without an
-            // extra Task hop.
-            MainActor.assumeIsolated {
-                self?.openSettings()
-            }
+            // Defer presentation until the SwiftUI button action has returned
+            // before closing its popover and changing activation policy.
+            Task { @MainActor in self?.openSettings() }
         }
+
+        NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.refreshStatusItem() }
+            .store(in: &cancellables)
 
         // Launch UX: pop the popover so battery / connection state are
         // immediately visible. Two subtleties make this trickier than a
@@ -200,23 +213,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     private func refreshStatusItem() {
         guard let button = statusItem?.button else { return }
-        if case .error = model.connectionState {
-            button.image = NSImage(systemSymbolName: "exclamationmark.circle",
-                                   accessibilityDescription: "Pixel Buds — error")
-            button.title = ""
-        } else {
-            // ANC badge: only show a colored dot when ANC is actively doing
-            // something. For Off/Unknown we keep the plain template so the
-            // icon still inverts on click and follows label color naturally.
-            let ancBadge = Self.ancBadgeColor(for: model.snapshot?.anc)
-            let lowBattery = Self.hasLowBattery(snapshot: model.snapshot)
-            button.image = Self.budsIcon(ancBadge: ancBadge, lowBattery: lowBattery)
-            if let pct = model.menuBarBatteryPercent {
-                button.title = " \(pct)%"
-            } else {
-                button.title = ""
-            }
+        let connected = model.connectionState == .connected
+        let snapshot = connected ? model.snapshot : nil
+        let components = StatusDisplay.components(
+            left: snapshot?.leftBattery, leftKnown: snapshot?.leftBatteryKnown == true,
+            right: snapshot?.rightBattery, rightKnown: snapshot?.rightBatteryKnown == true,
+            caseLevel: snapshot?.caseBattery, caseKnown: snapshot?.caseChargingKnown == true
+        )
+        let mode = StatusBatteryMode(rawValue: UserDefaults.standard.string(forKey: StatusDisplay.batteryKey) ?? "") ?? .percentage
+        let symbols = UserDefaults.standard.object(forKey: StatusDisplay.noiseKey) as? Bool ?? true
+        button.image = StatusDisplay.image(components: components, mode: mode,
+                                          noiseSymbol: symbols ? StatusDisplay.noiseSymbol(snapshot?.anc) : nil,
+                                          dot: symbols ? nil : Self.ancBadgeColor(for: snapshot?.anc))
+        button.title = ""
+        var description = "Pixel Buds"
+        switch model.connectionState {
+        case .idle: description += ", disconnected"
+        case .connecting: description += ", connecting"
+        case .error(let error): description += ", " + error
+        case .connected: break
         }
+        description += components.map { ", \($0.label) \($0.level)%" }.joined()
+        button.toolTip = description
+        button.setAccessibilityLabel(description)
     }
 
     private static func ancBadgeColor(for state: MaestroPw_AncState?) -> NSColor? {
@@ -226,21 +245,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         case .adaptive: return .systemPurple
         default:        return nil
         }
-    }
-
-    /// True when any non-charging source (left, right, case) is at or below
-    /// the same threshold the notifier uses (15%). We deliberately skip a bud
-    /// that's actively charging — same reasoning as LowBatteryNotifier: the
-    /// user just docked it, surfacing a "low" indicator is noise.
-    private static func hasLowBattery(snapshot: BudsViewModel.BudsSnapshot?) -> Bool {
-        guard let s = snapshot else { return false }
-        let threshold: Int32 = 15
-        if !s.leftCharging && s.leftBattery > 0 && s.leftBattery <= threshold { return true }
-        if !s.rightCharging && s.rightBattery > 0 && s.rightBattery <= threshold { return true }
-        if s.caseChargingKnown && !s.caseCharging && s.caseBattery > 0 && s.caseBattery <= threshold {
-            return true
-        }
-        return false
     }
 
     // MARK: - Popover lifecycle
@@ -360,7 +364,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             let controller = NSHostingController(
                 rootView: SettingsView(model: model, loginItem: loginItem)
             )
-            controller.sizingOptions = .preferredContentSize
+            // The resizable split view takes its size from the window, avoiding
+            // a preferred-size feedback loop between AppKit and SwiftUI.
+            controller.sizingOptions = []
 
             // Build the window explicitly so size + style mask are guaranteed,
             // rather than relying on NSWindow(contentViewController:) defaults.
@@ -385,6 +391,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             model.acquireConnection()
             settingsHoldsConnection = true
         }
+        popover.performClose(nil)
         // Accessory apps don't bring windows to front via .activate alone;
         // temporarily switch to .regular so the OS treats the settings window
         // as a real app window. We flip back to .accessory on close.
@@ -407,89 +414,4 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
     }
 
-    // MARK: - Resources
-
-    private static let iconSize = NSSize(width: 18, height: 18)
-
-    /// Raw template glyph loaded once from the resource bundle. Kept as a
-    /// template image so it follows the menu bar tint when used without a
-    /// badge (Off/Unknown ANC).
-    private static let budsTemplate: NSImage? = {
-        for bundle in [Bundle.main, Bundle.module] {
-            if let url = bundle.url(forResource: "BudsTemplate", withExtension: "png"),
-               let img = NSImage(contentsOf: url) {
-                img.size = iconSize
-                img.isTemplate = true
-                return img
-            }
-        }
-        return nil
-    }()
-
-    /// Compose the menu-bar icon with optional badges:
-    /// - `ancBadge`: bottom-right colored dot reflecting current ANC state.
-    /// - `lowBattery`: top-right red dot when any source is below the
-    ///   notifier's threshold. Stays visible regardless of the popover state.
-    /// When neither badge is set, returns the bare template so AppKit keeps
-    /// handling tinting and click-inversion natively.
-    private static func budsIcon(ancBadge: NSColor?, lowBattery: Bool) -> NSImage? {
-        guard let template = budsTemplate else { return nil }
-        if ancBadge == nil && !lowBattery { return template }
-
-        let size = iconSize
-        let composite = NSImage(size: size, flipped: false) { rect in
-            // 1. Paint the whole rect with the foreground color, then mask
-            //    to the template's alpha. This effectively tints the glyph.
-            NSColor.labelColor.setFill()
-            rect.fill()
-            template.draw(in: rect,
-                          from: .zero,
-                          operation: .destinationIn,
-                          fraction: 1.0)
-
-            // 2. Draw each badge in its own corner. The halo punch + colored
-            //    fill pattern is identical for both — only the corner differs.
-            let dotSize: CGFloat = 7
-            let inset: CGFloat = 0.5
-            if let badge = ancBadge {
-                let dotRect = NSRect(
-                    x: rect.maxX - dotSize - inset,
-                    y: rect.minY + inset,
-                    width: dotSize,
-                    height: dotSize
-                )
-                drawBadgeDot(in: dotRect, color: badge)
-            }
-            if lowBattery {
-                let dotRect = NSRect(
-                    x: rect.maxX - dotSize - inset,
-                    y: rect.maxY - dotSize - inset,
-                    width: dotSize,
-                    height: dotSize
-                )
-                drawBadgeDot(in: dotRect, color: .systemRed)
-            }
-            return true
-        }
-        composite.size = size
-        // Re-render on every draw so labelColor tracks appearance changes
-        // (light/dark mode, accessibility tint) without us having to observe.
-        composite.cacheMode = .never
-        composite.isTemplate = false
-        return composite
-    }
-
-    /// Punch a transparent halo + fill a colored dot. Shared by the ANC and
-    /// low-battery badges so they look consistent when both are visible.
-    private static func drawBadgeDot(in dotRect: NSRect, color: NSColor) {
-        let haloRect = dotRect.insetBy(dx: -1.5, dy: -1.5)
-        NSColor.clear.setFill()
-        let halo = NSBezierPath(ovalIn: haloRect)
-        NSGraphicsContext.current?.cgContext.setBlendMode(.clear)
-        halo.fill()
-        NSGraphicsContext.current?.cgContext.setBlendMode(.normal)
-
-        color.setFill()
-        NSBezierPath(ovalIn: dotRect).fill()
-    }
 }

@@ -15,6 +15,8 @@ final class BudsViewModel: ObservableObject {
     }
 
     struct BudsSnapshot: Equatable {
+        var leftBatteryKnown: Bool = false
+        var rightBatteryKnown: Bool = false
         var updatedAt: Date
         var leftBattery: Int32
         var leftCharging: Bool
@@ -707,6 +709,8 @@ final class BudsViewModel: ObservableObject {
         }
 
         let snap = BudsSnapshot(
+            leftBatteryKnown: rt.batteryInfo.left.state != .unknown,
+            rightBatteryKnown: rt.batteryInfo.right.state != .unknown,
             updatedAt: Date(),
             leftBattery: rt.batteryInfo.left.level,
             leftCharging: rt.batteryInfo.left.state == .batteryCharging,
@@ -901,6 +905,8 @@ final class BudsViewModel: ObservableObject {
         let wasBothInCase = s.bothInCase
         s.updatedAt = Date()
         if rt.hasBatteryInfo {
+            s.leftBatteryKnown = rt.batteryInfo.left.state != .unknown
+            s.rightBatteryKnown = rt.batteryInfo.right.state != .unknown
             s.leftBattery = rt.batteryInfo.left.level
             s.leftCharging = rt.batteryInfo.left.state == .batteryCharging
             s.rightBattery = rt.batteryInfo.right.level

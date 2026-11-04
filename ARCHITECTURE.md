@@ -257,9 +257,10 @@ app the script:
    `LSUIElement=YES` so it's menu-bar only, `LSMinimumSystemVersion=14.0`,
    `NSBluetoothAlwaysUsageDescription`).
 5. Copies the flat resources from `Sources/PixelBudsBar/Resources/` into
-   `Contents/Resources/`. We deliberately don't ship the SwiftPM-generated
-   `.bundle` because ad-hoc codesigning that nested bundle is finicky and
-   `Bundle.main` works just fine for our needs.
+   `Contents/Resources/`. Also copies every SwiftPM-generated resource bundle
+   from the binary directory into `Contents/Resources/`, where generated `Bundle.module`
+   accessors look. This includes KeyboardShortcuts localization resources;
+   omitting that dependency bundle crashes the recorder when Settings opens.
 6. Generates `AppIcon.icns` from `Resources/PixelBudsBar/icon-source.png`
    via `sips` (to make every required size) + `iconutil`.
 7. Ad-hoc signs (`codesign --sign -`).
@@ -312,9 +313,10 @@ them quickly:
   rejection errors into `connectionState`. We now have a separate
   `lastWriteError` field; the connection state only reflects RFCOMM/RPC
   health.
-- **Ad-hoc signed `.bundle` inside the `.app` fails to codesign.** We
-  flatten resources into `Contents/Resources/` instead of shipping the
-  SwiftPM-generated `PixelBudsBar_PixelBudsBar.bundle`.
+- **Settings crashes in KeyboardShortcuts resource loading.** The recorder
+  uses its own `Bundle.module`, even though app resources also exist flat in
+  `Contents/Resources/`. The app builder must include dependency bundles in
+  `Contents/Resources/` before signing. A packaging assertion checks the recorder bundle.
 - **Menu-bar icon rendered huge.** `NSImage(contentsOf:)` reports the
   PNG's native size. Set `img.size = NSSize(width: 18, height: 18)`
   explicitly before assigning.
@@ -346,3 +348,33 @@ them quickly:
   phone, subscription streams stop delivering but never `finish`, so the
   session has no signal that it's dead. The 15s heartbeat is what detects
   it; without an active probe the UI sits on a stale "connected" forever.
+
+
+## Settings window and status display
+
+`PixelBudsBarApp` starts AppKit directly. `AppDelegate` owns one lazily created,
+reusable settings window. There is no empty SwiftUI Settings scene: both the
+application menu's Command-comma shortcut and the popover's settings action open
+that same window. Popover requests defer to the main actor so the SwiftUI button
+action can finish before AppKit switches surfaces. The settings connection ticket
+is acquired before closing the popover. The split view takes its size from the
+resizable window rather than driving window size through preferredContentSize.
+
+`StatusDisplay` renders native monochrome template symbols in left-bud, case,
+right-bud order. Each component appears only when the current connected session
+reports a known battery state for it. This means reported availability, not
+independent Bluetooth connectivity: the protocol exposes no per-component link
+state. In-case buds may appear, and case telemetry may remain reported while the
+case is closed. Unknown battery states are omitted, including stale nonzero
+levels. A known zero-percent reading remains visible. With no component telemetry,
+a generic headphones symbol provides a stable menu-bar target. Disconnects clear
+component readings from the status item; its tooltip describes connection state.
+
+General settings persist battery display as percentage (default), vertical bar,
+horizontal bar, or hidden. Each visible component has its own reading or bar.
+Hidden removes battery indicators but keeps the component symbols. Noise-control
+symbols are enabled by default; disabling the option restores blue, green, and
+purple dots for active, awareness, and adaptive modes. Off has no colored dot.
+The status tooltip retains all reported percentages regardless of display mode.
+`StatusDisplayTests` covers unknown telemetry, zero-percent availability,
+component ordering, single-bud readings, and distinct noise-control symbols.
