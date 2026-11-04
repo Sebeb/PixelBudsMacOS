@@ -1106,14 +1106,17 @@ final class BudsViewModel: ObservableObject {
     /// the snapshot incrementally so partial recovery still helps the UI;
     /// failed reads stay nil and the next placement change will try again.
     /// Reads are sequential for the same reason the initial connect path
-    /// is sequential because the buds dislike bursts of parallel RPCs.
-    private var refreshingConnection: BudsConnection?
+    /// is sequential: the buds dislike bursts of parallel RPCs.
+    private let settingsRefresh = SettingsRefreshCoordinator<BudsConnection>()
 
     private func refreshNilSettings(for expected: BudsConnection? = nil) async {
-        guard let connection, expected == nil || expected === connection,
-              refreshingConnection !== connection else { return }
-        refreshingConnection = connection
-        defer { if refreshingConnection === connection { refreshingConnection = nil } }
+        guard let connection, expected == nil || expected === connection else { return }
+        await settingsRefresh.refresh(session: connection, isCurrent: { self.connection === connection }) {
+            await self.readMissingSettings(connection: connection)
+        }
+    }
+
+    private func readMissingSettings(connection: BudsConnection) async {
         let svc = connection.service
         func current() -> Bool { !Task.isCancelled && self.connection === connection }
         if current(), snapshot?.anc == .unknown,

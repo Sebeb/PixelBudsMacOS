@@ -27,11 +27,79 @@ final class PopupPresentationTests: XCTestCase {
                                           nativeConnected: nativeConnected)
             XCTAssertEqual(value.statusLabel, nativeConnected ? "Syncing…" : "Connecting…")
             XCTAssertEqual(value.components.map(\.percent), [12, 80, 70])
-            XCTAssertTrue(value.components.allSatisfy { $0.status == .updating && !$0.available })
+            XCTAssertTrue(value.components.allSatisfy {
+                $0.status == (nativeConnected ? .updating : .disconnected) && !$0.available
+            })
             XCTAssertFalse(value.connected)
             XCTAssertFalse(value.ancEnabled)
             XCTAssertFalse(value.canRing)
         }
+    }
+
+    func testRefreshDuringHydrationRetriesEarlierMissingFieldOnce() async {
+        final class Session {}
+        let session = Session()
+        let coordinator = SettingsRefreshCoordinator<Session>()
+        var live = snapshot()
+        var reads = 0
+        var passes = 0
+        await coordinator.refresh(session: session, isCurrent: { true }) {
+            passes += 1
+            await SnapshotHydration.fillMissing(\.multipoint, read: {
+                reads += 1
+                if reads == 1 { throw CancellationError() }
+                return true
+            }, current: { live }, publish: { live = $0 })
+            if passes == 1 {
+                // Undocking before this pass finishes must retry the earlier failure.
+                for _ in 0..<3 {
+                    await coordinator.refresh(session: session, isCurrent: { true }) {
+                        XCTFail("Overlapping refresh")
+                    }
+                }
+            }
+        }
+        XCTAssertEqual(passes, 2)
+        XCTAssertEqual(reads, 2)
+        XCTAssertEqual(live.multipoint, true)
+    }
+
+    func testQueuedRefreshIsDiscardedWhenSessionChanges() async {
+        final class Session {}
+        let session = Session()
+        let replacement = Session()
+        let coordinator = SettingsRefreshCoordinator<Session>()
+        var current = session
+        var passes = 0
+        await coordinator.refresh(session: session, isCurrent: { current === session }) {
+            passes += 1
+            await coordinator.refresh(session: session, isCurrent: { true }) {
+                XCTFail("Overlapping refresh")
+            }
+            current = replacement
+            await coordinator.refresh(session: replacement, isCurrent: { current === replacement }) {
+                passes += 1
+            }
+        }
+        XCTAssertEqual(passes, 2)
+    }
+
+    func testQueuedRefreshIsDiscardedOnCancellation() async {
+        final class Session {}
+        let session = Session()
+        let coordinator = SettingsRefreshCoordinator<Session>()
+        var passes = 0
+        let task = Task {
+            await coordinator.refresh(session: session, isCurrent: { true }) {
+                passes += 1
+                await coordinator.refresh(session: session, isCurrent: { true }) {
+                    XCTFail("Overlapping refresh")
+                }
+                withUnsafeCurrentTask { $0?.cancel() }
+            }
+        }
+        await task.value
+        XCTAssertEqual(passes, 1)
     }
 
     func testBlockedOptionalReadLeavesRuntimeVisibleAndPreservesNewerValue() async {
