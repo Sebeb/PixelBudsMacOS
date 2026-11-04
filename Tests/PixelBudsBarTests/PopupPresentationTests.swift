@@ -36,6 +36,25 @@ final class PopupPresentationTests: XCTestCase {
         }
     }
 
+    func testRenderSwitchingFixturesWhenRequested() throws {
+        guard let directory = ProcessInfo.processInfo.environment["POPUP_FIXTURE_DIRECTORY"] else { return }
+        try FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)
+        for nativeConnected in [false, true] {
+            let presentation = PopupPresentation(snapshot: nil, retained: history(), connection: .connecting,
+                                                 nativeConnected: nativeConnected)
+            for dark in [false, true] {
+                let renderer = ImageRenderer(content: PopupContentView(presentation: presentation)
+                    .background(dark ? Color.black : Color.white)
+                    .environment(\.colorScheme, dark ? .dark : .light))
+                renderer.scale = 2
+                let image = try XCTUnwrap(renderer.cgImage)
+                let data = try XCTUnwrap(NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]))
+                let name = "\(nativeConnected ? "syncing" : "connecting")-\(dark ? "dark" : "light").png"
+                try data.write(to: URL(fileURLWithPath: directory).appendingPathComponent(name))
+            }
+        }
+    }
+
     func testRefreshDuringHydrationRetriesEarlierMissingFieldOnce() async {
         final class Session {}
         let session = Session()
