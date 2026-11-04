@@ -107,6 +107,7 @@ final class BudsViewModel: ObservableObject {
     private let sessionOpen: (DeviceIdentity, InstalledProvider, String, Bool) async throws -> (BudsConnection, DeviceSnapshot)
     private(set) var providers: [InstalledProvider] = []
     private var providerRegistryLoaded = false
+    private var observedConnectedDeviceIDs: Set<String>?
     private var providersBeingChanged: Set<String> = []
     private let authorizationAllowed: () -> Bool
     var bluetoothAuthorizationLost: (() -> Void)?
@@ -170,6 +171,9 @@ final class BudsViewModel: ObservableObject {
         self.sessionOpen = sessionOpen
         let devices = waitForProviders || !bluetoothAllowed ? [] : discoverDevices()
         pairedDevices = devices
+        if !waitForProviders && bluetoothAllowed {
+            observedConnectedDeviceIDs = Set(devices.filter(\.connected).map(\.id))
+        }
         selection = DeviceSelection(devices: devices, savedID: defaults.string(forKey: DeviceSelection.defaultsKey))
         if !bluetoothAllowed { selection.select(defaults.string(forKey: DeviceSelection.defaultsKey)) }
         defaults.removeObject(forKey: Self.backgroundMonitoringKey)
@@ -217,6 +221,14 @@ final class BudsViewModel: ObservableObject {
     }
 
     func refreshPairedDevices() {
+        refreshPairedDevices(connectedDeviceID: nil)
+    }
+
+    func deviceDidConnect(_ id: String) {
+        refreshPairedDevices(connectedDeviceID: id)
+    }
+
+    private func refreshPairedDevices(connectedDeviceID: String?) {
         guard hasBluetoothAccess() else { return }
         guard !waitForProviders || providerRegistryLoaded else { return }
         let inventory = providers.isEmpty ? [] : inventory()
@@ -228,7 +240,16 @@ final class BudsViewModel: ObservableObject {
                   let match = providers.compactMap({ provider in provider.manifest.matchingRules.first { $0.matches(identity) }.flatMap { rule in provider.manifest.models.first { $0.id == rule.modelID } } }).first else { return nil }
             return PairedBuds(id: paired.id, name: paired.name, model: PresentationModel(profile: match), connected: paired.connected)
         }
+        let connectedIDs = Set(paired.filter(\.connected).map(\.id))
+        // Track native edges, so catalog reloads and manual choices cannot look like reconnects.
+        let newlyConnectedIDs = connectedIDs.subtracting(observedConnectedDeviceIDs ?? connectedIDs)
+        observedConnectedDeviceIDs = connectedIDs
         if devices != pairedDevices { pairedDevices = devices }
+        let newlyConnected = devices.filter { $0.connected && newlyConnectedIDs.contains($0.id) }
+        if let device = devices.first(where: { $0.id == connectedDeviceID && $0.connected }) ?? newlyConnected.first {
+            changeTarget(device.id)
+            return
+        }
         let savedID = defaults.string(forKey: DeviceSelection.defaultsKey)
         if providerRegistryLoaded, let savedID, savedID != selectedDeviceID, devices.contains(where: { $0.id == savedID }) {
             changeTarget(savedID, persistSelection: false)

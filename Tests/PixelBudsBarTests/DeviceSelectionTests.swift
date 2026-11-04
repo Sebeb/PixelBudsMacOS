@@ -56,7 +56,7 @@ final class DeviceSelectionTests: XCTestCase {
         XCTAssertEqual(BudsViewModel(defaults: store, discoverDevices: { devices }).selectedDeviceID, a.id)
     }
 
-    func testSelectionStaysPinnedWhenOtherDeviceConnects() {
+    func testUnchangedConnectionsDoNotOverrideManualSelection() {
         let store = defaults()
         store.set(a.id, forKey: DeviceSelection.defaultsKey)
         let devices = [a, b]
@@ -65,6 +65,72 @@ final class DeviceSelectionTests: XCTestCase {
         XCTAssertEqual(model.selectedDeviceID, a.id)
         model.selectDevice("not paired")
         XCTAssertEqual(model.selectedDeviceID, a.id)
+    }
+
+    func testNewConnectionSelectsDeviceAndInvalidatesPreviousChoice() {
+        let store = defaults()
+        store.set(a.id, forKey: DeviceSelection.defaultsKey)
+        var devices = [a, PairedBuds(id: b.id, name: b.name, model: b.model, connected: false)]
+        var cached = BudsDisplayState(deviceID: b.id, deviceName: b.name, model: b.model)
+        cached.update(left: 78, right: 79, caseLevel: 80, anc: .active)
+        cached.save(defaults: store)
+        let model = BudsViewModel(defaults: store, discoverDevices: { devices })
+        let oldChoice = model.selection.choiceToken
+        let oldGeneration = model.selection.generation
+        devices = [a, b]
+        model.refreshPairedDevices()
+        XCTAssertEqual(model.selectedDeviceID, b.id)
+        XCTAssertEqual(model.lastKnown?.deviceID, b.id)
+        XCTAssertEqual(model.lastKnown?.leftBattery, 78)
+        XCTAssertEqual(store.string(forKey: DeviceSelection.defaultsKey), b.id)
+        XCTAssertFalse(model.selection.acceptsChoice(oldChoice))
+        XCTAssertFalse(model.selection.accepts(oldGeneration))
+        XCTAssertNil(model.snapshot)
+
+        model.selectDevice(a.id)
+        model.refreshPairedDevices()
+        XCTAssertEqual(model.selectedDeviceID, a.id)
+        devices = [a, PairedBuds(id: b.id, name: b.name, model: b.model, connected: false)]
+        model.refreshPairedDevices()
+        XCTAssertEqual(model.selectedDeviceID, a.id)
+        devices = [a, b]
+        model.refreshPairedDevices()
+        XCTAssertEqual(model.selectedDeviceID, b.id)
+    }
+
+    func testConnectionNotificationSelectsItsDeviceAfterPollingCoalescedEdges() {
+        let store = defaults()
+        let c = PairedBuds(id: "fixture-C", name: "Personal C", model: .gen1, connected: true)
+        var devices = [a]
+        let model = BudsViewModel(defaults: store, discoverDevices: { devices })
+        devices = [a, b, c]
+        model.refreshPairedDevices()
+        XCTAssertEqual(model.selectedDeviceID, b.id)
+        model.deviceDidConnect(c.id)
+        XCTAssertEqual(model.selectedDeviceID, c.id)
+        model.selectDevice(b.id)
+        model.refreshPairedDevices()
+        XCTAssertEqual(model.selectedDeviceID, b.id)
+    }
+
+    func testUnsupportedNativeConnectionDoesNotSwitchSelection() {
+        let store = defaults()
+        let profile = ModelProfile(id: "fixture.model", manufacturer: "Fixture", name: "Headphones",
+            verification: .untested, components: [], features: [])
+        let manifest = ExtensionManifest(id: "fixture.provider", publisherID: "fixture", name: "Fixture",
+            version: .init(1, 0, 0), executable: "Fixture", models: [profile],
+            matchingRules: [.init(modelID: profile.id, manufacturerID: "fixture")])
+        let provider = InstalledProvider(manifest: manifest, executableURL: URL(fileURLWithPath: "/unused"), resourcesURL: URL(fileURLWithPath: "/unused"))
+        var devices = [a]
+        let model = BudsViewModel(defaults: store, waitForProviders: true, discoverDevices: { devices }, inventory: {
+            [.init(id: self.a.id, name: self.a.name, manufacturerID: "fixture"),
+             .init(id: "unsupported", name: "Other device", manufacturerID: "other")]
+        })
+        model.replaceProviders([provider])
+        devices.append(.init(id: "unsupported", name: "Other device", model: .unknown, connected: true))
+        model.deviceDidConnect("unsupported")
+        XCTAssertEqual(model.selectedDeviceID, a.id)
+        XCTAssertEqual(model.pairedDevices.map(\.id), [a.id])
     }
 
     func testPendingRaycastCommandIsRejectedAfterQuickABASelection() async {

@@ -86,7 +86,11 @@ thread inside IOBluetooth while macOS waits for a consent prompt, observed durin
 ad-hoc build validation.
 
 The host retains selection, passive monitoring, reconnect backoff and serialized
-teardown. Selection choice tokens and connection generations are different
+teardown. A native disconnected-to-connected transition selects that supported
+device across status, popup, settings and automation. Inventory refreshes track
+native connection edges independently of the installed-provider catalog, so
+unchanged connections and catalog reloads do not override manual selection.
+Selection choice tokens and connection generations are different
 identities, including for an A/B/A switch. Every completion must still belong to
 its provider instance, session and device before changing current state.
 

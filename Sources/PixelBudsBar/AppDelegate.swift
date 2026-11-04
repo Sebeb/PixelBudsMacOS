@@ -200,7 +200,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
     }
 
     /// Fires whenever *any* Bluetooth device establishes a baseband connection.
-    /// We filter to the selected supported device and, when we're not already healthy, force a
+    /// Newly connected supported devices become selected. When that selection is unhealthy, force a
     /// fresh provider session. A baseband (re)connect after a multipoint handoff
     /// almost always means our RFCOMM control channel went stale, so this is the
     /// moment to rebuild it, and it un-wedges the case where the backoff loop
@@ -210,8 +210,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
         device: IOBluetoothDevice
     ) {
         guard BluetoothAuthorization.current() == .allowed else { bluetoothAccess.refresh(); return }
-        model.refreshPairedDevices()
-        guard device.addressString == model.selectedDeviceID else { return }
+        guard let deviceID = device.addressString else { return }
+        model.deviceDidConnect(deviceID)
+        guard deviceID == model.selectedDeviceID else { return }
         // Only intervene when we're idle or wedged in an error. We must NOT
         // interrupt an in-progress connect (`.connecting`), that includes the
         // very first connect at launch, which races this notification, nor a

@@ -236,7 +236,7 @@ For now expose a concise Assistant action placeholder with an Unavailable or Not
 
 Preserve native MenuBarExtra behavior, component-specific low-battery treatment, display modes, and autohide policy. Render the selected device's actual component collection and artwork rather than fixed left/case/right slots. A headset can have one device icon and battery; earbuds retain familiar component ordering. Omit unavailable battery slots without treating stale history as live telemetry.
 
-The device picker spans all supported manufacturers and shows personal name, model, artwork, and status using shared row components. Keep the user's selection stable when another device connects. Unsupported paired audio devices can appear in an explicit Add device flow with Install support or an honest unsupported status; avoid cluttering the everyday picker with every Bluetooth peripheral.
+The device picker spans all supported manufacturers and shows personal name, model, artwork, and status using shared row components. Select a newly connected supported device across all shared surfaces; manual selection remains until the next connection. Unsupported paired audio devices can appear in an explicit Add device flow with Install support or an honest unsupported status; avoid cluttering the everyday picker with every Bluetooth peripheral.
 
 Generate noise controls from declared modes. Use common labels and icons for equivalent behavior, with additional native controls for levels or distinct modes where necessary. Hide noise control on devices without it. Find appears only for supported, currently available targets.
 
@@ -327,7 +327,7 @@ Preserve and test:
 - Assistant functionality: preserve the separate `feat/assistant-gesture` investigation, document future provider-neutral routing in pseudocode, and show an unavailable placeholder. Existing firmware gesture assignments must keep working; no live host remapping is added.
 - Find confirmations, remote ringing events, missing ACK behavior, optional-channel failure, and current target restrictions.
 - Progressive initial state, optional unreadable settings, stream precedence over slow hydration, and safe undocking refresh.
-- Passive monitoring, one-shot explicit Connect, pinned selection, cached-history isolation, stale completion rejection, and serialized teardown.
+- Passive monitoring, one-shot explicit Connect, automatic selection on new connections, cached-history isolation, stale completion rejection, and serialized teardown.
 - Login items, updater behavior, shortcuts, Raycast, reusable settings window, native popup dismissal, accessibility, and display preferences.
 
 Migrate saved Pixel selection, artwork, battery history, noise history, and preferences idempotently. Translate persisted Maestro values once into neutral values; retain enough migration evidence or original data to recover from partial migration. New core persistence must not decode Google protobuf enums.

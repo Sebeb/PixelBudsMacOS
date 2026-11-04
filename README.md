@@ -30,7 +30,8 @@ support matrix for protocol evidence and limitations.
 - Capability-driven settings for supported toggles, choices, ranges, equalizers
   and device-side gestures.
 - Find actions where the provider implements them.
-- Persistent device selection shared by the popup, settings and automation.
+- Newly connected supported devices become active across the popup, menu bar,
+  settings and automation. Manual selection lasts until the next connection.
 - Passive background monitoring, low-battery notifications and bounded recovery.
 - Extensions management with local install, enable/disable, update, uninstall
   and restoration of a retained version.

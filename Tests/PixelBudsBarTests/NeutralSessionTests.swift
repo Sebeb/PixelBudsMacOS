@@ -5,7 +5,7 @@ import ExtensionProtocol
 
 @MainActor
 final class NeutralSessionTests: XCTestCase {
-    func testABAReplacesChildSessionAndUninstallPreparationClosesIt() async throws {
+    func testAutomaticConnectionABAReplacesChildSessionAndUninstallPreparationClosesIt() async throws {
         let suite = "NeutralSessions.\(UUID())"
         let defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }
@@ -17,10 +17,11 @@ final class NeutralSessionTests: XCTestCase {
             executable: "Fixture", models: [profile], matchingRules: [.init(modelID: profile.id, manufacturerID: "fixture")])
         let executable = Bundle(for: Self.self).bundleURL.deletingLastPathComponent().appendingPathComponent("ExtensionFixture")
         let provider = InstalledProvider(manifest: manifest, executableURL: executable, resourcesURL: executable.deletingLastPathComponent())
+        var connected: Set<String> = ["A"]
         var opened: [SessionContext] = []
         var children: [BudsConnection] = []
         let model = BudsViewModel(defaults: defaults, discoverDevices: {
-            devices.map { .init(id: $0.id, name: $0.name, model: PresentationModel(profile: profile), connected: true) }
+            devices.map { .init(id: $0.id, name: $0.name, model: PresentationModel(profile: profile), connected: connected.contains($0.id)) }
         }, inventory: { devices }, sessionOpen: { device, provider, modelID, explicit in
             XCTAssertFalse(explicit)
             let result = try await BudsConnection.open(device: device, provider: provider, modelID: modelID, explicitlyConnect: explicit)
@@ -35,10 +36,14 @@ final class NeutralSessionTests: XCTestCase {
         let first = try XCTUnwrap(model.snapshot?.neutral?.context)
         XCTAssertEqual(model.snapshot?.deviceName, "Personal A")
         XCTAssertEqual(model.snapshot?.neutral?.components.first?.batteryPercent, 0)
-        model.selectDevice("B")
+        connected.insert("B")
+        model.deviceDidConnect("B")
         try await ready(model)
         XCTAssertEqual(model.snapshot?.neutral?.context.deviceID, "B")
-        model.selectDevice("A")
+        connected.remove("A")
+        model.refreshPairedDevices()
+        connected.insert("A")
+        model.deviceDidConnect("A")
         try await ready(model)
         let final = try XCTUnwrap(model.snapshot?.neutral?.context)
         XCTAssertEqual(final.deviceID, "A")
