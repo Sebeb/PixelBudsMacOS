@@ -384,11 +384,9 @@ final class BudsViewModel: ObservableObject {
     @Published private(set) var pendingAnc: MaestroPw_AncState?
     private lazy var noiseControlQueue = NoiseControlQueue<BudsConnection>(
         write: { [weak self] connection, state in
-            try await Self.writeWithTransientRetry(label: "Noise Control", skipRetry: false) {
-                try Task.checkCancellation()
-                guard self?.connection === connection else { throw CancellationError() }
-                try await connection.service.setAncState(state)
-            }
+            try Task.checkCancellation()
+            guard self?.connection === connection else { throw CancellationError() }
+            try await connection.service.setAncState(state)
         },
         selectionChanged: { [weak self] in self?.pendingAnc = $0 },
         succeeded: { [weak self] state in
@@ -404,9 +402,7 @@ final class BudsViewModel: ObservableObject {
             noiseControlQueue.reset()
             return
         }
-        noiseControlQueue.update(session: connection,
-            left: snapshot.leftInCase ? .outOfEar : snapshot.leftInEar,
-            right: snapshot.rightInCase ? .outOfEar : snapshot.rightInEar)
+        noiseControlQueue.update(session: connection, bothInCase: snapshot.bothInCase)
     }
 
     func setAnc(_ state: MaestroPw_AncState) {

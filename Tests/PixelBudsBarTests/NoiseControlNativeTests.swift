@@ -15,9 +15,17 @@ final class NoiseControlNativeTests: XCTestCase {
         let session = Session()
         var pending: MaestroPw_AncState?
         var writes: [MaestroPw_AncState] = []
-        let queue = NoiseControlQueue<Session>(write: { _, state in writes.append(state) },
+        var ready = false
+        var rejectedAttempts = 0
+        let queue = NoiseControlQueue<Session>(retryDelay: .milliseconds(50), write: { _, state in
+            guard ready else {
+                rejectedAttempts += 1
+                throw RpcError.serverError(status: 9)
+            }
+            writes.append(state)
+        },
             selectionChanged: { pending = $0 }, succeeded: { _ in }, failed: { _ in XCTFail("Unexpected failure") })
-        queue.update(session: session, left: .outOfEar, right: .outOfEar)
+        queue.update(session: session, bothInCase: true)
         let snapshot = BudsViewModel.BudsSnapshot(model: .gen2, updatedAt: Date(),
             leftBattery: 90, leftCharging: true, rightBattery: 80, rightCharging: true,
             caseBattery: 70, caseChargingKnown: true, caseCharging: false,
@@ -62,7 +70,12 @@ final class NoiseControlNativeTests: XCTestCase {
         try capture.run()
         capture.waitUntilExit()
         XCTAssertEqual(capture.terminationStatus, 0)
-        queue.update(session: session, left: .inEar, right: .outOfEar)
+        queue.update(session: session, bothInCase: false)
+        pump()
+        XCTAssertGreaterThan(rejectedAttempts, 0)
+        XCTAssertTrue(writes.isEmpty)
+        XCTAssertEqual(pending, .off)
+        ready = true
         pump()
         XCTAssertEqual(writes, [.off])
         XCTAssertNil(pending)

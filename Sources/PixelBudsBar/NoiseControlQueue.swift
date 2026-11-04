@@ -8,30 +8,29 @@ final class NoiseControlQueue<Session: AnyObject> {
     private var revision = 0
     private var generation = 0
     private var session: Session?
-    private var left: BudsViewModel.InEarState = .unknown
-    private var right: BudsViewModel.InEarState = .unknown
-    private var waitingForEar = false
+    private var bothInCase = true
     private var task: Task<Void, Never>?
+    private let retryDelay: Duration
     private let write: (Session, MaestroPw_AncState) async throws -> Void
     private let selectionChanged: (MaestroPw_AncState?) -> Void
     private let succeeded: (MaestroPw_AncState) -> Void
     private let failed: (Error) -> Void
 
-    init(write: @escaping (Session, MaestroPw_AncState) async throws -> Void,
+    init(retryDelay: Duration = .seconds(2),
+         write: @escaping (Session, MaestroPw_AncState) async throws -> Void,
          selectionChanged: @escaping (MaestroPw_AncState?) -> Void,
          succeeded: @escaping (MaestroPw_AncState) -> Void,
          failed: @escaping (Error) -> Void) {
+        self.retryDelay = retryDelay
         self.write = write
         self.selectionChanged = selectionChanged
         self.succeeded = succeeded
         self.failed = failed
     }
 
-    func update(session: Session, left: BudsViewModel.InEarState, right: BudsViewModel.InEarState) {
+    func update(session: Session, bothInCase: Bool) {
         if self.session !== session { reset(); self.session = session }
-        self.left = left
-        self.right = right
-        if left == .inEar || right == .inEar { waitingForEar = false }
+        self.bothInCase = bothInCase
         drain()
     }
 
@@ -48,24 +47,21 @@ final class NoiseControlQueue<Session: AnyObject> {
         task = nil
         session = nil
         pending = nil
-        waitingForEar = false
+        bothInCase = true
         selectionChanged(nil)
     }
 
     private func drain() {
-        // Unknown sensors must permit a first attempt: OOBE only reports edges,
-        // so connecting with buds already worn may never produce an on-head event.
-        guard task == nil, pending != nil, let session, !waitingForEar,
-              left != .outOfEar || right != .outOfEar else { return }
+        // OOBE head events cannot be subscribed to safely on supported firmware.
+        // Placement gates docked buds; a successful write is the readiness signal.
+        guard task == nil, pending != nil, let session, !bothInCase else { return }
         let generation = generation
         task = Task {
             defer {
                 if self.generation == generation { self.task = nil }
             }
             while self.generation == generation, !Task.isCancelled,
-                  !self.waitingForEar,
-                  self.left != .outOfEar || self.right != .outOfEar,
-                  let state = self.pending {
+                  !self.bothInCase, let state = self.pending {
                 let revision = self.revision
                 do {
                     try await self.write(session, state)
@@ -77,10 +73,12 @@ final class NoiseControlQueue<Session: AnyObject> {
                     }
                 } catch {
                     guard self.generation == generation, !Task.isCancelled else { return }
-                    if let rpc = error as? RpcError, case .serverError(9) = rpc,
-                       self.left != .inEar, self.right != .inEar {
-                        self.waitingForEar = true
-                        return
+                    if Self.shouldRetry(error) {
+                        // Retry only while a choice is pending, never by opening
+                        // another firmware subscription. Session heartbeat detects dead links.
+                        do { try await Task.sleep(for: self.retryDelay) }
+                        catch { return }
+                        continue
                     }
                     // A superseded write must not discard or report an error for the newer choice.
                     if self.revision == revision {
@@ -92,5 +90,13 @@ final class NoiseControlQueue<Session: AnyObject> {
                 }
             }
         }
+    }
+
+    private static func shouldRetry(_ error: Error) -> Bool {
+        if let rpc = error as? RpcError, case .serverError(let status) = rpc {
+            return status == 9 || status == 14
+        }
+        // Preserve the choice across transient RFCOMM write failures, too.
+        return (error as NSError).domain == "RFCOMMTransport"
     }
 }
