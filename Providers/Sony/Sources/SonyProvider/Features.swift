@@ -47,9 +47,11 @@ struct Discovery: Equatable {
     }
 
     /// Topology from the advertised battery functions.
-    var components: [ComponentDescriptor]? {
-        if batteryLeftRight { return Catalog.components(headset: false, caseBattery: batteryCase) }
-        if batterySingle { return Catalog.components(headset: true) }
+    var components: [ComponentDescriptor]? { components(model: nil) }
+
+    func components(model: SonyModel?) -> [ComponentDescriptor]? {
+        if batteryLeftRight { return Catalog.components(headset: false, caseBattery: batteryCase, model: model) }
+        if batterySingle { return Catalog.components(headset: true, model: model) }
         return nil
     }
 
