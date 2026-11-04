@@ -119,7 +119,7 @@ struct Discovery: Equatable {
                               eqBands: bandFrequencies.enumerated().map { index, frequency in
                                   .init(id: "band\(index + 1)", name: frequency.map(Self.bandName) ?? "Band \(index + 1)",
                                         frequencyHz: frequency, gain: gain,
-                                        summary: frequency.map { "Adjust the level of sounds around \(Self.bandName($0))." })
+                                        summary: CommonFeatureDescriptions.bandSummary(frequencyHz: frequency))
                               }, section: .audio, groupID: CommonFeature.equalizer))
         }
         if equalizer, clearBass {
@@ -145,7 +145,7 @@ struct Discovery: Equatable {
             case Catalog.focusOnVoiceFeature: feature.summary = "Emphasize voices while reducing other surrounding sounds."
             case Catalog.adaptiveAmbientFeature: feature.summary = "Adjust surrounding sound levels automatically as noise changes."
             case CommonFeature.conversationDetection: feature.summary = "Quiet your music and let surrounding sound in when you speak."
-            case Catalog.customEqualizerFeature: feature.summary = "Adjust the balance of bass, mids and treble."
+            case Catalog.customEqualizerFeature: feature.summary = "Change the level of different parts of the sound."
             case Catalog.clearBassFeature: feature.summary = "Increase or reduce the bass in your audio."
             case Catalog.dseeFeature: feature.summary = "Add detail to compressed music."
             case Catalog.voiceGuidanceFeature: feature.summary = "Play spoken announcements from your headphones."

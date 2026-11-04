@@ -34,4 +34,13 @@ final class FeatureDescriptionTests: XCTestCase {
         descriptor.summary = ""
         XCTAssertNil(CommonFeatureDescriptions.summary(for: descriptor))
     }
+    func testBandEffectsRequireKnownValidFrequency() {
+        for frequency in [nil, Double.nan, Double.infinity, -1, 0] as [Double?] {
+            XCTAssertNil(CommonFeatureDescriptions.bandSummary(frequencyHz: frequency))
+        }
+        for frequency in [63.0, 400, 2500, 16000] {
+            XCTAssertNotNil(CommonFeatureDescriptions.bandSummary(frequencyHz: frequency))
+        }
+    }
+
 }

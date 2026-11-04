@@ -8,6 +8,13 @@ public enum GoogleProfiles {
     public static let otts = id + ".ottsMode"
     public static let identity = id + ".artworkID"
     public static let bandIDs = ["lowBass", "bass", "mid", "treble", "upperTreble"]
+    private static let bandSummaries = [
+        "lowBass": "Changes deep bass and rumbling sounds.",
+        "bass": "Changes bass and the warmth of the sound.",
+        "mid": "Changes voices and the body of instruments.",
+        "treble": "Changes clarity and detail in the sound.",
+        "upperTreble": "Changes the highest details in the sound."
+    ]
     public static let presets: [(String, String, [Double])] = [
         ("default", "Default", [0,0,0,0,0]), ("bassBoost", "Bass Boost", [4,3,1,0,0]),
         ("vocalBoost", "Vocal Boost", [-1,0,2,3,1]), ("trebleBoost", "Treble Boost", [0,0,1,3,4]),
@@ -33,7 +40,7 @@ public enum GoogleProfiles {
             .init(id: CommonFeature.equalizer, name: "Equalizer", verification: .verified, access: .readWrite, editor: .equalizer,
                   choices: presets.map { .init(id: $0.0, name: $0.1) },
                   eqBands: zip(bandIDs, ["Low Bass", "Bass", "Mid", "Treble", "Upper Treble"]).map {
-                      .init(id: $0.0, name: $0.1, gain: .init(minimum: -6, maximum: 6, step: 0.1, unit: "dB"), summary: "Adjust the level of \($0.1.lowercased()) sounds.") }),
+                      .init(id: $0.0, name: $0.1, gain: .init(minimum: -6, maximum: 6, step: 0.1, unit: "dB"), summary: bandSummaries[$0.0]) }),
             .init(id: CommonFeature.balance, name: "Balance", verification: .verified, access: .readWrite, editor: .number,
                   range: .init(minimum: -100, maximum: 100, step: 1)),
             .init(id: CommonFeature.find, name: "Find", verification: .verified, access: .writeOnly, editor: .action, componentIDs: ["left", "right"]),
@@ -48,6 +55,10 @@ public enum GoogleProfiles {
             var feature = feature
             if feature.id == CommonFeature.conversationDetection {
                 feature.summary = "Pause media and switch to Transparency when you speak."
+            } else if feature.id == CommonFeature.gestures {
+                feature.summary = "Choose what touch and hold does on each earbud."
+            } else if feature.id == CommonFeature.noiseCycle {
+                feature.summary = "Choose which noise modes touch and hold cycles through."
             } else {
                 feature.summary = CommonFeatureDescriptions.summary(for: feature)
             }

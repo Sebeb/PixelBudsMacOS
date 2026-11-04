@@ -121,7 +121,9 @@ Read-only fields do not receive common fallback captions.
 
 Keep summaries simple, factual and brief. Preset-only EQ says “Choose a sound
 preset.” Editable bands describe their effect on sound. Frequency hints use only
-provider-declared frequencies; missing frequencies remain unknown.
+provider-declared frequencies; missing frequencies remain unknown. The shared
+`bandSummary(frequencyHz:)` helper explains broad sound regions in simple language
+without claiming an exact acoustic response.
 
 Copy references: Google's [Pixel Buds settings](https://support.google.com/googlepixelbuds/answer/7685360?hl=en)
 describe Conversation Detection and Volume EQ. Sony documents
