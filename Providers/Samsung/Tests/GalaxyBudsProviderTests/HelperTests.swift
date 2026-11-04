@@ -162,6 +162,52 @@ final class HelperTests: XCTestCase {
         XCTAssertEqual(partial.status, .rejected)
     }
 
+    func testLateAcknowledgementIsNeverReassignedToTheNextCommand() async throws {
+        let buds = FakeBuds()
+        buds.onOpen = { _, _ in [extendedStatus(deviceID: 340, noise: 1)] }
+        buds.onWrite = { _ in [] }
+        let process = try await launch(buds)
+        defer { Task { await process.stop() } }
+        let (context, _) = try await open(process, model: Catalog.sppNewFamilyID, services: [ServiceUUID.sppNew])
+        let ambient = DeviceOperation.set(featureID: CommonFeature.noiseControl, value: .choice("ambient"))
+
+        // A goes unacknowledged within the deadline.
+        let first = try await command(process, ambient, context)
+        XCTAssertEqual(first.status, .timedOut)
+        // B asks for the same value; the buds now send what may be A's late echo of it.
+        buds.onWrite = { _ in [ack(MessageID.noiseControls, NoiseMode.ambient.rawValue)] }
+        let same = try await command(process, ambient, context)
+        XCTAssertEqual(same.status, .accepted, "a late same-value ACK must not confirm B")
+        // C asks for off; an echo of the earlier ambient request must not reject it either.
+        let off = DeviceOperation.set(featureID: CommonFeature.noiseControl, value: .choice("off"))
+        let different = try await command(process, off, context)
+        XCTAssertEqual(different.status, .accepted, "a late different-value ACK must not reject C")
+        // Only a fresh status report can confirm commands for this message ID now.
+        buds.onWrite = { _ in [ack(MessageID.noiseControls, 0), extendedStatus(deviceID: 340, noise: 0)] }
+        let reported = try await command(process, off, context)
+        XCTAssertEqual(reported.status, .confirmed)
+        // Other message IDs keep trusting their own acknowledgements.
+        buds.onWrite = { frame in frame[3] == MessageID.equalizer ? [ack(MessageID.equalizer, frame[4])] : [] }
+        let eq = try await command(process, .set(featureID: CommonFeature.equalizer, value: .choice("soft")), context)
+        XCTAssertEqual(eq.status, .confirmed)
+    }
+
+    func testAcceptedFindNeverClaimsRinging() async throws {
+        let buds = FakeBuds()
+        buds.onOpen = { _, _ in [extendedStatus(deviceID: 355)] }
+        buds.onWrite = { frame in frame[3] == MessageID.findMyEarbudsStart ? [ack(MessageID.findMyEarbudsStart, 0), extendedStatus(deviceID: 355)] : [] }
+        let process = try await launch(buds)
+        defer { Task { await process.stop() } }
+        let (context, snapshot) = try await open(process, model: Catalog.sppNewFamilyID, services: [ServiceUUID.sppNew])
+        XCTAssertNil(snapshot.features.first { $0.id == CommonFeature.find }?.value)
+        let find = try await command(process, .find(componentIDs: ["left", "right"], active: true), context)
+        XCTAssertEqual(find.status, .accepted)
+        // The status report published after the request still claims nothing about ringing.
+        let published = try await firstEvent(process, method: WireMethod.snapshot, as: DeviceSnapshot.self)
+        let state = try XCTUnwrap(published.features.first { $0.id == CommonFeature.find })
+        XCTAssertNil(state.value)
+    }
+
     func testOutOfScopeModelIsRefusedAndChannelClosed() async throws {
         let buds = FakeBuds()
         buds.onOpen = { _, _ in [extendedStatus(deviceID: 330)] }

@@ -127,7 +127,10 @@ actor Session {
     private var revision: UInt64 = 0
     private var statusRevision: UInt64 = 0
     private var observedAt: Date?
-    private var findActive = false
+    /// Message IDs that have had a command end without its acknowledgement. A late ACK for
+    /// one of them cannot be told apart from the next command's, so for the rest of the
+    /// session their ACKs never settle a command; only a fresh status report can.
+    private var unattributableAcks: Set<UInt8> = []
     private var failure: String?
     private var firstStatusWaiters: [CheckedContinuation<Void, Never>] = []
     private var pending: PendingCommand?
@@ -217,7 +220,8 @@ actor Session {
             if let pending, pending.done { self.pending = nil }
             return
         case MessageID.findMyEarbudsStop:
-            findActive = false
+            // The buds stopped ringing; nothing about ringing was ever claimed, so no state changes.
+            return
         default: return
         }
         await publish()
@@ -281,16 +285,15 @@ actor Session {
         case .success(let value): command = value
         }
         let frame = command.frame(framing: model.framing, capabilities: capabilities)
-        if let previous = pending { previous.finish(.init(status: .superseded)) }
-        let waiter = PendingCommand(command: command, expectation: Mapping.expectation(for: operation))
+        if let previous = pending { previous.finish(.init(status: .superseded)); retire(previous) }
+        let waiter = PendingCommand(command: command, expectation: Mapping.expectation(for: operation),
+                                    trustAcknowledgements: !unattributableAcks.contains(command.messageID))
         pending = waiter
         do { try await client.write(channelID: channel.id, bytes: Data(frame)) }
         catch {
             pending = nil
             return .init(status: .rejected, message: "Write failed: \(error)")
         }
-        if case .findStart = command { findActive = true; await publish() }
-        if case .findStop = command { findActive = false; await publish() }
         let timeout = commandTimeout
         await withTaskGroup(of: Void.self) { group in
             group.addTask { _ = await waiter.result() }
@@ -301,7 +304,13 @@ actor Session {
             group.cancelAll()
         }
         if pending === waiter { pending = nil }
+        retire(waiter)
         return await waiter.result()
+    }
+
+    /// A command that ended without its own acknowledgement may still receive it later.
+    private func retire(_ waiter: PendingCommand) {
+        if !waiter.receivedAcknowledgement { unattributableAcks.insert(waiter.command.messageID) }
     }
 
     // MARK: Snapshot
@@ -309,7 +318,7 @@ actor Session {
     private func snapshot() -> DeviceSnapshot {
         revision += 1
         return Mapping.snapshot(context: context, profile: profile, model: model, status: status,
-                                findActive: findActive, observedAt: observedAt, revision: revision)
+                                observedAt: observedAt, revision: revision)
     }
 
     private func publish() async {
@@ -327,14 +336,19 @@ actor Session {
 final class PendingCommand: @unchecked Sendable {
     let command: Command
     let expectation: (Status) -> Bool?
+    let trustAcknowledgements: Bool
     private let lock = NSLock()
     private var continuation: CheckedContinuation<CommandResult, Never>?
     private var settled: CommandResult?
     private var acknowledged = false
+    private var unattributedAcknowledgement = false
 
-    init(command: Command, expectation: @escaping (Status) -> Bool?) {
-        self.command = command; self.expectation = expectation
+    init(command: Command, expectation: @escaping (Status) -> Bool?, trustAcknowledgements: Bool) {
+        self.command = command; self.expectation = expectation; self.trustAcknowledgements = trustAcknowledgements
     }
+
+    /// True only for an acknowledgement attributable to this command.
+    var receivedAcknowledgement: Bool { lock.lock(); defer { lock.unlock() }; return acknowledged }
 
     var done: Bool { lock.lock(); defer { lock.unlock() }; return settled != nil }
 
@@ -358,6 +372,10 @@ final class PendingCommand: @unchecked Sendable {
 
     func acknowledged(_ ack: Acknowledgement) {
         guard ack.messageID == command.messageID else { return }
+        guard trustAcknowledgements else {
+            lock.lock(); unattributedAcknowledgement = true; lock.unlock()
+            return
+        }
         lock.lock(); acknowledged = true; lock.unlock()
         if let echoed = command.echoedValue, let reported = ack.parameters.first {
             finish(reported == echoed ? .init(status: .confirmed, message: "Device acknowledged the applied value")
@@ -376,6 +394,9 @@ final class PendingCommand: @unchecked Sendable {
     func timeoutResult() -> CommandResult {
         lock.lock(); defer { lock.unlock() }
         if acknowledged { return .init(status: .accepted, message: "Device acknowledged without reporting the value") }
+        if unattributedAcknowledgement {
+            return .init(status: .accepted, message: "Sent; an acknowledgement arrived but may belong to an earlier request")
+        }
         switch command {
         // Find has no documented acknowledgement; the bytes were delivered but nothing confirms ringing.
         case .findStart, .findStop: return .init(status: .accepted, message: "Sent; the device does not confirm ringing")
