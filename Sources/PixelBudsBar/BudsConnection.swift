@@ -93,9 +93,9 @@ final class BudsConnection {
         self.gfps = gfps
     }
 
-    static func open(device: IOBluetoothDevice, timeout seconds: TimeInterval = 15.0) async throws -> BudsConnection {
+    static func open(device: IOBluetoothDevice, timeout seconds: TimeInterval = 15.0, explicitlyConnect: Bool = false) async throws -> BudsConnection {
         try await withThrowingTaskGroup(of: BudsConnection.self) { group in
-            group.addTask { try await openImpl(device: device) }
+            group.addTask { try await openImpl(device: device, explicitlyConnect: explicitlyConnect) }
             group.addTask {
                 try await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
                 throw ConnectError.timeout
@@ -108,10 +108,10 @@ final class BudsConnection {
         }
     }
 
-    private static func openImpl(device: IOBluetoothDevice) async throws -> BudsConnection {
+    private static func openImpl(device: IOBluetoothDevice, explicitlyConnect: Bool) async throws -> BudsConnection {
         let adapter = RFCOMMTransportAdapter()
         do {
-            try await adapter.open(on: device)
+            try await adapter.open(on: device, requireConnected: !explicitlyConnect)
         } catch {
             throw ConnectError.rfcommOpen(error)
         }

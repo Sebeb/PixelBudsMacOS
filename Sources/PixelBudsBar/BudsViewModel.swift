@@ -157,6 +157,7 @@ final class BudsViewModel: ObservableObject {
     @Published private(set) var selection: DeviceSelection
     private let defaults: UserDefaults
     private let discoverDevices: @MainActor () -> [PairedBuds]
+    private let sessionAttempt: ((Bool) async -> (Bool, Error?))?
 
     static func discoverPairedDevices() -> [PairedBuds] {
         MaestroChannelOpener.pairedBuds().compactMap { device in
@@ -167,9 +168,11 @@ final class BudsViewModel: ObservableObject {
     }
 
     init(defaults: UserDefaults = .standard,
-         discoverDevices: @escaping @MainActor () -> [PairedBuds] = BudsViewModel.discoverPairedDevices) {
+         discoverDevices: @escaping @MainActor () -> [PairedBuds] = BudsViewModel.discoverPairedDevices,
+         sessionAttempt: ((Bool) async -> (Bool, Error?))? = nil) {
         self.defaults = defaults
         self.discoverDevices = discoverDevices
+        self.sessionAttempt = sessionAttempt
         let devices = discoverDevices()
         pairedDevices = devices
         selection = DeviceSelection(devices: devices, savedID: defaults.string(forKey: DeviceSelection.defaultsKey))
@@ -324,23 +327,18 @@ final class BudsViewModel: ObservableObject {
         connectionState = .idle
     }
 
-    /// Hard reconnect — reproduces quit+relaunch in-process.
-    ///
-    /// The background reconnect loop in `runLiveSession` retries on a blind
-    /// backoff timer, but it reuses the same in-process IOBluetooth stack on
-    /// every attempt. When multipoint focus shifts to the phone, the buds drop
-    /// our Maestro RFCOMM channel and may refuse a fresh open while the phone
-    /// is primary, so the loop can spin indefinitely against the same wall —
-    /// until now the only escape was quitting and relaunching the app.
-    ///
-    /// This tears the whole session down (cancel the live task, await its full
-    /// exit, close the connection) and starts a brand-new live task, mirroring
-    /// what a relaunch does. Teardown is serialized through `pendingClose` —
-    /// which the fresh `runLiveSession` awaits before reopening — so the old
-    /// adapter's RFCOMM release can't race the new open on the same channelID.
-    ///
-    /// Before monitoring has bootstrapped there is no session to reconnect.
+    /// Rebuilds monitoring without establishing a disconnected Bluetooth link.
+    /// Teardown remains serialized so an old RFCOMM close cannot kill a new open.
     func forceReconnect() {
+        restartMonitoring(explicitlyConnect: false)
+    }
+
+    func connectSelectedDevice() {
+        guard connectionState != .connecting, connectionState != .connected else { return }
+        restartMonitoring(explicitlyConnect: true)
+    }
+
+    private func restartMonitoring(explicitlyConnect: Bool) {
         guard consumerCount > 0 else {
             log.info("forceReconnect: ignored — no active consumer")
             return
@@ -373,7 +371,7 @@ final class BudsViewModel: ObservableObject {
         guard selectedDeviceID != nil else { return }
         let generation = selection.generation
         liveTask = Task { [weak self] in
-            await self?.runLiveSession(generation: generation)
+            await self?.runLiveSession(generation: generation, explicitlyConnect: explicitlyConnect)
         }
     }
 
@@ -770,7 +768,7 @@ final class BudsViewModel: ObservableObject {
     /// open → fetch initial snapshot → subscribe → if the stream drops, retry
     /// with exponential backoff. Cancellation (popoverClosed) breaks out
     /// immediately at any await point.
-    private func runLiveSession(generation: UUID) async {
+    private func runLiveSession(generation: UUID, explicitlyConnect: Bool = false) async {
         guard selection.accepts(generation), !Task.isCancelled else { return }
         if let pending = pendingClose {
             await pending.value
@@ -789,13 +787,21 @@ final class BudsViewModel: ObservableObject {
         // leave the error state visible while slow-retrying in the background.
         var suppressConnectingState = false
 
+        var connectOnce = explicitlyConnect
         while !Task.isCancelled && selection.accepts(generation) {
+            if !connectOnce && !discoverDevices().contains(where: { $0.id == selectedDeviceID && $0.connected }) {
+                connectionState = .idle
+                try? await Task.sleep(for: .seconds(1))
+                continue
+            }
             if !suppressConnectingState {
                 connectionState = .connecting
             }
             log.info("session: attempt \(consecutiveFailures + 1) (failures so far: \(consecutiveFailures))")
 
-            let (gotSnapshot, err) = await runOneSession()
+            let authorizeConnection = connectOnce
+            connectOnce = false
+            let (gotSnapshot, err) = await runOneSession(explicitlyConnect: authorizeConnection)
             guard selection.accepts(generation), !Task.isCancelled else { return }
             await teardownConnection()
             guard selection.accepts(generation), !Task.isCancelled else { return }
@@ -842,13 +848,14 @@ final class BudsViewModel: ObservableObject {
     ///     (so the user has seen something); the session then ended (drop or
     ///     cancellation). Caller should retry without consuming the budget.
     ///   - `gotSnapshot == false` → never got data; caller decrements budget.
-    private func runOneSession() async -> (Bool, Error?) {
+    private func runOneSession(explicitlyConnect: Bool) async -> (Bool, Error?) {
+        if let sessionAttempt { return await sessionAttempt(explicitlyConnect) }
         let conn: BudsConnection
         do {
             guard let device = MaestroChannelOpener.pairedBuds().first(where: { $0.addressString == selectedDeviceID }) else {
                 throw BudsConnection.ConnectError.noPairedBuds
             }
-            conn = try await BudsConnection.open(device: device)
+            conn = try await BudsConnection.open(device: device, explicitlyConnect: explicitlyConnect)
         } catch {
             return (false, error)
         }

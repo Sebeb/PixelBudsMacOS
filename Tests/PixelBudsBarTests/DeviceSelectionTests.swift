@@ -70,10 +70,12 @@ final class DeviceSelectionTests: XCTestCase {
         store.set(a.id, forKey: DeviceSelection.defaultsKey)
         let devices = [a, b]
         let model = BudsViewModel(defaults: store, discoverDevices: { devices })
+        var commandStarted = false
         let command = Task {
+            commandStarted = true
             try await model.performRaycastCommand(.noiseCancellation, deadline: Date().addingTimeInterval(2))
         }
-        while model.connectionState != .connecting { await Task.yield() }
+        while !commandStarted { await Task.yield() }
         model.selectDevice(b.id)
         model.selectDevice(a.id)
         do {
@@ -91,10 +93,12 @@ final class DeviceSelectionTests: XCTestCase {
         store.set(a.id, forKey: DeviceSelection.defaultsKey)
         let devices = [a, b]
         let model = BudsViewModel(defaults: store, discoverDevices: { devices })
+        var commandStarted = false
         let command = Task {
+            commandStarted = true
             try await model.performRaycastCommand(.noiseCancellation, deadline: Date().addingTimeInterval(0.25))
         }
-        while model.connectionState != .connecting { await Task.yield() }
+        while !commandStarted { await Task.yield() }
         let sessionToken = model.selection.generation
         let choiceToken = model.selection.choiceToken
         model.forceReconnect()
