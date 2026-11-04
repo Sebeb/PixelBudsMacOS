@@ -118,7 +118,8 @@ struct Discovery: Equatable {
                               access: .readWrite, editor: .equalizer,
                               eqBands: bandFrequencies.enumerated().map { index, frequency in
                                   .init(id: "band\(index + 1)", name: frequency.map(Self.bandName) ?? "Band \(index + 1)",
-                                        frequencyHz: frequency, gain: gain)
+                                        frequencyHz: frequency, gain: gain,
+                                        summary: frequency.map { "Adjust the level of sounds around \(Self.bandName($0))." })
                               }, section: .audio, groupID: CommonFeature.equalizer))
         }
         if equalizer, clearBass {
@@ -137,7 +138,21 @@ struct Discovery: Equatable {
             list.append(.init(id: Catalog.voiceGuidanceFeature, name: "Voice guidance", verification: .experimental,
                               access: .readWrite, editor: .toggle))
         }
-        return list
+        return list.map { feature in
+            var feature = feature
+            switch feature.id {
+            case Catalog.ambientLevelFeature: feature.summary = "Adjust how loudly you hear surrounding sounds."
+            case Catalog.focusOnVoiceFeature: feature.summary = "Emphasize voices while reducing other surrounding sounds."
+            case Catalog.adaptiveAmbientFeature: feature.summary = "Adjust surrounding sound levels automatically as noise changes."
+            case CommonFeature.conversationDetection: feature.summary = "Quiet your music and let surrounding sound in when you speak."
+            case Catalog.customEqualizerFeature: feature.summary = "Adjust the balance of bass, mids and treble."
+            case Catalog.clearBassFeature: feature.summary = "Increase or reduce the bass in your audio."
+            case Catalog.dseeFeature: feature.summary = "Add detail to compressed music."
+            case Catalog.voiceGuidanceFeature: feature.summary = "Play spoken announcements from your headphones."
+            default: feature.summary = CommonFeatureDescriptions.summary(for: feature)
+            }
+            return feature
+        }
     }
 
     static func bandName(_ hz: Double) -> String { hz >= 1000 ? "\(String(format: "%g", hz / 1000)) kHz" : "\(Int(hz)) Hz" }

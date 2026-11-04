@@ -7,7 +7,7 @@ import GalaxyBudsProtocol
 public enum Catalog {
     public static let extensionID = "com.kshmlg.extension.galaxy-buds"
     public static let publisherID = "com.kshmlg"
-    public static let version = ExtensionVersion(0, 1, 2)
+    public static let version = ExtensionVersion(0, 1, 3)
     public static let executable = "GalaxyBudsExtension"
     public static let ambientLevelFeature = extensionID + ".ambientLevel"
 
@@ -143,7 +143,15 @@ public enum Catalog {
                           access: .readWrite, editor: .toggle))
         list.append(.init(id: CommonFeature.find, name: "Find earbuds", verification: .experimental,
                           access: .writeOnly, editor: .action, componentIDs: ["left", "right"], minimumSelections: 2))
-        return list
+        return list.map { feature in
+            var feature = feature
+            if feature.id == ambientLevelFeature {
+                feature.summary = "Adjust how loudly you hear surrounding sounds."
+            } else {
+                feature.summary = CommonFeatureDescriptions.summary(for: feature)
+            }
+            return feature
+        }
     }
 
     public static func presetID(_ preset: EqualizerPreset) -> String {

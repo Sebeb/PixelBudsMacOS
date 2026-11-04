@@ -6,6 +6,48 @@ import HeadphoneCore
 
 @MainActor
 final class AudioSettingsNativeTests: XCTestCase {
+    func testSettingDescriptionCaptions() async throws {
+        guard let output = ProcessInfo.processInfo.environment["SETTING_DESCRIPTION_EVIDENCE"] else {
+            throw XCTSkip("Set SETTING_DESCRIPTION_EVIDENCE for native caption fixtures")
+        }
+        _ = NSApplication.shared
+        let toggle = FeatureDescriptor(id: "fixture.conversation", name: "Speak-to-Chat", verification: .experimental,
+            access: .readWrite, editor: .toggle,
+            summary: "Quiet your music and let surrounding sound in when you speak.")
+        let preset = FeatureDescriptor(id: CommonFeature.equalizer, name: "Equalizer", verification: .experimental,
+            access: .readWrite, editor: .equalizer, choices: [.init(id: "flat", name: "Flat")])
+        let bass = FeatureDescriptor(id: "fixture.bass", name: "Clear Bass", verification: .experimental,
+            access: .readWrite, editor: .number, range: .init(minimum: -10, maximum: 10, step: 1),
+            summary: "Increase or reduce the bass in your audio.")
+        let descriptors = [toggle, preset, bass]
+        let values: [FeatureValue] = [.boolean(true), .choice("flat"), .number(3)]
+        try FileManager.default.createDirectory(atPath: output, withIntermediateDirectories: true)
+        for dark in [false, true] {
+            let content = VStack(alignment: .leading, spacing: 20) {
+                ForEach(Array(descriptors.enumerated()), id: \.element.id) { index, descriptor in
+                    NativeFeatureEditor(descriptor: descriptor,
+                        state: .init(id: descriptor.id, value: values[index], availability: .ready), connected: true) { _ in }
+                }
+                NativeFeatureEditor(descriptor: toggle,
+                    state: .init(id: toggle.id, availability: .blocked(reason: "Switch to ambient sound first.")), connected: true) { _ in }
+            }.padding(24).frame(width: 260).background(Color(nsColor: .windowBackgroundColor))
+            let host = NSHostingView(rootView: content)
+            let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 260, height: 440),
+                styleMask: [.titled], backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+            window.contentView = host
+            window.orderFrontRegardless()
+            try await Task.sleep(for: .milliseconds(200))
+            host.layoutSubtreeIfNeeded()
+            let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+            host.cacheDisplay(in: host.bounds, to: bitmap)
+            let png = try XCTUnwrap(bitmap.representation(using: .png, properties: [:]))
+            try png.write(to: URL(fileURLWithPath: "\(output)/captions-\(dark ? "dark" : "light").png"))
+            window.close()
+        }
+    }
+
     func testIntegratedAudioPaneWithSpectrum() async throws {
         guard let output = ProcessInfo.processInfo.environment["EQ_SETTINGS_EVIDENCE"] else {
             throw XCTSkip("Set EQ_SETTINGS_EVIDENCE for the integrated native Audio pane")
@@ -22,9 +64,11 @@ final class AudioSettingsNativeTests: XCTestCase {
         let preset = FeatureDescriptor(id: CommonFeature.equalizer, name: "Equalizer", verification: .experimental,
             access: .readWrite, editor: .equalizer, choices: [.init(id: "custom", name: "Custom")], section: .audio, groupID: CommonFeature.equalizer)
         let equalizer = FeatureDescriptor(id: "fixture.bands", name: "Custom equalizer", verification: .experimental,
-            access: .readWrite, editor: .equalizer, eqBands: bands, section: .audio, groupID: CommonFeature.equalizer)
+            access: .readWrite, editor: .equalizer, eqBands: bands, section: .audio, groupID: CommonFeature.equalizer,
+            summary: "Adjust the balance of bass, mids and treble.")
         let bass = FeatureDescriptor(id: "fixture.bass", name: "Clear Bass", verification: .experimental,
-            access: .readWrite, editor: .number, range: .init(minimum: -10, maximum: 10, step: 1), section: .audio, groupID: CommonFeature.equalizer)
+            access: .readWrite, editor: .number, range: .init(minimum: -10, maximum: 10, step: 1), section: .audio, groupID: CommonFeature.equalizer,
+            summary: "Increase or reduce the bass in your audio.")
         let profile = ModelProfile(id: "fixture.headset", manufacturer: "Fixture", name: "Audio Fixture", verification: .untested,
             components: [.init(id: "headset", role: .headset, name: "Headset")], features: [preset, equalizer, bass])
         let manifest = ExtensionManifest(id: "org.example.fixture", publisherID: "fixture", name: "Fixture", version: .init(1, 0, 0),

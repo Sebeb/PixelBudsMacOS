@@ -111,8 +111,9 @@ struct EqualizerGraph: View {
                             .onKeyPress(.downArrow) { adjust(band, by: -1); return .handled }
                             .accessibilityElement().accessibilityLabel(band.name)
                             .accessibilityValue(formatted(gain(band), unit: band.gain.unit))
+                            .accessibilityHint(band.summary ?? "")
                             .accessibilityAdjustableAction { adjust(band, by: $0 == .increment ? 1 : -1) }
-                            .help("\(band.name): \(formatted(gain(band), unit: band.gain.unit))")
+                            .help(["\(band.name): \(formatted(gain(band), unit: band.gain.unit))", band.summary].compactMap { $0 }.joined(separator: "\n"))
                             .position(points[index])
                     }
                 }
