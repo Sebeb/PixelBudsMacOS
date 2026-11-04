@@ -98,6 +98,37 @@ final class OutputSpectrumMonitorTests: XCTestCase {
         XCTAssertEqual(source.stops, 1)
     }
 
+    func testFailureWinsOverFramesBeforeMainDelivery() async {
+        let source = SpectrumCaptureStub()
+        let monitor = OutputSpectrumMonitor { source }
+        monitor.start()
+        await settle()
+        source.complete()
+        await settle()
+        // All three updates precede the queued main-thread delivery block.
+        source.deliver?(.success(Array(repeating: 0.5, count: 64)))
+        source.deliver?(.failure(NSError(domain: "capture", code: 2)))
+        source.deliver?(.success(Array(repeating: 1, count: 64)))
+        await settle()
+        guard case .unavailable = monitor.state else { return XCTFail("Failure must be terminal") }
+        XCTAssertEqual(monitor.bins, Array(repeating: 0, count: 64))
+        XCTAssertEqual(source.stops, 1)
+    }
+
+    func testStartupFailureRejectsLateFrames() async {
+        let source = SpectrumCaptureStub()
+        let monitor = OutputSpectrumMonitor { source }
+        monitor.start()
+        await settle()
+        source.continuation?.resume(throwing: NSError(domain: "capture", code: 3))
+        source.continuation = nil
+        await settle()
+        source.deliver?(.success(Array(repeating: 1, count: 64)))
+        await settle()
+        guard case .unavailable = monitor.state else { return XCTFail("Expected startup failure") }
+        XCTAssertEqual(monitor.bins, Array(repeating: 0, count: 64))
+    }
+
     private func settle() async {
         // Includes main dispatch delivery, without invoking any native capture API.
         try? await Task.sleep(for: .milliseconds(20))
@@ -157,4 +188,29 @@ final class OutputSpectrumSamplesTests: XCTestCase {
 // The sample tests call their delivery closures synchronously on one thread.
 private final class SpectrumResultBox: @unchecked Sendable {
     var value: Result<[Double], Error>?
+}
+
+final class OutputSpectrumFormatTests: XCTestCase {
+    func testRateAndLayoutChangesInvalidateAnalysis() {
+        let original = AudioStreamBasicDescription(mSampleRate: 48000,
+            mFormatID: kAudioFormatLinearPCM, mFormatFlags: kAudioFormatFlagIsFloat,
+            mBytesPerPacket: 4, mFramesPerPacket: 1, mBytesPerFrame: 4,
+            mChannelsPerFrame: 1, mBitsPerChannel: 32, mReserved: 0)
+        XCTAssertFalse(OutputSpectrumFormat.hasChanged(from: original, to: original))
+        let fields: [WritableKeyPath<AudioStreamBasicDescription, UInt32>] = [
+            \.mFormatID, \.mFormatFlags, \.mBytesPerPacket, \.mFramesPerPacket,
+            \.mBytesPerFrame, \.mChannelsPerFrame, \.mBitsPerChannel
+        ]
+        for field in fields {
+            var changed = original
+            changed[keyPath: field] += 1
+            XCTAssertTrue(OutputSpectrumFormat.hasChanged(from: original, to: changed))
+        }
+        var hfp = original
+        hfp.mSampleRate = 16000
+        XCTAssertTrue(OutputSpectrumFormat.hasChanged(from: original, to: hfp))
+        var reserved = original
+        reserved.mReserved = 1
+        XCTAssertFalse(OutputSpectrumFormat.hasChanged(from: original, to: reserved))
+    }
 }

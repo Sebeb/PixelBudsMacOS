@@ -46,6 +46,7 @@ final class OutputSpectrumMonitor: ObservableObject {
             } catch {
                 source.stop()
                 guard let self, self.generation == token else { return }
+                self.generation = UUID()
                 self.capture = nil
                 self.bins = Array(repeating: 0, count: 64)
                 self.state = .unavailable(error.localizedDescription)
@@ -79,6 +80,7 @@ private final class OutputSpectrumDelivery: @unchecked Sendable {
     private let lock = NSLock()
     private var latest: Result<[Double], Error>?
     private var scheduled = false
+    private var terminal = false
     private let consume: @MainActor (Result<[Double], Error>) -> Void
 
     init(consume: @escaping @MainActor (Result<[Double], Error>) -> Void) {
@@ -87,6 +89,11 @@ private final class OutputSpectrumDelivery: @unchecked Sendable {
 
     func submit(_ value: Result<[Double], Error>) {
         lock.lock()
+        guard !terminal else {
+            lock.unlock()
+            return
+        }
+        if case .failure = value { terminal = true }
         latest = value
         let enqueue = !scheduled
         scheduled = true
