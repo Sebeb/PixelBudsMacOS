@@ -372,7 +372,7 @@
               "name" : "Off"
             },
             {
-              "category" : "noiseCancelling",
+              "category" : "cancellation",
               "id" : "noiseCancelling",
               "name" : "Noise cancelling"
             }
@@ -573,7 +573,7 @@
               "name" : "Off"
             },
             {
-              "category" : "noiseCancelling",
+              "category" : "cancellation",
               "id" : "noiseCancelling",
               "name" : "Noise cancelling"
             },
@@ -809,7 +809,7 @@
               "name" : "Off"
             },
             {
-              "category" : "noiseCancelling",
+              "category" : "cancellation",
               "id" : "noiseCancelling",
               "name" : "Noise cancelling"
             },
@@ -1045,7 +1045,7 @@
               "name" : "Off"
             },
             {
-              "category" : "noiseCancelling",
+              "category" : "cancellation",
               "id" : "noiseCancelling",
               "name" : "Noise cancelling"
             },
@@ -1251,7 +1251,7 @@
               "name" : "Off"
             },
             {
-              "category" : "noiseCancelling",
+              "category" : "cancellation",
               "id" : "noiseCancelling",
               "name" : "Noise cancelling"
             },
@@ -1491,7 +1491,7 @@
               "name" : "Off"
             },
             {
-              "category" : "noiseCancelling",
+              "category" : "cancellation",
               "id" : "noiseCancelling",
               "name" : "Noise cancelling"
             },
@@ -1701,7 +1701,7 @@
               "name" : "Off"
             },
             {
-              "category" : "noiseCancelling",
+              "category" : "cancellation",
               "id" : "noiseCancelling",
               "name" : "Noise cancelling"
             },
@@ -1941,7 +1941,7 @@
               "name" : "Off"
             },
             {
-              "category" : "noiseCancelling",
+              "category" : "cancellation",
               "id" : "noiseCancelling",
               "name" : "Noise cancelling"
             },
