@@ -359,6 +359,9 @@ that same window. Popover requests defer to the main actor so the SwiftUI button
 action can finish before AppKit switches surfaces. The settings connection ticket
 is acquired before closing the popover. The split view takes its size from the
 resizable window rather than driving window size through preferredContentSize.
+After attaching the hosting controller, AppKit reapplies a 720 by 780 content
+size and a 680 by 580 minimum: attachment can replace the constructor's initial
+rectangle with an unconstrained fitting size before the split view lays out.
 
 `StatusDisplay` renders native monochrome template symbols in left-bud, case,
 right-bud order. Each component appears only when the current connected session

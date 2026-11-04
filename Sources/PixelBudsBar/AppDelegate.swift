@@ -379,6 +379,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 defer: false
             )
             window.contentViewController = controller
+            // Attaching the hosting controller can replace the initial rect
+            // with its unconstrained fitting size before the split view lays out.
+            window.contentMinSize = NSSize(width: 680, height: 580)
+            window.setContentSize(NSSize(width: 720, height: 780))
             window.title = "Pixel Buds Settings"
             window.isReleasedWhenClosed = false
             window.delegate = self
