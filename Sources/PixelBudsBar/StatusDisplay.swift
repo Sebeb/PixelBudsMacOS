@@ -17,6 +17,17 @@ enum StatusBatteryMode: String, CaseIterable {
 enum StatusAutohideMode: String, CaseIterable {
     case batteryIndicators, batteryAndDeviceIcons, off
 
+    var explanation: String {
+        switch self {
+        case .batteryIndicators:
+            return "Hides battery indicators 30 seconds after connecting, except when a battery is low."
+        case .batteryAndDeviceIcons:
+            return "Hides battery indicators and device icons 30 seconds after connecting, except when a battery is low."
+        case .off:
+            return "Nothing hides automatically."
+        }
+    }
+
     var label: String {
         switch self {
         case .batteryIndicators: return "Battery indicators"

@@ -81,12 +81,18 @@ struct SettingsView: View {
                         Text(mode.label).tag(mode.rawValue)
                     }
                 }
-                HStack(spacing: 12) {
-                    Text("Autohide")
-                    Spacer(minLength: 8)
-                    AutohideMenu(selection: $autohideMode, batteryHidden: batteryMode == StatusBatteryMode.hidden.rawValue)
-                        .fixedSize()
-                        .accessibilityLabel("Autohide")
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 12) {
+                        Text("Autohide")
+                        Spacer(minLength: 8)
+                        AutohideMenu(selection: $autohideMode, batteryHidden: batteryMode == StatusBatteryMode.hidden.rawValue)
+                            .fixedSize()
+                            .accessibilityLabel("Autohide")
+                    }
+                    Text((StatusAutohideMode(rawValue: autohideMode) ?? .off).explanation)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .font(.body)
                 Toggle("Show noise-control icon", isOn: $noiseSymbols)
