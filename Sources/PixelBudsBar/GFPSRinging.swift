@@ -55,7 +55,6 @@ actor GFPSRinging {
     private var closed = false
     private var reportRevision: UInt64 = 0
     private let acknowledgementDuration: Duration
-    static let ringSeconds: UInt8 = 60
 
     init(acknowledgementDuration: Duration = .seconds(1), send: @escaping (Data) async throws -> Void) {
         let stream = AsyncStream<UInt8?>.makeStream()
@@ -75,8 +74,9 @@ actor GFPSRinging {
                 pending = (id, target, reportRevision, continuation)
                 Task {
                     do {
-                        // The explicit timeout bounds ringing even if the app exits.
-                        let payload = target == 0 ? Data([0]) : Data([target, Self.ringSeconds])
+                        // Both Pro generations ignore the spec's optional timeout
+                        // byte on tested firmware, so retain the accepted wire form.
+                        let payload = Data([target])
                         try await send(GFPSFrame(group: 4, code: 1, payload: payload).encoded)
                         armAcknowledgementTimeout(id)
                     } catch {
@@ -123,12 +123,12 @@ actor GFPSRinging {
             } else if frame.group == 0xff, frame.code == 1, bytes.count >= 2,
                       bytes[0] == 4, bytes[1] == 1 {
                 if bytes.count >= 3, bytes[2] <= 3 {
-                    let seconds = bytes.count >= 4 ? bytes[3] : (pending?.target == bytes[2] ? Self.ringSeconds : nil)
+                    let seconds = bytes.count >= 4 ? bytes[3] : nil
                     publish(bytes[2], seconds: seconds)
                 } else if bytes.count == 2, let pending, pending.revision == reportRevision {
                     // A bare ACK confirms acceptance of our requested action.
                     // Preserve a newer remote report if it arrived first.
-                    publish(pending.target, seconds: pending.target == 0 ? nil : Self.ringSeconds)
+                    publish(pending.target, seconds: nil)
                 }
                 finishPending(.success(()))
             } else if frame.group == 0xff, frame.code == 2, bytes.count >= 3,
