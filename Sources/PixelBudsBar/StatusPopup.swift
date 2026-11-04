@@ -95,6 +95,14 @@ final class StatusPopup: NSObject, NSWindowDelegate {
         spaceObserver = nil
     }
 
+    private func isOverAnchor(_ event: NSEvent) -> Bool {
+        guard let anchor, let window = anchor.window else { return false }
+        // The pointer may have moved by the time a global monitor delivers the click.
+        let location = event.window.map { $0.convertPoint(toScreen: event.locationInWindow) }
+            ?? event.locationInWindow
+        return window.convertToScreen(anchor.convert(anchor.bounds, to: nil)).contains(location)
+    }
+
     private func installDismissalMonitors() {
         guard localMonitor == nil else { return }
         localMonitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown, .keyDown]) { [weak self] event in
@@ -107,16 +115,19 @@ final class StatusPopup: NSObject, NSWindowDelegate {
                     return nil
                 }
             } else if !Self.contains(event.window, in: self.panel) {
-                // Leave the status button's click to its toggle action.
-                let overAnchor = self.anchor.map { anchor in
-                    anchor.window?.convertToScreen(anchor.convert(anchor.bounds, to: nil)).contains(NSEvent.mouseLocation) == true
-                } ?? false
+                let overAnchor = self.isOverAnchor(event)
+                if overAnchor && event.type == .leftMouseDown {
+                    // Consume the down event so the button cannot reopen on mouse-up.
+                    self.performClose(nil)
+                    return nil
+                }
                 if !overAnchor { self.performClose(nil) }
             }
             return event
         }
-        globalMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
-            self?.performClose(nil)
+        globalMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] event in
+            guard let self, !self.isOverAnchor(event) else { return }
+            self.performClose(nil)
         }
         spaceObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main
