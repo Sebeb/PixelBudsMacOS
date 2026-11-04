@@ -1,208 +1,170 @@
 # AGENTS.md
 
-Guidance for AI coding assistants (Claude Code, Cursor, Codex, …) working
-in this repo. Read this before touching anything substantial.
+Read this before substantial work. See [ARCHITECTURE.md](ARCHITECTURE.md) and
+[the extension API](Documentation/Extensions/API.md) for the current boundaries.
 
 ## House style
 
-- **Code, identifiers, comments, commit messages, and these docs are in
-  English.** The original developer chats with assistants in Spanish, but
-  what lands on disk is English. Don't mix.
-- **Comments explain *why*, not *what*.** The code already says what it
-  does. Comments earn their keep when they explain a constraint, a
-  surprising decision, or something that bit us before.
-- **No defensive boilerplate.** Don't add input validation or error
-  branches for cases that physically can't happen given how a function is
-  called. The codebase trusts itself.
-- **No emoji in files unless explicitly requested.** Same for excessive
-  formatting in commit messages.
+- Write code, identifiers, comments and documentation in English.
+- Comments explain constraints and reasons rather than restating code.
+- Avoid defensive boilerplate for impossible internal cases. Validate external
+  package, IPC and device data at their boundaries.
+- Do not add emoji to files.
+- Commit coherent logical changes with imperative subjects under 70 characters.
+  Do not rewrite commits already consumed by another worktree.
 
-## Build / run / test
+## Build and verification
 
 ```sh
-swift build                     # builds everything
-swift run BudsSpike             # Phase 0 hex-dump CLI
-swift run BudsRead              # end-to-end CLI tester (reads + ANC)
-swift test                      # runs the pure-Swift unit tests
-./Scripts/build-app.sh          # produces build/PixelBudsBar.app
-open ./build/PixelBudsBar.app   # launch the menu-bar app
+swift build
+swift test
+./Scripts/build-app.sh
+swift test --package-path Providers/Samsung
+swift test --package-path Providers/Sony
+./Scripts/build-manufacturer-extensions.sh
 ```
 
-After UI changes, you typically want `./Scripts/build-app.sh` and then
-re-launch the `.app` (the existing instance won't pick up a rebuild).
+The host bundle is `build/PixelBudsBar.app`. Provider build scripts assemble
+independent background helper apps. See their READMEs for options and native
+dependencies. Rebuilding does not update an already running app.
 
-## Repo layout
+UI changes require a clean build, passing tests, successful app packaging and
+observed behavior in the running application. Native fixture windows can verify
+layout without Bluetooth, but do not establish physical-device functionality.
+Coordinate app lifecycle and Bluetooth access with other active agents before
+running hardware checks. Never run simultaneous protocol probes against the
+same device.
 
-See [`ARCHITECTURE.md`](ARCHITECTURE.md) for the diagram. TL;DR:
+## Repository boundaries
 
-```
+```text
 Sources/
-  Maestro/                 ← pure Swift protocol stack (HDLC, RPC, proto)
-  MaestroIOBluetooth/      ← macOS IOBluetooth bridge
-  PixelBudsBar/            ← the SwiftUI menu-bar app
-  BudsSpike/, BudsRead/    ← diagnostic CLIs
-Tests/MaestroTests/        ← unit tests for the protocol stack
-Reference/                 ← upstream proto + notes from qzed/pbpctrl
-Scripts/build-app.sh       ← .app bundler + ad-hoc signer
+  HeadphoneCore/       Neutral device, capability, value and artwork contracts
+  ExtensionProtocol/   Versioned private IPC and session fencing
+  ManufacturerSDK/     Provider executable API and broker client
+  ExtensionRuntime/    Trust, installation, catalog and process lifecycle
+  BluetoothIO/         Inventory, broker and native RFCOMM transport
+  PixelBudsBar/        Shared native host UI and lifecycle coordination
+  GoogleProvider/      Google profiles, sessions, conversion and artwork
+  GoogleExtension/     Separately packaged Google executable
+  Maestro/             Pure Swift Google protocol stack
+  MaestroIOBluetooth/  Compatibility bridge for diagnostic CLIs
+Providers/
+  Samsung/             Independent package, protocol facts, fixtures and tests
+  Sony/                Independent package, pinned native dependencies and tests
 ```
 
-## Where things should go
+Keep manufacturer protocol types out of the host. Do not add vendor switches to
+shared UI for a feature that can be described by capabilities. Do not infer model
+or feature support from a Bluetooth display name or artwork choice.
 
-- A new **settings toggle** (boolean, single field, no derived state) →
-  add a getter/setter to `MaestroService` if missing, then extend
-  `BudsSnapshot`, read it in `runOneSession`, add a setter via
-  `writeSetting(label:write:update:)`, and surface it in the controls
-  section. See the Mono Audio implementation as a clean template.
-- A new **slider** or other continuous control → use the `@State
-  inProgress` + `onEditingChanged` pattern (see `EqualizerSection` and
-  `BalanceSection`) so you fire one RPC per gesture, not one per slider
-  tick.
-- A new **RPC** that doesn't fit the `readSetting` / `writeSetting`
-  pattern → add it to `MaestroService` directly, mirroring an existing
-  one. The RPC channel ID is `MaestroService.channel`; method names map
-  to the Pigweed hash via `HashId.compute`.
-- A protocol-stack change (HDLC, RPC, varint) → make it in `Maestro/`
-  *with a test*. The unit tests there are quick (no Bluetooth) and the
-  layer is finicky.
+## Adding a feature
 
-## Common gotchas
+1. Reuse an existing typed common feature when its semantics match. Otherwise
+   define a namespaced provider feature and select a reusable editor.
+2. Describe access, bounds, choices, dependencies, component scope and
+   verification in the provider profile.
+3. Translate values and device events inside the provider.
+4. Publish canonical state with the current session context and increasing
+   revision. Keep support separate from unread, temporarily unavailable and
+   failed state.
+5. Send commands through the shared provider boundary. Keep device confirmation
+   separate from transport-write success.
+6. Add protocol/behavior tests where the change needs them. Update the support
+   matrix with honest model/firmware evidence.
 
-These cost us hours each:
+Continuous controls should send one completed gesture value rather than a
+command for every slider tick. Shared controls must accept provider ranges,
+bands and supported choices instead of assuming Google's five-band EQ.
 
-- **Async close of IOBluetooth RFCOMM.** `IOBluetoothRFCOMMChannel.close()`
-  is non-blocking. We wait for the `rfcommChannelClosed` delegate via a
-  continuation with a 2s safety timeout. If you bypass this, the next
-  `openRFCOMMChannelAsync` hangs.
-- **Firmware status 9 ("FAILED_PRECONDITION").** Means "put the buds in
-  your ears first" for most settings. Surface it via
-  `lastWriteError`, **never** via `connectionState`. The settings
-  subscription will push the canonical value back, reverting the
-  optimistic UI for free.
-- **Settings reads that return status 2 ("not readable").** Some fields
-  (notably `speech_detection`) can be written but not read on certain
-  firmwares. Treat the read as optional (`try? await …`) and let the
-  UI render an indeterminate state until the device subscription
-  delivers the canonical value.
-- **GFPS channel can drop alone.** Maestro keeps working but the
-  RFCOMM-level close fires `rfcommChannelClosed` on the GFPS adapter.
-  We observe `GFPSChannel.whenClosed()` and hide the Ring control.
-- **Never refresh runtime by re-subscribing.** The firmware allows only
-  **one** `SubscribeRuntimeInfo` per channel; opening a second one (e.g.
-  via `currentRuntimeInfo()`, which is subscribe-take-one) terminates the
-  primary runtime stream and the session driver treats it as a drop. A
-  retired 30s "refresh" poll did this and forced a reconnect twice a
-  minute. The in-session liveness check is a unary `GetSoftwareInfo`
-  heartbeat for this reason. `currentRuntimeInfo()` is fine for the *one*
-  initial read (before the main subscription is open), not for polling.
-- **`writeSync` can block for over a minute.** On a multipoint half-dead
-  link the channel reports "open" but `writeSync` hangs until IOBluetooth's
-  internal timeout. `RFCOMMTransportAdapter.write()` races a 5s timeout that
-  closes the channel to abort it. Don't remove that timeout, and keep
-  writes cheap.
-- **Cancellation-aware continuations.** Any `CheckedContinuation` resumed
-  by an IOBluetooth delegate or dispatch-queue work (open-complete,
-  `writeSync`) must use `withTaskCancellationHandler` + a lock-guarded
-  single resume (`openLock`, `WriteContinuationBox`). Otherwise a cancelled
-  open/write leaves the child suspended and the enclosing
-  `withThrowingTaskGroup` never returns — deadlocking teardown /
-  `forceReconnect`. `RpcConnection.unary` is the reference pattern.
-- **Multipoint half-dead link.** When focus moves to the phone the streams
-  go silent without ending, so the session looks "connected." The 15s
-  heartbeat in `runOneSession` is the only thing that detects it; the
-  baseband-connect notification in `AppDelegate` is what pulls it back when
-  the buds return.
-- **SwiftPM-generated `.bundle` doesn't ad-hoc sign.** Don't try to ship
-  resources via SwiftPM into the `.app` directly — copy flat files from
-  `Sources/PixelBudsBar/Resources/` into `Contents/Resources/` in the
-  build script.
-- **NSStatusItem icon size.** `NSImage(contentsOf:)` reports the PNG's
-  intrinsic size. Set `img.size = NSSize(width: 18, height: 18)` before
-  assigning to `button.image`. Also set `isTemplate = true` for proper
-  dark/light mode rendering.
-- **`SMAppService.mainApp` + ad-hoc signing.** First registration
-  returns `.requiresApproval`. The app surfaces this with a banner and
-  a deep link to System Settings → General → Login Items.
-- **`@MainActor` and `windowWillClose`.** `NSWindowDelegate` is
-  nonisolated. Hop back to main with `Task { @MainActor in … }` before
-  touching the view model.
+## Adding or updating a provider
 
-## Recipes
+- Follow the SDK/manifest contract and declare requested service UUIDs.
+- Use host-brokered channels; do not create independent IOBluetooth channels.
+- Identify devices from verified service/vendor/product information and refine
+  identity after opening where the protocol permits. Names are weak hints.
+- Keep model/firmware capabilities, identity and visual variants separate.
+- Ship artwork, protocol notices and dependency licenses inside the package.
+- Mark simulated or source-derived support untested until hardware validates it.
+- Preserve cancellation, deadlines, stale-session rejection and process cleanup.
+- Keep release trust separate from explicit root-restricted developer fixtures.
+  Do not bypass trust to make a local installation succeed.
+- Do not fabricate a publisher feed, release key, hardware result or signature.
+- Respect upstream licenses. Samsung implementation uses protocol facts, without
+  porting GPL GalaxyBudsClient code. Sony's libmdr/fmt dependencies retain MIT
+  notices and pinned revisions.
 
-### Add a new boolean setting
+## Lifecycle constraints
 
-1. **MaestroService**: add the getter/setter pair. Use the existing
-   `readSetting(.allegroFoo)` / `writeSetting(value)` plumbing.
-2. **`BudsSnapshot`**: add `var foo: Bool?` (optional; `nil` means we
-   haven't read it yet).
-3. **`runOneSession`**: `let initialFoo = try? await conn.service.getFoo()`,
-   then pass it in the `BudsSnapshot(...)` init.
-4. **`applySettingsUpdate`**: add a `case .foo(let v): s.foo = v` so the
-   subscription keeps the UI in sync.
-5. **`BudsViewModel`**: add `setFoo(_:)` using `writeSetting(label:…,
-   write:…, update:…)`.
-6. **SettingsView**: add a `toggleRow(...)` in `controlsSection` (or a
-   dedicated section if it's conceptually separate).
+- Selection choice tokens are distinct from session generations. A/B/A device
+  switches must reject the first A session's late completions.
+- Await serialized teardown before replacement channels open.
+- Passive monitoring must not intentionally establish a disconnected baseband
+  link. Explicit Connect grants one attempt, not unlimited active retries.
+- A rejected setting belongs in the write-error surface rather than connection
+  state. Retry advice applies only to appropriate idempotent settings.
+- Browse extension metadata without opening device sessions.
+- Before disabling, removing or replacing a selected provider, fence its session
+  and await teardown. Only validated enabled packages enter the host registry.
+- Failed packages stay visible and removable. Do not let one corrupt package
+  hide healthy provider rows.
+- Preserve history/preferences during uninstall and recover interrupted package
+  transactions without silently changing the active version.
 
-### Investigate a write that fails
+## Google and native transport constraints
 
-1. Look at the banner. If it says `server error: <message>` where
-   `<message>` is friendly, the device rejected it — check
-   `RpcError.statusName` to see which RPC status it was.
-2. Status 9 → buds need to be in your ears (or some other
-   precondition). Try again with them seated.
-3. Status 12 ("unimplemented") → the firmware doesn't have this
-   setting. We hide or disable it.
-4. Anything else → it's probably a real bug. Reproduce with `swift run
-   BudsRead` and a few `print`s; the CLI uses the same stack but
-   doesn't involve SwiftUI.
+These are based on real hardware failures:
 
-### Add a new setting subscribed via SubscribeToSettingsChanges
+- Open mandatory Maestro before best-effort GFPS. GFPS can drop alone; remove
+  Find availability while retaining working Maestro.
+- Never refresh runtime by opening another subscription. Firmware supports one
+  `SubscribeRuntimeInfo` per channel. Liveness uses unary `GetSoftwareInfo`.
+- Preserve the heartbeat, transient underrun tolerance and reconnect budget.
+  Multipoint links may become silent without ending their streams.
+- OOBE head events remain disabled because they can freeze other streams.
+- Optional reads may fail or be unreadable on a firmware. Let canonical
+  subscription updates fill state; do not equate missing reads with unsupported.
+- Hydration rechecks session identity and whether newer state already arrived
+  after each awaited read. Coalesce refreshes per session.
+- Google status 9 is generally a temporary precondition such as seating buds.
+  Provider retry advice handles it without exposing Google wire types to UI.
+- `RpcConnection.unary` registers its waiter before sending. Replies may arrive
+  before a brokered send returns.
+- RFCOMM close is asynchronous. Wait for the native close callback, bounded by
+  the existing two-second timeout, before a replacement open.
+- Native open/write continuations need cancellation handlers and single-resume
+  guards. Otherwise cancelled task groups can deadlock teardown.
+- Keep serialized writes and the five-second timeout. `writeSync` can block for
+  over a minute on a half-dead multipoint link.
+- Baseband-connect notifications accelerate recovery only from idle/error.
+  Do not interrupt connecting or healthy sessions.
+- GFPS Find requires action acknowledgement or reported state. Missing ACKs
+  retire the logical channel to avoid accepting late replies for new actions.
+  Do not invent case ringing without authenticated Find Hub support.
 
-The `subscribeToSettingsChanges` RPC delivers a stream of
-`MaestroPw_SettingValue` messages. Each carries a `value_oneof` with one
-of ~15 possible fields. Make sure `applySettingsUpdate` has a `case`
-for your new field — otherwise the snapshot will go stale when the user
-changes the setting from another device (e.g. the Pixel Buds web app in
-Chrome).
+## Native UI and resources
 
-## Things NOT to change without thinking hard
+Use concise labels and feedback rather than visible implementation guidance.
+Topology, feature descriptors and availability drive the shared presentation.
+Use neutral fallbacks for missing artwork. Appearance never changes capabilities.
 
-- **The reconnect budget logic** in `runLiveSession`. It's tuned to be
-  patient on real drops and to give up quickly when the buds simply
-  aren't there.
-- **The liveness heartbeat** in `runOneSession`. It must stay a unary
-  (`GetSoftwareInfo`); turning it back into a runtime re-subscribe
-  reintroduces the every-30s self-reconnect bug.
-- **The transport cancellation handlers + write timeout** in
-  `RFCOMMTransportAdapter`. They're what make `forceReconnect`/teardown
-  not deadlock and what bounds a wedged `writeSync`. See
-  ARCHITECTURE.md → "Resilience & recovery".
-- **The baseband-connect guard** in `AppDelegate.budsBasebandConnected`.
-  It deliberately fires `forceReconnect()` only from `.idle`/`.error`,
-  never `.connecting`/`.connected` — interrupting the first connect at
-  launch was a real regression.
-- **The `BudsConnection.openImpl` ordering.** Maestro is opened first
-  (mandatory) then GFPS (best-effort). Reversing this would block the
-  whole popover on a GFPS open that might never succeed.
-- **The flat-resources copy in `build-app.sh`.** See ARCHITECTURE.md for
-  why we don't ship the SwiftPM bundle.
+Keep flat host resources in the host bundle and provider resources in their own
+helper bundle. Do not put manufacturer images back into shared UI resources.
+The host's Raycast archive remains host-owned.
 
-## Validating changes
+Status images need an explicit native size and template rendering where
+appropriate. Low-battery colored composites must preserve native light/dark
+contrast. `NSWindowDelegate` callbacks are nonisolated; hop to the main actor
+before changing model state. `SMAppService` may require user approval with
+ad-hoc signatures.
 
-Before considering a UI-touching change done:
+Constructing test delegates must not initialize Sparkle. The updater is lazy and
+starts explicitly during actual application launch.
 
-1. `swift build` is clean (warnings are OK if pre-existing).
-2. `swift test` passes.
-3. `./Scripts/build-app.sh` produces a working `.app`.
-4. The change actually does what you say it does, **observed in the
-   running app**. The protocol stack is convincing but the rare cases
-   (firmware status, channel drop, etc.) only surface live.
+## Assistant scope
 
-## Pull request / commit style
-
-- Imperative subject line ("Add Mono Audio toggle"), under 70 chars.
-- Body explains the why if the diff doesn't make it obvious.
-- One logical change per commit. The "A.4 hold gesture + ANC loop"
-  pattern (one chunky commit per coherent feature) is preferred over
-  fifty tiny diffs.
-- No bot signatures unless the user asks for them.
+Host assistant remapping is pseudocode and unavailable placeholder UI only.
+Do not add live GSound sessions, audio decoding, a virtual microphone, assistant
+launching or gesture routing to this rewrite. The experimental
+`feat/assistant-gesture` branch is separate and must remain preserved. Device-side
+native assistant assignments can remain functional provider settings.
