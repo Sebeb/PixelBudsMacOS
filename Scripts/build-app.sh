@@ -70,20 +70,20 @@ for f in "$ROOT/Sources/PixelBudsBar/Resources"/*; do
     fi
 done
 
-# ── 3. Generate AppIcon.icns ──────────────────────────────────────────────────
-ICON_SRC="$ROOT/Resources/PixelBudsBar/icon-source.png"
-if [[ -f "$ICON_SRC" ]]; then
-    echo "→ Building AppIcon.icns…"
-    ICON_TEMP_DIR="$(mktemp -d)"
-    ICONSET_DIR="$ICON_TEMP_DIR/AppIcon.iconset"
-    mkdir -p "$ICONSET_DIR"
-    for size in 16 32 128 256 512; do
-        sips -z "$size" "$size"         "$ICON_SRC" --out "$ICONSET_DIR/icon_${size}x${size}.png"    >/dev/null
-        sips -z $((size*2)) $((size*2)) "$ICON_SRC" --out "$ICONSET_DIR/icon_${size}x${size}@2x.png" >/dev/null
-    done
-    iconutil -c icns "$ICONSET_DIR" -o "$APP_DIR/Contents/Resources/AppIcon.icns"
-    rm -rf "$ICON_TEMP_DIR"
-fi
+# ── 3. Compile the layered app icon ───────────────────────────────────────────
+echo "→ Compiling Icon Composer artwork…"
+ICON_TEMP_DIR="$(mktemp -d)"
+# Keep the layered rendition for modern macOS and Apple's ICNS fallback for older releases.
+xcrun actool "$ROOT/Resources/PixelBudsBar/AppIcon.icon" \
+    --compile "$APP_DIR/Contents/Resources" \
+    --platform macosx \
+    --minimum-deployment-target 14.0 \
+    --app-icon AppIcon \
+    --output-partial-info-plist "$ICON_TEMP_DIR/icon-info.plist" \
+    --output-format human-readable-text
+/usr/libexec/PlistBuddy -c "Merge '$ICON_TEMP_DIR/icon-info.plist'" \
+    "$APP_DIR/Contents/Info.plist"
+rm -rf "$ICON_TEMP_DIR"
 
 # ── 4. Embed Sparkle.framework ────────────────────────────────────────────────
 # SPM downloads the Sparkle XCFramework to .build/artifacts/. Pick the macOS

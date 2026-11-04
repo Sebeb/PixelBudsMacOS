@@ -1,0 +1,34 @@
+{
+  "fill": {
+    "linear-gradient": [
+      "extended-srgb:0.19,0.21,0.24,1",
+      "extended-srgb:0.035,0.045,0.065,1"
+    ]
+  },
+  "groups": [
+    {
+      "name": "Pixel Buds Pro case",
+      "layers": [
+        {
+          "image-name": "Case.png",
+          "name": "Original product photo",
+          "glass": true
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.4
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": [
+      "macOS"
+    ]
+  }
+}

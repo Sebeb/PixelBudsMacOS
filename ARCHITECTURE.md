@@ -261,8 +261,13 @@ app the script:
    from the binary directory into `Contents/Resources/`, where generated `Bundle.module`
    accessors look. This includes KeyboardShortcuts localization resources;
    omitting that dependency bundle crashes the recorder when Settings opens.
-6. Generates `AppIcon.icns` from `Resources/PixelBudsBar/icon-source.png`
-   via `sips` (to make every required size) + `iconutil`.
+6. Compiles `Resources/PixelBudsBar/AppIcon.icon` with Apple's `actool`
+   (Xcode 26 or newer), producing a layered `Assets.car` for modern macOS
+   and `AppIcon.icns` for older releases. Merges the generated icon metadata
+   into the bundled Info.plist. The Icon Composer document uses the original
+   Pixel Buds Pro case photo on a graphite gradient, with native glass effects.
+   `Resources/PixelBudsBar/icon-source.png` is a rendered preview; edit the
+   `.icon` document in Icon Composer to change the actual app icon.
 7. Ad-hoc signs (`codesign --sign -`).
 
 The result is a self-contained, drag-to-/Applications bundle that macOS
