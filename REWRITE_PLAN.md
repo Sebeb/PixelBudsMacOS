@@ -238,6 +238,8 @@ Common controls occupy consistent locations across manufacturers. Additional fea
 
 Add an Extensions pane with Available and Installed views. Each manufacturer entry shows publisher, version, compatible models, and concise state. Provide Install, Update, Enable/Disable, Remove, release notes, update preference, and recovery/rollback actions where relevant. Show download/install progress and distinguish installed from active. Removal closes only affected sessions and preserves user data unless deletion is explicitly chosen.
 
+Implement installation and uninstallation as complete user flows, including installing a local verified extension package as well as an available catalog release. Use the concise Uninstall action for removal, explain which device support is affected before committing it, then close affected sessions and remove the installed package through the extension manager. Preserve mappings, history, and preferences by default, with an explicit separate data-deletion choice if offered. Cancellation and failures must leave the previous installation usable. Refresh installed state, device support, and the developer catalog after install/uninstall without relaunching the app.
+
 Do not add generic instructional banners. Surface concise contextual explanations only for required decisions, real temporary restrictions, or recoverable errors.
 
 ### Developer device catalog
