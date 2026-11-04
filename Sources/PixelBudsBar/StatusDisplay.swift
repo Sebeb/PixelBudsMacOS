@@ -22,6 +22,14 @@ enum StatusDisplay {
     static let hideDisconnectedKey = "pixelBudsBar.hideDisconnected"
     static let defaultBatteryMode: StatusBatteryMode = .verticalBar
 
+    static func shouldHide(enabled: Bool, connection: BudsViewModel.ConnectionState) -> Bool {
+        guard enabled else { return false }
+        switch connection {
+        case .idle, .error: return true
+        case .connecting, .connected: return false
+        }
+    }
+
     static func warns(level: Int32, enabled: Bool) -> Bool { enabled && level < 15 }
 
     static func horizontalBarRect(at x: CGFloat) -> NSRect {
@@ -32,16 +40,18 @@ enum StatusDisplay {
         let label: String
         let assetName: String
         let level: Int32
+        var isAvailable = true
     }
 
     // Battery state is the available presence signal. Placement alone cannot
     // establish component connectivity, and zero is a valid reported level.
     static func components(left: Int32?, leftKnown: Bool, right: Int32?, rightKnown: Bool,
-                           caseLevel: Int32?, caseKnown: Bool, model: BudsConnection.Model = .unknown) -> [Component] {
+                           caseLevel: Int32?, caseKnown: Bool, model: BudsConnection.Model = .unknown,
+                           leftAvailable: Bool = true, rightAvailable: Bool = true, caseAvailable: Bool = true) -> [Component] {
         var result: [Component] = []
-        if leftKnown, let left { result.append(Component(label: "Left", assetName: model == .gen1 ? "PixelBudGen1Left" : "PixelBudLeft", level: left)) }
-        if caseKnown, let caseLevel { result.append(Component(label: "Case", assetName: "PixelBudsCase", level: caseLevel)) }
-        if rightKnown, let right { result.append(Component(label: "Right", assetName: model == .gen1 ? "PixelBudGen1Right" : "PixelBudRight", level: right)) }
+        if leftKnown, let left { result.append(Component(label: "Left", assetName: model == .gen1 ? "PixelBudGen1Left" : "PixelBudLeft", level: left, isAvailable: leftAvailable)) }
+        if caseKnown, let caseLevel { result.append(Component(label: "Case", assetName: "PixelBudsCase", level: caseLevel, isAvailable: caseAvailable)) }
+        if rightKnown, let right { result.append(Component(label: "Right", assetName: model == .gen1 ? "PixelBudGen1Right" : "PixelBudRight", level: right, isAvailable: rightAvailable)) }
         return result
     }
 
@@ -61,7 +71,8 @@ enum StatusDisplay {
     static func componentImage(named name: String) -> NSImage? { componentImages[name] }
 
     static func image(components: [Component], mode: StatusBatteryMode,
-                      noiseState: MaestroPw_AncState?, showNoiseIcon: Bool, lowBatteryRed: Bool = true) -> NSImage {
+                      noiseState: MaestroPw_AncState?, showNoiseIcon: Bool, lowBatteryRed: Bool = true,
+                      noiseIsCurrent: Bool = true) -> NSImage {
         let noiseIcon = showNoiseIcon ? NoiseControlIcon.image(for: noiseState) : nil
         let font = NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .regular)
         let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: NSColor.labelColor]
@@ -75,9 +86,10 @@ enum StatusDisplay {
         }
         let width = components.isEmpty ? 18 : zip(components, batteryWidths).reduce(CGFloat(0)) { $0 + 19 + $1.1 }
         let size = NSSize(width: width + (noiseIcon == nil ? 0 : 19), height: 18)
-        let colored = components.contains { warns(level: $0.level, enabled: lowBatteryRed) }
+        let colored = components.contains { $0.isAvailable && warns(level: $0.level, enabled: lowBatteryRed) }
         let image = NSImage(size: size, flipped: false) { _ in
-            func drawGlyph(_ glyph: NSImage, at x: CGFloat, warning: Bool = false, aboveBar: Bool = false) {
+            func drawGlyph(_ glyph: NSImage, at x: CGFloat, warning: Bool = false, aboveBar: Bool = false,
+                           opacity: CGFloat = 1) {
                 let fitted = glyph.size
                 let scale = min(17 / fitted.width, (aboveBar ? 13 : 16) / fitted.height)
                 let rect = NSRect(x: x + (18 - fitted.width * scale) / 2,
@@ -90,7 +102,7 @@ enum StatusDisplay {
                 (warning ? NSColor.systemRed : NSColor.labelColor).setFill()
                 NSRect(origin: .zero, size: glyph.size).fill(using: .sourceIn)
                 tinted.unlockFocus()
-                tinted.draw(in: rect)
+                tinted.draw(in: rect, from: .zero, operation: .sourceOver, fraction: opacity)
             }
             func symbol(_ name: String, at x: CGFloat) {
                 drawGlyph(NSImage(systemSymbolName: name, accessibilityDescription: nil)!, at: x)
@@ -101,8 +113,12 @@ enum StatusDisplay {
                 x += 18
             }
             for (index, component) in components.enumerated() {
+                let context = NSGraphicsContext.current!.cgContext
+                context.saveGState()
+                context.setAlpha(component.isAvailable ? 1 : 0.35)
                 drawGlyph(componentImage(named: component.assetName)!, at: x,
-                          warning: warns(level: component.level, enabled: lowBatteryRed), aboveBar: mode == .horizontalBar)
+                          warning: component.isAvailable && warns(level: component.level, enabled: lowBatteryRed),
+                          aboveBar: mode == .horizontalBar, opacity: component.isAvailable ? 1 : 0.35)
                 x += 18
                 switch mode {
                 case .percentage:
@@ -122,8 +138,15 @@ enum StatusDisplay {
                 case .hidden: break
                 }
                 x += batteryWidths[index] + 1
+                context.restoreGState()
             }
-            if let noiseIcon { drawGlyph(noiseIcon, at: x + 1) }
+            if let noiseIcon {
+                let context = NSGraphicsContext.current!.cgContext
+                context.saveGState()
+                context.setAlpha(noiseIsCurrent ? 1 : 0.35)
+                drawGlyph(noiseIcon, at: x + 1, opacity: noiseIsCurrent ? 1 : 0.35)
+                context.restoreGState()
+            }
             return true
         }
         image.isTemplate = !colored

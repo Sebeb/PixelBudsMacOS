@@ -122,7 +122,7 @@ struct PopupContentView: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 9)
-            .foregroundStyle(enabled && selected ? Color.accentColor : Color.primary.opacity(enabled ? 0.8 : 0.5))
+            .foregroundStyle(enabled && selected ? Color.accentColor : Color.primary.opacity(0.8))
             .background {
                 if selected {
                     Capsule().fill(enabled ? Color.accentColor.opacity(0.16) : Color.primary.opacity(0.13))

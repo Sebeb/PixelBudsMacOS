@@ -86,10 +86,7 @@ final class BudsViewModel: ObservableObject {
         var leftInEar: InEarState = .unknown
         var rightInEar: InEarState = .unknown
 
-        /// True when both buds are reported sitting in the case. In this state
-        /// the firmware rejects practically every settings write (status 9 /
-        /// FAILED_PRECONDITION), so the UI surfaces a banner and grays out
-        /// the most affected control (ANC picker).
+        /// Docking blocks noise-control changes, not every device setting.
         var bothInCase: Bool { leftInCase && rightInCase }
     }
 
@@ -146,9 +143,7 @@ final class BudsViewModel: ObservableObject {
     /// on N→0, so popover and settings can coexist without churning the
     /// RFCOMM channel.
     private var consumerCount: Int = 0
-    /// True while we're holding a consumer slot on behalf of background
-    /// monitoring (in addition to the UI surfaces). Kept separate from the
-    /// stored toggle so we don't double-acquire if the toggle flips twice.
+    /// Prevents acquiring the permanent monitoring ticket more than once.
     private var backgroundConsumerActive: Bool = false
 
     init() {
@@ -181,10 +176,10 @@ final class BudsViewModel: ObservableObject {
         Task { [weak self] in
             guard let self else { return }
             defer { self.refreshingPopover = false }
-            if let anc = try? await conn.service.getAncState(), self.connection === conn {
+            if let anc = try? await conn.service.getAncState(),
+               NoiseControlIcon.assetName(for: anc) != nil, self.connection === conn {
                 self.patchSnapshot { $0.anc = anc }
             }
-            _ = try? await conn.service.getSoftwareInfo()
             guard self.connection === conn else { return }
             await self.refreshNilSettings()
         }
@@ -252,8 +247,7 @@ final class BudsViewModel: ObservableObject {
     /// which the fresh `runLiveSession` awaits before reopening — so the old
     /// adapter's RFCOMM release can't race the new open on the same channelID.
     ///
-    /// No-op when nothing holds the connection (no UI open and background
-    /// monitoring off); there's nothing to reconnect to in that case.
+    /// Before monitoring has bootstrapped there is no session to reconnect.
     func forceReconnect() {
         guard consumerCount > 0 else {
             log.info("forceReconnect: ignored — no active consumer")
