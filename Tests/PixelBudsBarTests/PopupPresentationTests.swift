@@ -21,6 +21,84 @@ final class PopupPresentationTests: XCTestCase {
         return value
     }
 
+    func testConnectingKeepsHistoryNoncurrentAndControlsDisabled() {
+        for nativeConnected in [false, true] {
+            let value = PopupPresentation(snapshot: nil, retained: history(), connection: .connecting,
+                                          nativeConnected: nativeConnected)
+            XCTAssertEqual(value.statusLabel, nativeConnected ? "Syncing…" : "Connecting…")
+            XCTAssertEqual(value.components.map(\.percent), [12, 80, 70])
+            XCTAssertTrue(value.components.allSatisfy { $0.status == .updating && !$0.available })
+            XCTAssertFalse(value.connected)
+            XCTAssertFalse(value.ancEnabled)
+            XCTAssertFalse(value.canRing)
+        }
+    }
+
+    func testBlockedOptionalReadLeavesRuntimeVisibleAndPreservesNewerValue() async {
+        var live = snapshot()
+        live.leftInCase = false
+        let reading = expectation(description: "optional read started")
+        var resume: CheckedContinuation<Bool, Never>?
+        let task = Task {
+            await SnapshotHydration.fillMissing(\.multipoint, read: {
+                await withCheckedContinuation { continuation in
+                    resume = continuation
+                    reading.fulfill()
+                }
+            }, current: { live }, publish: { live = $0 })
+        }
+        await fulfillment(of: [reading], timeout: 1)
+        let presentation = PopupPresentation(snapshot: live, retained: nil, connection: .connected)
+        XCTAssertEqual(presentation.components[0].percent, 0)
+        XCTAssertTrue(presentation.connected)
+        XCTAssertNil(live.multipoint)
+        live.multipoint = false
+        resume?.resume(returning: true)
+        await task.value
+        XCTAssertEqual(live.multipoint, false)
+    }
+
+    func testOptionalReadCannotPublishIntoReplacementSession() async {
+        let live = snapshot()
+        var current: BudsViewModel.BudsSnapshot? = live
+        var publications = 0
+        await SnapshotHydration.fillMissing(\.multipoint, read: {
+            current = nil
+            return true
+        }, current: { current }, publish: { _ in publications += 1 })
+        XCTAssertEqual(publications, 0)
+    }
+
+    func testOptionalReadHydratesMissingFieldAndPreservesRuntime() async {
+        var live = snapshot()
+        await SnapshotHydration.fillMissing(\.multipoint, read: { true },
+                                            current: { live }, publish: { live = $0 })
+        XCTAssertEqual(live.multipoint, true)
+        XCTAssertEqual(live.rightBattery, 70)
+        XCTAssertTrue(live.leftBatteryKnown)
+    }
+
+    func testCancelledOptionalReadCannotPublish() async {
+        var live = snapshot()
+        let reading = expectation(description: "optional read started")
+        var resume: CheckedContinuation<Bool, Never>?
+        var publications = 0
+        let task = Task {
+            await SnapshotHydration.fillMissing(\.multipoint, read: {
+                await withCheckedContinuation { continuation in
+                    resume = continuation
+                    reading.fulfill()
+                }
+            }, current: { live }, publish: { live = $0; publications += 1 })
+        }
+        await fulfillment(of: [reading], timeout: 1)
+        task.cancel()
+        resume?.resume(returning: true)
+        await task.value
+        XCTAssertNil(live.multipoint)
+        XCTAssertEqual(publications, 0)
+    }
+
     func testDisconnectedRetainsLevelsAndSelectionWithoutCurrentStatus() {
         var stale = snapshot()
         stale.activeCodec = "AAC"
