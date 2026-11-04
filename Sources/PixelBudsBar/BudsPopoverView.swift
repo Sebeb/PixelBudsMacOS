@@ -231,11 +231,6 @@ private struct PopupBatteryCard: View {
                 .frame(height: 108)
                 .opacity(component.available ? 1 : 0.4)
                 .accessibilityHidden(true)
-            Text(component.status.label)
-                .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(.primary.opacity(0.8))
-                .lineLimit(1)
-                .minimumScaleFactor(0.9)
             GeometryReader { geometry in
                 let fillWidth = geometry.size.width * (component.percent.map { StatusDisplay.batteryFillFraction(level: $0) } ?? 0)
                 let labelWidth = ceil((component.batteryLabel as NSString).size(withAttributes: [.font: batteryFont]).width)
