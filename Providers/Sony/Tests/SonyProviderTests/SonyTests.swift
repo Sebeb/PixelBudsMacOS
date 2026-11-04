@@ -67,6 +67,33 @@ final class BridgeTests: XCTestCase {
         XCTAssertTrue(discovery.features.allSatisfy { $0.verification == .experimental })
     }
 
+    func testNoiseDescriptorsUseCommonCategoriesAndDistinctCommandIDs() throws {
+        var discovery = Discovery(family: .v1)
+        discovery.noiseCancelling = true
+        discovery.ambient = true
+        let feature = try XCTUnwrap(discovery.features.first { $0.id == CommonFeature.noiseControl })
+        XCTAssertEqual(feature.noiseModes.map(\.id), ["off", "noiseCancelling", "windNoiseReduction", "ambient"])
+        XCTAssertEqual(feature.noiseModes.map(\.name), ["Off", "Noise cancelling", "Wind noise reduction", "Ambient sound"])
+        XCTAssertEqual(feature.noiseModes.map(\.category), ["off", "cancellation", "cancellation", "transparency"])
+        XCTAssertEqual(feature.choices.map(\.id), feature.noiseModes.map(\.id))
+        XCTAssertEqual(feature.choices.map(\.name), feature.noiseModes.map(\.name))
+        discovery.family = .v2
+        XCTAssertEqual(discovery.noiseModes.map(\.id), ["off", "noiseCancelling", "ambient"])
+        XCTAssertEqual(discovery.noiseModes.map(\.category), ["off", "cancellation", "transparency"])
+    }
+
+    func testReportedV1NoiseModeRetainsEachCommandIdentity() {
+        var noise = MDRNoiseControl()
+        noise.mode = MDRNoiseMode(SonyNoiseOff)
+        XCTAssertEqual(Values.noiseChoice(noise, family: .v1), "off")
+        noise.mode = MDRNoiseMode(SonyNoiseV1On)
+        for (level, choice) in [(UInt32(SonyNoiseV1CancellingLevel), "noiseCancelling"),
+                                (0, "windNoiseReduction"), (1, "ambient"), (20, "ambient")] {
+            noise.ambient_level = level
+            XCTAssertEqual(Values.noiseChoice(noise, family: .v1), choice)
+        }
+    }
+
     func testV2CaptureDiscovery() throws {
         let (device, discovery) = try replay("WF-LC900-2.0.3", family: .v2)
         let name = try XCTUnwrap(device.text(SonyTextModelName))

@@ -67,10 +67,10 @@ struct Discovery: Equatable {
     var noiseModes: [NoiseModeDescriptor] {
         guard noiseCancelling || ambient else { return [] }
         var modes = [NoiseModeDescriptor(id: "off", name: "Off", category: "off")]
-        if noiseCancelling { modes.append(.init(id: "noiseCancelling", name: "Noise cancelling", category: "noiseCancelling")) }
+        if noiseCancelling { modes.append(.init(id: "noiseCancelling", name: "Noise cancelling", category: "cancellation")) }
         // V1 carries wind noise reduction as ambient level 0 of the same switch.
         if family == .v1, noiseCancelling, ambient {
-            modes.append(.init(id: "windNoiseReduction", name: "Wind noise reduction", category: "noiseCancelling"))
+            modes.append(.init(id: "windNoiseReduction", name: "Wind noise reduction", category: "cancellation"))
         }
         if ambient { modes.append(.init(id: "ambient", name: "Ambient sound", category: "transparency")) }
         return modes
