@@ -221,7 +221,6 @@ struct ConnectionPill: View {
 
 private struct PopupBatteryCard: View {
     let component: PopupComponent
-    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         VStack(spacing: 6) {
@@ -232,23 +231,27 @@ private struct PopupBatteryCard: View {
                 .opacity(component.available ? 1 : 0.4)
                 .accessibilityHidden(true)
             Text(component.status.label)
-                .font(.system(size: 10))
-                .foregroundStyle(.secondary)
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(.primary.opacity(0.8))
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .minimumScaleFactor(0.9)
             GeometryReader { geometry in
                 let fillWidth = geometry.size.width * (component.percent.map { StatusDisplay.batteryFillFraction(level: $0) } ?? 0)
                 ZStack(alignment: .leading) {
                     Capsule().fill(Color.primary.opacity(0.08))
-                    Capsule().fill(barColor.opacity(0.65))
-                        .frame(width: fillWidth)
                     Text(component.batteryLabel)
                         .font(.system(size: 11, weight: .semibold, design: .rounded))
                         .foregroundStyle(labelColor)
                         .fixedSize()
-                        // Keep the label over the fill's edge, including nearly empty and full bars.
-                        .position(x: min(geometry.size.width - 20, max(20, fillWidth)),
-                                  y: geometry.size.height / 2)
+                        .padding(.horizontal, 7)
+                        .frame(minWidth: fillWidth, maxHeight: .infinity, alignment: .trailing)
+                        // The label's intrinsic width sets the minimum fill, including padding.
+                        .fixedSize(horizontal: true, vertical: false)
+                        .background {
+                            if component.percent != nil {
+                                Capsule().fill(barColor)
+                            }
+                        }
                 }
                 .clipShape(Capsule())
             }
@@ -259,20 +262,19 @@ private struct PopupBatteryCard: View {
     }
 
     private var barColor: Color {
-        guard component.available, let percent = component.percent else { return .secondary }
-        return percent < 20 ? .red : .green
+        guard component.available, let percent = component.percent else { return Color(white: 0.7) }
+        return percent < 20
+            ? Color(red: 1, green: 0.55, blue: 0.55)
+            : Color(red: 0.36, green: 0.82, blue: 0.48)
     }
 
     private var labelColor: Color {
-        guard component.available, let percent = component.percent else { return .secondary }
+        guard let percent = component.percent else { return .primary }
+        guard component.available else { return Color(white: 0.1) }
         if percent < 20 {
-            return colorScheme == .dark
-                ? Color(red: 1, green: 0.72, blue: 0.68)
-                : Color(red: 0.5, green: 0.05, blue: 0.03)
+            return Color(red: 0.25, green: 0.01, blue: 0.02)
         }
-        return colorScheme == .dark
-            ? Color(red: 0.7, green: 1, blue: 0.76)
-            : Color(red: 0.02, green: 0.3, blue: 0.1)
+        return Color(red: 0.01, green: 0.16, blue: 0.05)
     }
 }
 
