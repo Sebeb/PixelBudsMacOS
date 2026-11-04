@@ -1,6 +1,6 @@
 # Manufacturer extension rewrite plan
 
-Status: Implemented in an isolated integration workspace. Review repairs and final native validation are underway; release and physical-device verification gates remain open.
+Status: Implemented with automated and packaged native UI verification. Review findings are resolved. Release distribution, physical-device regression and user-controlled permission transition gates remain open.
 
 ## Implementation checkpoint
 

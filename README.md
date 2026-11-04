@@ -138,9 +138,16 @@ the host's passive monitoring path.
 
 Automated tests cover pure protocols, real child-process IPC with fake broker
 bytes, installation/rollback, failure recovery and presentation. Native fixture
-screenshots verify UI without connecting to hardware. These do not substitute
-for physical Samsung/Sony testing, multipoint handoff, or clean-machine release
-signing checks.
+screenshots verify UI without connecting to hardware. The packaged app was also
+checked with Bluetooth permission unresolved: it stays responsive, manages local
+extensions, and exposes catalog search, selection, artwork and the unavailable
+assistant placeholder. No permission choice or device protocol operation was
+made during that check.
+
+These checks do not substitute for physical Google/Samsung/Sony regression
+testing, multipoint handoff, or clean-machine release signing checks. Permission
+denial, granting access and persistence after an ad-hoc rebuild still need
+user-controlled validation.
 
 The application does not implement firmware updates or account provisioning.
 The rewrite does not import the experimental assistant branch into production.
