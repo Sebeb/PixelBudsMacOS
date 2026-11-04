@@ -29,8 +29,10 @@ struct SettingsView: View {
     @ObservedObject var loginItem: LoginItemManager
 
     @AppStorage(AppDelegate.autoOpenOnLaunchKey) private var autoOpenOnLaunch = true
-    @AppStorage(StatusDisplay.batteryKey) private var batteryMode = StatusBatteryMode.percentage.rawValue
+    @AppStorage(StatusDisplay.batteryKey) private var batteryMode = StatusDisplay.defaultBatteryMode.rawValue
     @AppStorage(StatusDisplay.noiseKey) private var noiseSymbols = true
+    @AppStorage(StatusDisplay.lowBatteryRedKey) private var lowBatteryRed = true
+    @AppStorage(StatusDisplay.hideDisconnectedKey) private var hideDisconnected = false
     let tab: SettingsTab
 
     var body: some View {
@@ -81,6 +83,17 @@ struct SettingsView: View {
                     }
                 }
                 Toggle("Show noise-control icon", isOn: $noiseSymbols)
+                Toggle("Red icons below 15%", isOn: $lowBatteryRed)
+                Toggle(isOn: $hideDisconnected) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Hide menu bar icon when disconnected")
+                        if hideDisconnected {
+                            Text("Launch Pixel Buds Bar to open its preferences when the icon is hidden.")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
             }
             SettingsSection("Application") {
                 Toggle(isOn: Binding(

@@ -122,9 +122,6 @@ final class BudsViewModel: ObservableObject {
     /// Surfaced as a transient banner in the UI; the underlying connection
     /// stays open. Cleared on the next successful write or via `clearWriteError()`.
     @Published private(set) var lastWriteError: String?
-    /// Compatibility for preferences built before monitoring became unconditional.
-    let backgroundMonitoringEnabled = true
-
     private static let backgroundMonitoringKey = "pixelBudsBar.backgroundMonitoring"
 
     private var liveTask: Task<Void, Never>?
@@ -204,11 +201,6 @@ final class BudsViewModel: ObservableObject {
         guard !backgroundConsumerActive else { return }
         backgroundConsumerActive = true
         acquireConnection()
-    }
-
-    /// Compatibility for older preferences views; monitoring is always enabled.
-    func setBackgroundMonitoring(_ enabled: Bool) {
-        bootstrapBackgroundMonitoring()
     }
 
     /// Register a UI consumer. The first acquire opens the connection;
@@ -650,17 +642,11 @@ final class BudsViewModel: ObservableObject {
                 if consecutiveFailures >= maxFailuresBeforeGivingUp {
                     let message = lastError.map { String(describing: $0) }
                         ?? "Could not connect after \(maxFailuresBeforeGivingUp) attempts"
-                    if backgroundMonitoringEnabled {
-                        // Surface the error so the UI doesn't show "Connecting…"
-                        // forever, but keep retrying at the capped 10s interval —
-                        // the buds will come back when taken out of the case.
-                        connectionState = .error(message)
-                        suppressConnectingState = true
-                        consecutiveFailures = 4
-                    } else {
-                        connectionState = .error(message)
-                        return
-                    }
+                    // Keep retrying in the background without a perpetual
+                    // connecting spinner while the buds are unavailable.
+                    connectionState = .error(message)
+                    suppressConnectingState = true
+                    consecutiveFailures = 4
                 }
             }
 
