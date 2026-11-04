@@ -126,6 +126,28 @@ final class RpcConnectionTests: XCTestCase {
         await conn.stop()
     }
 
+    func testUnaryRegistersWaiterBeforeBrokerWriteCompletes() async throws {
+        let inbound = AsyncStream<Data>.makeStream()
+        let transport = MaestroTransport(send: { data in
+            var request: Pw_Rpc_Packet_RpcPacket?
+            HDLCDecoder().process(data, onFrame: { request = try? Pw_Rpc_Packet_RpcPacket(serializedBytes: $0.data) }, onError: { _ in })
+            var response = try XCTUnwrap(request)
+            response.type = .response
+            response.payload = Data([0x08, 0x01])
+            inbound.continuation.yield(HDLCEncoder.encode(HDLCFrame(
+                address: MaestroChannel.address(for: response.channelID)!.value,
+                control: HDLCConsts.unnumberedControl, data: try response.serializedData())))
+            try await Task.sleep(for: .milliseconds(30))
+        }, inbound: inbound.stream)
+        let connection = RpcConnection(transport: transport)
+        await connection.start()
+        let timeout = Task { try? await Task.sleep(for: .seconds(1)); await connection.stop() }
+        defer { timeout.cancel() }
+        let result = try await connection.unary(channel: 19, path: RpcPath("maestro_pw.Maestro/GetSoftwareInfo"), request: Google_Protobuf_Empty())
+        XCTAssertEqual(result, Data([0x08, 0x01]))
+        await connection.stop()
+    }
+
     // MARK: - Helpers
 
     private func decodeOneHDLCFrame(_ data: Data) throws -> HDLCFrame {

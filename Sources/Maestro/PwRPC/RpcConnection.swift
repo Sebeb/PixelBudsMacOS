@@ -74,7 +74,7 @@ public actor RpcConnection {
             callID: callID
         )
         log.debug("→ unary \(path.method, privacy: .public) ch=\(channel) callID=\(callID)")
-        try await sendRequest(key: key, type: .request, payload: try request.serializedData())
+        let payload = try request.serializedData()
 
         // CheckedContinuation does not respond to task cancellation on its own.
         // Wrap it in a cancellation handler that fails the waiter so a cancelled
@@ -82,12 +82,22 @@ public actor RpcConnection {
         // make a parent TaskGroup hang on tear-down.
         return try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { (cont: CheckedContinuation<Data, Error>) in
+                guard !Task.isCancelled else { cont.resume(throwing: CancellationError()); return }
+                // Brokered transports can deliver the response before send returns.
+                // Register ownership first so that response cannot disappear.
                 unaryWaiters[key] = cont
+                Task { await self.sendUnaryRequest(key: key, payload: payload) }
             }
         } onCancel: { [weak self] in
             guard let self else { return }
             Task { await self.cancelUnaryWaiter(key) }
         }
+    }
+
+    private func sendUnaryRequest(key: CallKey, payload: Data) async {
+        guard unaryWaiters[key] != nil else { return }
+        do { try await sendRequest(key: key, type: .request, payload: payload) }
+        catch { unaryWaiters.removeValue(forKey: key)?.resume(throwing: error) }
     }
 
     private func cancelUnaryWaiter(_ key: CallKey) {
