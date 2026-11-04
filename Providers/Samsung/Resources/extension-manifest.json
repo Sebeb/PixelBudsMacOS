@@ -31,6 +31,9 @@
   },
   "models" : [
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "left",
@@ -85,6 +88,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "left",
@@ -324,6 +330,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "left",
@@ -533,6 +542,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "left",
@@ -781,6 +793,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "left",
@@ -1029,6 +1044,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "left",
@@ -1247,6 +1265,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "left",
@@ -1499,6 +1520,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "left",
@@ -1721,6 +1745,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "left",
@@ -1973,6 +2000,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "left",
@@ -2225,6 +2255,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "left",
@@ -2294,6 +2327,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "left",
