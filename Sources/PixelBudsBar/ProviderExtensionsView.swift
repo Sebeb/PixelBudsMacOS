@@ -33,22 +33,22 @@ struct ProviderExtensionsView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack(alignment: .top) {
                             VStack(alignment: .leading, spacing: 3) {
-                                Text(row.manifest.name).font(.headline)
-                                Text("\(row.manifest.publisherID) · \(row.manifest.version.description) · \(row.status)")
+                                Text(row.name).font(.headline)
+                                Text("\(row.publisher) · \(row.versionLabel) · \(row.status)")
                                     .font(.caption).foregroundStyle(.secondary)
                             }
                             Spacer()
                             if row.isInstalled {
                                 Button(row.isEnabled ? "Disable" : "Enable") {
                                     Task { await model.setEnabled(!row.isEnabled, id: row.id) }
-                                }
+                                }.disabled(row.issue != nil && !row.isEnabled)
                                 Menu {
                                     if row.record?.previousVersion != nil {
-                                        Button("Restore Previous Version") { Task { await model.rollback(id: row.id) } }
+                                        Button(row.restoreLabel) { Task { await model.rollback(id: row.id) } }
                                     }
                                     Button("Uninstall…", role: .destructive) { removing = row }
                                 } label: { Image(systemName: "ellipsis.circle") }
-                                .menuStyle(.borderlessButton).fixedSize().accessibilityLabel("Manage \(row.manifest.name)")
+                                .menuStyle(.borderlessButton).fixedSize().accessibilityLabel("Manage \(row.name)")
                             }
                             if let candidate = row.available, !row.isInstalled || row.updateAvailable {
                                 Button(row.isInstalled ? "Update to \(candidate.manifest.version.description)" : "Install") {
@@ -56,7 +56,7 @@ struct ProviderExtensionsView: View {
                                 }.disabled(!model.canInstall(candidate))
                             }
                         }
-                        Text(row.manifest.models.map(\.name).joined(separator: ", "))
+                        Text(row.modelNames)
                             .font(.callout).foregroundStyle(.secondary).textSelection(.enabled)
                     }.padding(.vertical, 8).disabled(model.isBusy)
                 }
@@ -77,14 +77,14 @@ struct ProviderExtensionsView: View {
             case .failure(let error): model.report(error)
             }
         }
-        .confirmationDialog("Uninstall \(removing?.manifest.name ?? "extension")?", isPresented: Binding(
+        .confirmationDialog("Uninstall \(removing?.name ?? "extension")?", isPresented: Binding(
             get: { removing != nil }, set: { if !$0 { removing = nil } }), titleVisibility: .visible) {
                 if let row = removing {
                     Button("Uninstall", role: .destructive) { Task { await model.uninstall(id: row.id) }; removing = nil }
                 }
                 Button("Cancel", role: .cancel) { removing = nil }
             } message: {
-                Text("Removes support for \(removing?.manifest.models.map(\.name).joined(separator: ", ") ?? ""). Device history and preferences are retained.")
+                Text("Removes support for \(removing?.modelNames ?? ""). Device history and preferences are retained.")
             }
     }
 }

@@ -69,7 +69,12 @@ public struct VerifiedRelease: Sendable {
 }
 
 /// No feed is invented. Without a configured source refresh reports catalogUnavailable.
+private struct CatalogHighWater: Codable {
+    let sequence: UInt64
+    let digest: Data
+}
 public actor CatalogStore {
+    private var highWaterURL: URL { cacheURL.appendingPathExtension("highwater") }
     private let cacheURL: URL
     private let source: (any CatalogSource)?
     private let authenticator: any CatalogAuthenticator
@@ -80,6 +85,7 @@ public actor CatalogStore {
         guard FileManager.default.fileExists(atPath: cacheURL.path) else { return nil }
         let signed = try JSONDecoder().decode(SignedCatalog.self, from: Data(contentsOf: cacheURL))
         let catalog = try authenticator.authenticate(signed)
+        try retainHighWater(catalog, payload: signed.payload)
         return VerifiedCatalog(catalog: catalog, isExpired: catalog.expiresAt <= now)
     }
     public func refresh(now: Date = Date()) async throws -> VerifiedCatalog {
@@ -87,16 +93,27 @@ public actor CatalogStore {
         let document = try await source.fetch()
         let catalog = try authenticator.authenticate(document)
         guard catalog.expiresAt > now else { throw InstallationError.catalogUnavailable }
-        if let previous = try cached(now: now), catalog.sequence < previous.catalog.sequence { throw InstallationError.downgradeDenied }
-        // The same sequence must identify exactly the same signed payload.
-        if let oldData = try? Data(contentsOf: cacheURL),
-           let old = try? JSONDecoder().decode(SignedCatalog.self, from: oldData),
-           let previous = try cached(now: now), previous.catalog.sequence == catalog.sequence,
-           old.payload != document.payload { throw InstallationError.signatureRejected }
-        try FileManager.default.createDirectory(at: cacheURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+        // A damaged cache or a retired signing key cannot veto newly authenticated metadata.
+        // The independent local high-water record survives either condition.
+        _ = try? cached(now: now)
+        try retainHighWater(catalog, payload: document.payload)
         try JSONEncoder().encode(document).write(to: cacheURL, options: .atomic)
         return VerifiedCatalog(catalog: catalog, isExpired: false)
     }
+    private func retainHighWater(_ catalog: ExtensionCatalog, payload: Data) throws {
+        let digest = Data(SHA256.hash(data: payload))
+        if FileManager.default.fileExists(atPath: highWaterURL.path) {
+            let previous = try JSONDecoder().decode(CatalogHighWater.self, from: Data(contentsOf: highWaterURL))
+            guard catalog.sequence >= previous.sequence else { throw InstallationError.downgradeDenied }
+            if catalog.sequence == previous.sequence {
+                guard digest == previous.digest else { throw InstallationError.signatureRejected }
+                return
+            }
+        }
+        try FileManager.default.createDirectory(at: cacheURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try JSONEncoder().encode(CatalogHighWater(sequence: catalog.sequence, digest: digest)).write(to: highWaterURL, options: .atomic)
+    }
+
 }
 
 public enum BundleDigest {

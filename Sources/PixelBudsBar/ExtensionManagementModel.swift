@@ -10,11 +10,17 @@ struct AvailableProvider: Identifiable {
 }
 
 struct ProviderLibraryRow: Identifiable {
-    let manifest: ExtensionManifest
+    let id: String
+    let manifest: ExtensionManifest?
     let record: ExtensionRecord?
     let installedBundle: ValidatedBundle?
     let available: AvailableProvider?
-    var id: String { manifest.id }
+    let issue: ExtensionInspectionIssue?
+    var name: String { manifest?.name ?? id }
+    var publisher: String { manifest?.publisherID ?? id }
+    var versionLabel: String { (record?.activeVersion ?? manifest?.version)?.description ?? "" }
+    var modelNames: String { manifest?.models.map(\.name).joined(separator: ", ") ?? "" }
+    var restoreLabel: String { "Restore Version \(record?.previousVersion?.description ?? "")" }
     var isInstalled: Bool { record?.removed == false && record?.activeVersion != nil }
     var isEnabled: Bool { isInstalled && record?.enabled == true }
     var updateAvailable: Bool {
@@ -22,8 +28,10 @@ struct ProviderLibraryRow: Identifiable {
         return available.manifest.version > active
     }
     var status: String {
+        if issue == .incompatible { return "Requires app update" }
+        if issue != nil { return "Needs repair" }
         if isInstalled { return isEnabled ? "Installed" : "Disabled" }
-        return "Available"
+        return record?.removed == true ? "Removed" : "Available"
     }
 }
 
@@ -32,7 +40,7 @@ struct DeviceCatalogRow: Identifiable {
     let providerID: String
     let providerName: String
     let version: ExtensionVersion
-    let bundleURL: URL?
+    let bundle: ValidatedBundle?
     let installed: Bool
     let enabled: Bool
     var id: String { "\(providerID)/\(version)/\(profile.id)" }
@@ -73,6 +81,8 @@ final class ExtensionManagementModel: ObservableObject {
     private let healthCheck: ExtensionManager.HealthCheck?
     private let prepareChange: (String) async throws -> Void
     private let registryChanged: () async -> Void
+    private var reloadGeneration = 0
+    private var changePrepared = false
 
     init(manager: ExtensionManager, compatibility: HostCompatibility,
          available: [AvailableProvider] = [], healthCheck: ExtensionManager.HealthCheck? = nil,
@@ -91,45 +101,53 @@ final class ExtensionManagementModel: ObservableObject {
     func clearError() { errorMessage = nil }
 
     func reload() async {
-        do {
-            let records = await manager.records()
-            let bundles = try await manager.installedBundles()
-            var names: [String: ExtensionManifest] = [:]
-            var availableByID: [String: AvailableProvider] = [:]
-            for candidate in available {
-                if let previous = availableByID[candidate.id], previous.manifest.version >= candidate.manifest.version { continue }
+        reloadGeneration += 1
+        let generation = reloadGeneration
+        let candidates = available
+        let inspections = await manager.inspections()
+        let bundles = inspections.compactMap(\.bundle)
+        var availableByID: [String: AvailableProvider] = [:]
+        var catalog: [String: DeviceCatalogRow] = [:]
+        for candidate in candidates {
+            if availableByID[candidate.id].map({ $0.manifest.version < candidate.manifest.version }) ?? true {
                 availableByID[candidate.id] = candidate
-                names[candidate.id] = candidate.manifest
             }
-            for bundle in bundles { names[bundle.manifest.id] = bundle.manifest }
-            let recordsByID = Dictionary(uniqueKeysWithValues: records.map { ($0.id, $0) })
-            let bundlesByID = Dictionary(uniqueKeysWithValues: bundles.map { ($0.manifest.id, $0) })
-            rows = names.values.map { manifest in
-                ProviderLibraryRow(manifest: manifest, record: recordsByID[manifest.id],
-                    installedBundle: bundlesByID[manifest.id], available: availableByID[manifest.id])
-            }.sorted { $0.manifest.name.localizedStandardCompare($1.manifest.name) == .orderedAscending }
-
-            var catalog: [String: DeviceCatalogRow] = [:]
-            for candidate in available {
-                for profile in candidate.manifest.models {
-                    let row = DeviceCatalogRow(profile: profile, providerID: candidate.id,
-                        providerName: candidate.manifest.name, version: candidate.manifest.version,
-                        bundleURL: candidate.bundleURL, installed: false, enabled: false)
-                    catalog[row.id] = row
-                }
+            let validated: ValidatedBundle?
+            if let url = candidate.bundleURL {
+                validated = try? await manager.validatePackage(from: url, expectedManifest: candidate.manifest)
+            } else { validated = nil }
+            for profile in candidate.manifest.models {
+                let row = DeviceCatalogRow(profile: profile, providerID: candidate.id,
+                    providerName: candidate.manifest.name, version: candidate.manifest.version,
+                    bundle: validated, installed: false, enabled: false)
+                catalog[row.id] = row
             }
-            for bundle in bundles {
-                for profile in bundle.manifest.models {
-                    let row = DeviceCatalogRow(profile: profile, providerID: bundle.manifest.id,
-                        providerName: bundle.manifest.name, version: bundle.manifest.version,
-                        bundleURL: bundle.url, installed: true, enabled: recordsByID[bundle.manifest.id]?.enabled == true)
-                    catalog[row.id] = row
-                }
+        }
+        let inspectionsByID = Dictionary(uniqueKeysWithValues: inspections.map { ($0.record.id, $0) })
+        let ids = Set(inspectionsByID.keys).union(availableByID.keys)
+        let newRows = ids.map { id in
+            let inspection = inspectionsByID[id]
+            let candidate = availableByID[id]
+            return ProviderLibraryRow(id: id,
+                manifest: inspection?.bundle?.manifest ?? inspection?.record.lastKnownManifest ?? candidate?.manifest,
+                record: inspection?.record, installedBundle: inspection?.bundle, available: candidate, issue: inspection?.issue)
+        }.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        for bundle in bundles {
+            for profile in bundle.manifest.models {
+                let row = DeviceCatalogRow(profile: profile, providerID: bundle.manifest.id,
+                    providerName: bundle.manifest.name, version: bundle.manifest.version,
+                    bundle: bundle, installed: true, enabled: inspectionsByID[bundle.manifest.id]?.record.enabled == true)
+                catalog[row.id] = row
             }
-            deviceRows = catalog.values.sorted {
-                ($0.manufacturer, $0.name, $0.version.description) < ($1.manufacturer, $1.name, $1.version.description)
+        }
+        guard generation == reloadGeneration else { return }
+        rows = newRows
+        deviceRows = catalog.values.sorted {
+            if ($0.manufacturer, $0.name) != ($1.manufacturer, $1.name) {
+                return ($0.manufacturer, $0.name) < ($1.manufacturer, $1.name)
             }
-        } catch { errorMessage = Self.message(for: error) }
+            return $0.version < $1.version
+        }
     }
 
     func canInstall(_ candidate: AvailableProvider) -> Bool {
@@ -147,49 +165,54 @@ final class ExtensionManagementModel: ObservableObject {
 
     private func install(from url: URL, expectedManifest: ExtensionManifest?) async {
         await mutate(label: "Installing…") {
-            let inspected = try BundleValidator.validate(url, compatibility: self.compatibility)
-            if let expectedManifest, inspected.manifest != expectedManifest {
-                throw InstallationError.invalidBundle("Package does not match the selected extension version")
+            let record = try await self.manager.install(from: url, expectedManifest: expectedManifest,
+                prepareActivation: { manifest in try await self.prepare(manifest.id) }, healthCheck: self.healthCheck)
+            if let manifest = record.lastKnownManifest {
+                self.available.removeAll { $0.id == manifest.id && $0.manifest.version == manifest.version }
+                self.available.append(AvailableProvider(manifest: manifest, bundleURL: url))
             }
-            try await self.prepareChange(inspected.manifest.id)
-            _ = try await self.manager.install(from: url, healthCheck: self.healthCheck)
-            // Retain local metadata after uninstall so explicit reinstallation stays available.
-            self.available.removeAll { $0.id == inspected.manifest.id && $0.manifest.version == inspected.manifest.version }
-            self.available.append(AvailableProvider(manifest: inspected.manifest, bundleURL: url))
         }
     }
 
     func setEnabled(_ enabled: Bool, id: String) async {
         await mutate(label: enabled ? "Enabling…" : "Disabling…") {
-            try await self.prepareChange(id)
+            try await self.prepare(id)
             try await self.manager.setEnabled(enabled, id: id)
         }
     }
 
     func uninstall(id: String) async {
         await mutate(label: "Uninstalling…") {
-            try await self.prepareChange(id)
+            try await self.prepare(id)
             try await self.manager.uninstall(id: id)
         }
     }
 
     func rollback(id: String) async {
         await mutate(label: "Restoring previous version…") {
-            try await self.prepareChange(id)
+            try await self.prepare(id)
             try await self.manager.rollback(id: id, healthCheck: self.healthCheck)
         }
+    }
+
+    private func prepare(_ id: String) async throws {
+        changePrepared = true
+        try await prepareChange(id)
     }
 
     private func mutate(label: String, operation: () async throws -> Void) async {
         guard !isBusy else { return }
         isBusy = true
+        reloadGeneration += 1
         operationLabel = label
         errorMessage = nil
+        changePrepared = false
         defer { isBusy = false; operationLabel = nil }
-        do { try await operation() }
+        var changed = false
+        do { try await operation(); changed = true }
         catch { errorMessage = Self.message(for: error) }
-        // Refresh even after failure: the previous installation may need to resume.
-        await registryChanged()
+        // Resume the previous session after a failure only if preparation touched it.
+        if changed || changePrepared { await registryChanged() }
         await reload()
     }
 
@@ -201,7 +224,7 @@ final class ExtensionManagementModel: ObservableObject {
             case .signatureRejected: return "The extension could not be verified."
             case .developerPathDenied: return "Choose an extension from the configured development folder."
             case .alreadyInstalled: return "This extension version is already installed."
-            case .downgradeDenied: return "Use Restore Previous Version to roll back this extension."
+            case .downgradeDenied: return "Choose a package at least as recent as the highest installed version. If a retained version is available, use its Restore action."
             case .notInstalled: return "The extension is no longer installed."
             case .disabled: return "The extension is disabled."
             case .transactionInProgress: return "Another extension change is in progress."
