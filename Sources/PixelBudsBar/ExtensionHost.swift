@@ -45,6 +45,8 @@ struct ProviderHostConfiguration {
 final class ExtensionHost: ObservableObject {
     @Published private(set) var management: ExtensionManagementModel?
     @Published private(set) var startupError: String?
+    private var retryStartup: (() async -> Void)?
+    private var storeURL: URL?
     private var catalogWindow: DeveloperDeviceCatalogWindowController?
     private var starting = false
 
@@ -52,6 +54,12 @@ final class ExtensionHost: ObservableObject {
                healthCheck: ExtensionManager.HealthCheck? = nil) async {
         guard !starting, management == nil else { return }
         starting = true
+        startupError = nil
+        storeURL = configuration.root
+        retryStartup = { [weak self, weak model] in
+            guard let self, let model else { return }
+            await self.start(model: model, configuration: configuration, healthCheck: healthCheck)
+        }
         defer { starting = false }
         do {
             let manager = try ExtensionManager(root: configuration.root, compatibility: configuration.compatibility, trust: configuration.trust)
@@ -84,12 +92,19 @@ final class ExtensionHost: ObservableObject {
                 prepareChange: { [weak model] id in await model?.prepareProviderChange(id) }, registryChanged: refresh)
             self.management = management
             await refresh()
+            model.bootstrapBackgroundMonitoring()
             await management.reload()
             if !failures.isEmpty { startupError = failures.joined(separator: "\n") }
         } catch {
             startupError = ExtensionManagementModel.message(for: error)
             model.replaceProviders([])
         }
+    }
+
+    func retry() async { await retryStartup?() }
+
+    func revealStore() {
+        if let storeURL { NSWorkspace.shared.open(storeURL) }
     }
 
     func showCatalog() {
@@ -107,6 +122,12 @@ struct ExtensionSettingsPage: View {
             if let error = host.startupError {
                 Label(error, systemImage: "exclamationmark.triangle")
                     .foregroundStyle(.orange).textSelection(.enabled).padding(16)
+                if host.management == nil {
+                    HStack {
+                        Button("Retry") { Task { await host.retry() } }
+                        Button("Show Extension Store") { host.revealStore() }
+                    }.padding(.bottom, 16)
+                }
             }
             if let management = host.management {
                 ProviderExtensionsView(model: management)

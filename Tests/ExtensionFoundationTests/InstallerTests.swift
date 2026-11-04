@@ -199,6 +199,15 @@ final class InstallerTests: XCTestCase {
         let validated = try BundleValidator.validate(bundle, compatibility: compatibility)
         XCTAssertThrowsError(try ReleaseBundleTrust(approvedPublisherTeams: ["fixture": "NOT_A_TEAM"],
             approvedExtensionPublishers: [manifest.id: "fixture"]).verify(validated))
+        XCTAssertThrowsError(try ReleaseBundleTrust(approvedPublisherTeams: ["fixture": "ABCDEFGHIJ"],
+            approvedExtensionPublishers: [:]).verify(validated)) { error in
+            XCTAssertEqual(error as? InstallationError, .signatureRejected,
+                           "An approved publisher may introduce an extension ID, but still needs its real release signature")
+        }
+        XCTAssertThrowsError(try ReleaseBundleTrust(approvedPublisherTeams: ["fixture": "ABCDEFGHIJ"],
+            approvedExtensionPublishers: [manifest.id: "different.publisher"]).verify(validated)) { error in
+            XCTAssertEqual(error as? InstallationError, .untrustedPublisher)
+        }
         XCTAssertThrowsError(try DeveloperFixtureTrust(allowedRoots: [directory.appendingPathComponent("other")]).verify(validated))
     }
     func testCrashRecoveryRemovesUncommittedVersionAndStaging() async throws {

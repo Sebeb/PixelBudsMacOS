@@ -52,6 +52,11 @@ final class NeutralSessionTests: XCTestCase {
         XCTAssertEqual(model.connectionState, .idle)
         do { _ = try await model.dispatch(.find(componentIDs: ["headset"], active: true)); XCTFail("Cache cannot authorize a live command") } catch {}
         XCTAssertNotNil(model.lastKnown?.neutral)
+        model.forceReconnect()
+        model.connectSelectedDevice()
+        try await Task.sleep(for: .milliseconds(100))
+        XCTAssertEqual(opened.count, 3, "Provider preparation must fence reconnects until registry replacement")
+        XCTAssertEqual(model.connectionState, .idle)
     }
     private func ready(_ model: BudsViewModel) async throws {
         for _ in 0..<200 {

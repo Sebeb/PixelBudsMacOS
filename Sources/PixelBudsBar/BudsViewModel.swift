@@ -107,7 +107,10 @@ final class BudsViewModel: ObservableObject {
     private let sessionOpen: (DeviceIdentity, InstalledProvider, String, Bool) async throws -> (BudsConnection, DeviceSnapshot)
     private(set) var providers: [InstalledProvider] = []
     private var providerRegistryLoaded = false
+    private var providersBeingChanged: Set<String> = []
+    private let waitForProviders: Bool
     func replaceProviders(_ providers: [InstalledProvider]) {
+        providersBeingChanged.removeAll()
         providerRegistryLoaded = true
         let current = connection?.provider
         self.providers = providers
@@ -118,6 +121,7 @@ final class BudsViewModel: ObservableObject {
         if consumerCount > 0 && !unchanged { forceReconnect() }
     }
     func prepareProviderChange(_ id: String) async {
+        providersBeingChanged.insert(id)
         guard connection?.provider.manifest.id == id || openingProviderID == id else { return }
         selection.invalidate()
         let oldTask = liveTask
@@ -144,6 +148,7 @@ final class BudsViewModel: ObservableObject {
     }
 
     init(defaults: UserDefaults = .standard,
+         waitForProviders: Bool = false,
          discoverDevices: @escaping @MainActor () -> [PairedBuds] = BudsViewModel.discoverPairedDevices,
          sessionAttempt: ((Bool) async -> (Bool, Error?))? = nil,
          inventory: @escaping @MainActor () -> [DeviceIdentity] = BluetoothInventory.pairedDevices,
@@ -151,11 +156,12 @@ final class BudsViewModel: ObservableObject {
              try await BudsConnection.open(device: $0, provider: $1, modelID: $2, explicitlyConnect: $3)
          }) {
         self.defaults = defaults
+        self.waitForProviders = waitForProviders
         self.discoverDevices = discoverDevices
         self.sessionAttempt = sessionAttempt
         self.inventory = inventory
         self.sessionOpen = sessionOpen
-        let devices = discoverDevices()
+        let devices = waitForProviders ? [] : discoverDevices()
         pairedDevices = devices
         selection = DeviceSelection(devices: devices, savedID: defaults.string(forKey: DeviceSelection.defaultsKey))
         defaults.removeObject(forKey: Self.backgroundMonitoringKey)
@@ -164,8 +170,13 @@ final class BudsViewModel: ObservableObject {
 
     var selectedDeviceID: String? { selection.deviceID }
     var nativeConnected: Bool { pairedDevices.first { $0.id == selectedDeviceID }?.connected == true }
+    private var providerChangeBlocksSelection: Bool {
+        guard let profileID = pairedDevices.first(where: { $0.id == selectedDeviceID })?.model.id else { return false }
+        return providers.contains { providersBeingChanged.contains($0.manifest.id) && $0.manifest.models.contains { $0.id == profileID } }
+    }
 
     func refreshPairedDevices() {
+        guard !waitForProviders || providerRegistryLoaded else { return }
         let inventory = providers.isEmpty ? [] : inventory()
         let devices = discoverDevices().compactMap { paired -> PairedBuds? in
             guard providerRegistryLoaded else { return paired }
@@ -175,7 +186,7 @@ final class BudsViewModel: ObservableObject {
         }
         if devices != pairedDevices { pairedDevices = devices }
         guard !pairedDevices.contains(where: { $0.id == selectedDeviceID }) else { return }
-        changeTarget(DeviceSelection(devices: pairedDevices, savedID: nil).deviceID)
+        changeTarget(DeviceSelection(devices: pairedDevices, savedID: defaults.string(forKey: DeviceSelection.defaultsKey)).deviceID)
     }
 
     func selectDevice(_ id: String) {
@@ -274,7 +285,7 @@ final class BudsViewModel: ObservableObject {
     /// further acquires just bump the count. Pair with `releaseConnection()`.
     func acquireConnection() {
         consumerCount += 1
-        guard consumerCount == 1, liveTask == nil, selectedDeviceID != nil else { return }
+        guard consumerCount == 1, liveTask == nil, selectedDeviceID != nil, !providerChangeBlocksSelection else { return }
         connectionState = .connecting
         let generation = selection.generation
         liveTask = Task { [weak self] in
@@ -318,6 +329,7 @@ final class BudsViewModel: ObservableObject {
     }
 
     private func restartMonitoring(explicitlyConnect: Bool) {
+        guard !providerChangeBlocksSelection else { return }
         guard consumerCount > 0 else {
             log.info("forceReconnect: ignored , no active consumer")
             return
@@ -535,6 +547,7 @@ final class BudsViewModel: ObservableObject {
         guard let id = selectedDeviceID,
               let device = inventory().first(where: { $0.id == id }),
               let provider = providers.first(where: { $0.manifest.matchingRules.contains { $0.matches(device) } }),
+              !providersBeingChanged.contains(provider.manifest.id),
               let rule = provider.manifest.matchingRules.first(where: { $0.matches(device) }) else {
             return (false, ProviderCommandError(description: "No installed extension supports this device"))
         }

@@ -18,7 +18,7 @@ extension Notification.Name {
 /// Owns device monitoring, status artwork, and the settings window.
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, ObservableObject {
-    let model = BudsViewModel()
+    let model = BudsViewModel(waitForProviders: true)
     let loginItem = LoginItemManager()
     let extensionHost = ExtensionHost()
     private let lowBatteryNotifier = LowBatteryNotifier()
@@ -89,7 +89,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
         // independently of visible windows.
         Task {
             await extensionHost.start(model: model)
-            model.bootstrapBackgroundMonitoring()
         }
 
         let bridge = RaycastBridge(model: model)

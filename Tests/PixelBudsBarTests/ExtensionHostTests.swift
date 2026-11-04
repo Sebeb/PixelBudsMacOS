@@ -69,6 +69,29 @@ final class ExtensionHostTests: XCTestCase {
         XCTAssertNil(model.selectedDeviceID)
     }
 
+    func testStartupCanRetryAfterRegistryRepair() async throws {
+        let root = try temporaryRoot()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let seeds = root.appendingPathComponent("seeds"), available = root.appendingPathComponent("available")
+        _ = try package(in: seeds)
+        let config = configuration(root: root, seeds: seeds, available: available)
+        let registry = config.root.appendingPathComponent("ExtensionRegistry/registry.json")
+        try FileManager.default.createDirectory(at: registry.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data("broken".utf8).write(to: registry)
+        let suite = "ExtensionHostTests.\(UUID())"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let model = BudsViewModel(defaults: defaults, discoverDevices: { [] }, inventory: { [] })
+        let host = ExtensionHost()
+        await host.start(model: model, configuration: config)
+        XCTAssertNil(host.management)
+        XCTAssertNotNil(host.startupError)
+        try FileManager.default.removeItem(at: registry)
+        await host.retry()
+        XCTAssertNil(host.startupError)
+        XCTAssertEqual(host.management?.rows.first?.status, "Installed")
+    }
+
     private func configuration(root: URL, seeds: URL, available: URL) -> ProviderHostConfiguration {
         .init(root: root.appendingPathComponent("store"), seedDirectory: seeds, availableDirectories: [seeds, available],
               compatibility: .init(version: .init(1, 0, 0), osVersion: .init(14, 0, 0), architecture: "arm64"),

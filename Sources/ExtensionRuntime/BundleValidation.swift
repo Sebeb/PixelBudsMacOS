@@ -119,7 +119,7 @@ public struct DeveloperFixtureTrust: BundleTrustVerifier {
     }
 }
 
-/// Release imports require a catalog-approved publisher, valid hardened signature and Gatekeeper assessment.
+/// Release imports require an approved publisher, valid hardened signature and Gatekeeper assessment.
 public struct ReleaseBundleTrust: BundleTrustVerifier {
     public let approvedPublisherTeams: [String: String]
     public let approvedExtensionPublishers: [String: String]
@@ -127,8 +127,10 @@ public struct ReleaseBundleTrust: BundleTrustVerifier {
         self.approvedPublisherTeams = approvedPublisherTeams; self.approvedExtensionPublishers = approvedExtensionPublishers
     }
     public func verify(_ bundle: ValidatedBundle) throws {
-        guard approvedExtensionPublishers[bundle.manifest.id] == bundle.manifest.publisherID,
-              let team = approvedPublisherTeams[bundle.manifest.publisherID] else { throw InstallationError.untrustedPublisher }
+        guard let team = approvedPublisherTeams[bundle.manifest.publisherID],
+              approvedExtensionPublishers[bundle.manifest.id].map({ $0 == bundle.manifest.publisherID }) ?? true else {
+            throw InstallationError.untrustedPublisher
+        }
         var code: SecStaticCode?
         guard SecStaticCodeCreateWithPath(bundle.url as CFURL, [], &code) == errSecSuccess, let code,
               SecStaticCodeCheckValidity(code, SecCSFlags(rawValue: kSecCSStrictValidate | kSecCSCheckAllArchitectures), nil) == errSecSuccess

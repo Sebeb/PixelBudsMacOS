@@ -44,6 +44,8 @@ def configure(app: Path, development_root: Path, release: bool) -> None:
                 for identifier, value in extra.get(key, {}).items():
                     if not isinstance(identifier, str) or not isinstance(value, str):
                         raise ValueError("Provider trust entries must be strings")
+                    if key == "ManufacturerPublisherTeams" and re.fullmatch(r"[A-Z0-9]{10}", value) is None:
+                        raise ValueError("Publisher team must be a ten-character signing team ID")
                     if identifier in target and target[identifier] != value:
                         raise ValueError("Trust configuration conflicts with a signed seed")
                     target[identifier] = value

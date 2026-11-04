@@ -89,8 +89,11 @@ Ad-hoc app builds explicitly record development mode and the local
 namespace. Signed release builds omit those development keys, derive seed trust
 from the signing team, and use a separate `ManufacturerExtensions` store.
 Distributors may supply `PROVIDER_TRUST_CONFIG` as a plist containing
-`ManufacturerPublisherTeams` and `ManufacturerExtensionPublishers` dictionaries
-to approve additional publishers before signing the host. No release identities
+`ManufacturerPublisherTeams` and optional `ManufacturerExtensionPublishers`
+dictionaries to approve publishers and pin particular extension IDs before
+signing the host. An approved publisher may introduce another extension ID
+without rebuilding the host; every package still needs that publisher's signing
+team and release validation. No release identities
 or publisher keys are supplied by the repository.
 
 ## Extension distribution
