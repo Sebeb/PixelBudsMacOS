@@ -41,7 +41,7 @@ final class PopupPresentationTests: XCTestCase {
         XCTAssertNil(value.selectedAnc)
         XCTAssertEqual(value.modes, [.off, .active, .aware])
         XCTAssertEqual(value.components.map(\.assetName),
-                       ["PixelBudsPro-Left", "PixelBudsPro-Case", "PixelBudsPro-Right"])
+                       ["Unknown-Left", "Unknown-Case", "Unknown-Right"])
     }
 
     func testChargingAndUnavailableComponentUseLiveKnowledge() {
@@ -70,8 +70,9 @@ final class PopupPresentationTests: XCTestCase {
     }
 
     func testOfficialPhotosLoadAtNativeResolutionForBothModels() {
-        for model: BudsConnection.Model in [.gen1, .gen2, .unknown] {
-            let retained = BudsDisplayState(deviceID: "fixture", deviceName: "Buds", model: model)
+        for artwork in DeviceArtwork.catalog {
+            var retained = BudsDisplayState(deviceID: "fixture", deviceName: "Buds", model: artwork.model)
+            retained.reportedModelID = artwork.id
             let value = PopupPresentation(snapshot: nil, retained: retained, connection: .idle)
             for component in value.components {
                 XCTAssertEqual(component.image.representations.first?.pixelsWide, 512)
@@ -86,12 +87,19 @@ final class PopupPresentationTests: XCTestCase {
         try FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)
         var partial = snapshot()
         partial.rightBatteryKnown = false
-        let fixtures: [(String, PopupPresentation)] = [
+        var fixtures: [(String, PopupPresentation)] = [
             ("disconnected", PopupPresentation(snapshot: nil, retained: history(), connection: .idle)),
             ("charging", PopupPresentation(snapshot: snapshot(), retained: history(), connection: .connected)),
             ("one-unknown", PopupPresentation(snapshot: partial, retained: nil, connection: .connected)),
             ("unknown", PopupPresentation(snapshot: nil, retained: nil, connection: .idle))
         ]
+        for artwork in DeviceArtwork.catalog where artwork.retailColor != nil {
+            var retained = history()
+            retained.model = artwork.model
+            retained.reportedModelID = artwork.id
+            retained.deviceName = artwork.label
+            fixtures.append(("artwork-\(artwork.id)", PopupPresentation(snapshot: nil, retained: retained, connection: .idle)))
+        }
         for (name, presentation) in fixtures {
             for dark in [false, true] {
                 let renderer = ImageRenderer(content: PopupContentView(presentation: presentation)

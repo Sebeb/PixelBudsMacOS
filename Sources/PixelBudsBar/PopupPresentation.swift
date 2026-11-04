@@ -12,9 +12,10 @@ struct PopupComponent: Identifiable {
     var batteryLabel: String { percent.map { "\($0)%" } ?? "\u{2014}" }
 
     var image: NSImage {
-        let url = Bundle.main.url(forResource: assetName, withExtension: "png")
-            ?? Bundle.module.url(forResource: assetName, withExtension: "png")!
-        return NSImage(contentsOf: url)!
+        if let url = DeviceArtwork.resourceURL(assetName, extension: "png"),
+           let image = NSImage(contentsOf: url) { return image }
+        return NSImage(systemSymbolName: kind == .caseUnit ? "shippingbox" : "earbud.\(kind == .left ? "left" : "right")",
+                       accessibilityDescription: kind.rawValue)!
     }
 }
 
@@ -28,8 +29,13 @@ struct PopupPresentation {
     private var live: BudsViewModel.BudsSnapshot? { connected ? snapshot : nil }
     var deviceName: String { live?.deviceName ?? retained?.deviceName ?? "Pixel Buds" }
     var deviceModel: BudsConnection.Model {
+        if let id = live?.reportedModelID ?? retained?.reportedModelID { return DeviceArtwork.find(id)?.model ?? .unknown }
         if let model = live?.model, model != .unknown { return model }
         return retained?.model ?? .unknown
+    }
+    var artwork: DeviceArtwork? {
+        DeviceArtwork.resolved(reported: live?.reportedModelID ?? retained?.reportedModelID,
+                               selected: retained?.selectedArtworkID, model: deviceModel)
     }
     var codec: String? { live?.activeCodec }
     var canRing: Bool { live?.canRingBuds == true }
@@ -73,11 +79,10 @@ struct PopupPresentation {
                 current = live?.caseBattery; cached = retained?.caseBattery
                 charging = live?.caseCharging == true; inCase = false; inEar = false
             }
-            let prefix = deviceModel == .gen2 ? "PixelBudsPro2" : "PixelBudsPro"
             return PopupComponent(kind: kind, percent: known ? current : cached,
                                   status: BudsDisplayState.status(connected: connected, batteryKnown: known,
                                       charging: charging, inCase: inCase, inEar: inEar),
-                                  assetName: "\(prefix)-\(kind.rawValue)")
+                                  assetName: artwork?.asset(for: kind) ?? "Unknown-\(kind.rawValue)")
         }
     }
 }

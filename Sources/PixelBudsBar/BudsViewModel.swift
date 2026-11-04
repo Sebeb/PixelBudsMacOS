@@ -16,6 +16,7 @@ final class BudsViewModel: ObservableObject {
 
     struct BudsSnapshot: Equatable {
         var model: BudsConnection.Model = .unknown
+        var reportedModelID: UInt32?
         var leftBatteryKnown: Bool = false
         var rightBatteryKnown: Bool = false
         var updatedAt: Date
@@ -158,6 +159,7 @@ final class BudsViewModel: ObservableObject {
         var display = lastKnown?.deviceID == id ? lastKnown! :
             (BudsDisplayState.load(deviceID: id) ?? BudsDisplayState(deviceID: id, deviceName: s.deviceName, model: s.model))
         display.deviceName = s.deviceName
+        if let id = s.reportedModelID { display.reportedModelID = id }
         if s.model != .unknown { display.model = s.model }
         display.update(left: s.leftBatteryKnown ? s.leftBattery : nil,
                        right: s.rightBatteryKnown ? s.rightBattery : nil,
@@ -166,6 +168,18 @@ final class BudsViewModel: ObservableObject {
             lastKnown = display
             display.save()
         }
+    }
+
+    var appearanceChoices: [DeviceArtwork] {
+        let current = snapshot?.model ?? lastKnown?.model ?? .unknown
+        return DeviceArtwork.catalog.filter { $0.retailColor != nil && (current == .unknown || $0.model == current) }
+    }
+
+    func selectArtwork(_ id: UInt32?) {
+        guard var display = lastKnown else { return }
+        display.selectedArtworkID = id
+        lastKnown = display
+        display.save()
     }
 
     private var refreshingPopover = false
@@ -842,8 +856,19 @@ final class BudsViewModel: ObservableObject {
         // session — the rest of the app keeps working.
         if let gfps = conn.gfps {
             Task { [weak self] in
+                for await id in gfps.modelIDs {
+                    guard let self, self.connection === conn else { return }
+                    self.patchSnapshot {
+                        $0.reportedModelID = id
+                        $0.model = DeviceArtwork.find(id)?.model ?? .unknown
+                        $0.supportsAdaptiveAnc = $0.model.supportsAdaptiveAnc
+                    }
+                }
                 await gfps.whenClosed()
-                await MainActor.run { self?.markRingUnavailable() }
+                await MainActor.run {
+                    guard let self, self.connection === conn else { return }
+                    self.markRingUnavailable()
+                }
             }
         }
 
