@@ -67,7 +67,7 @@ final class GFPSChannel {
             // budget — a brief SDP poll here would just delay the whole connect.
             try await adapter.open(on: device, timeout: timeout,
                                    serviceUUID: gfpsUUIDBytes,
-                                   refreshSDPIfMissing: false)
+                                   refreshSDPIfMissing: false, requireConnected: true)
             return GFPSChannel(adapter: adapter)
         } catch {
             // Either no SDP record or the channel refused — that's fine,

@@ -18,6 +18,7 @@ public let maestroUUIDBytes: [UInt8] = [
 ]
 
 public enum RFCOMMOpenError: Error, CustomStringConvertible {
+    case deviceDisconnected
     case noServiceRecord
     case noRFCOMMChannelID(IOReturn)
     case openCallFailed(IOReturn)
@@ -26,6 +27,7 @@ public enum RFCOMMOpenError: Error, CustomStringConvertible {
 
     public var description: String {
         switch self {
+        case .deviceDisconnected: return "Device is disconnected from this Mac"
         case .noServiceRecord: return "Maestro SDP service record not found on device"
         case .noRFCOMMChannelID(let r): return "getRFCOMMChannelID returned \(ioReturnString(r))"
         case .openCallFailed(let r): return "openRFCOMMChannelAsync returned \(ioReturnString(r))"
@@ -71,8 +73,11 @@ public final class RFCOMMTransportAdapter: NSObject, IOBluetoothRFCOMMChannelDel
         on device: IOBluetoothDevice,
         timeout seconds: TimeInterval = 10.0,
         serviceUUID: [UInt8] = maestroUUIDBytes,
-        refreshSDPIfMissing: Bool = true
+        refreshSDPIfMissing: Bool = true,
+        requireConnected: Bool = false
     ) async throws {
+        try Task.checkCancellation()
+        if requireConnected && !device.isConnected() { throw RFCOMMOpenError.deviceDisconnected }
         let sdpUUID = serviceUUID.withUnsafeBufferPointer { ptr in
             IOBluetoothSDPUUID(bytes: ptr.baseAddress!, length: ptr.count)
         }
@@ -84,6 +89,7 @@ public final class RFCOMMTransportAdapter: NSObject, IOBluetoothRFCOMMChannelDel
             // ACL link comes up. Rather than failing the whole connect attempt
             // on this transient miss, force a fresh SDP query and poll briefly.
             log.info("open: SDP record missing — forcing SDP refresh and polling")
+            if requireConnected && !device.isConnected() { throw RFCOMMOpenError.deviceDisconnected }
             _ = device.performSDPQuery(nil)
             for _ in 0..<12 {   // up to ~3s
                 try await Task.sleep(nanoseconds: 250_000_000)
@@ -109,6 +115,8 @@ public final class RFCOMMTransportAdapter: NSObject, IOBluetoothRFCOMMChannelDel
 
         log.debug("open: opening RFCOMM channel \(channelID) on \(device.addressString ?? "?", privacy: .public)")
         var ch: IOBluetoothRFCOMMChannel?
+        try Task.checkCancellation()
+        if requireConnected && !device.isConnected() { throw RFCOMMOpenError.deviceDisconnected }
         let openResult = device.openRFCOMMChannelAsync(
             &ch,
             withChannelID: channelID,
