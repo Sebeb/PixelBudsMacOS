@@ -24,9 +24,15 @@ struct StatusBatteryVisibility {
         availableComponents = components
     }
 
-    func mode(preferred: StatusBatteryMode, autohide: Bool, hasLowBattery: Bool, now: TimeInterval) -> StatusBatteryMode {
-        guard preferred != .hidden, autohide else { return preferred }
-        if hasLowBattery || revealUntil.map({ now < $0 }) == true { return preferred }
-        return .hidden
+    func hidesContent(autohide: StatusAutohideMode, hasLowBattery: Bool, now: TimeInterval) -> Bool {
+        autohide != .off && !hasLowBattery && revealUntil.map { now < $0 } != true
+    }
+
+    func mode(preferred: StatusBatteryMode, autohide: StatusAutohideMode, hasLowBattery: Bool, now: TimeInterval) -> StatusBatteryMode {
+        hidesContent(autohide: autohide, hasLowBattery: hasLowBattery, now: now) ? .hidden : preferred
+    }
+
+    func showsDeviceIcons(autohide: StatusAutohideMode, hasLowBattery: Bool, now: TimeInterval) -> Bool {
+        autohide != .batteryAndDeviceIcons || !hidesContent(autohide: autohide, hasLowBattery: hasLowBattery, now: now)
     }
 }

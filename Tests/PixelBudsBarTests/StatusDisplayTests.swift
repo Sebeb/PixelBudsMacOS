@@ -4,6 +4,20 @@ import MaestroIOBluetooth
 @testable import PixelBudsBar
 
 final class StatusDisplayTests: XCTestCase {
+    func testHiddenDeviceIconsLeaveOnlyNoiseWithoutPlaceholderOrGap() {
+        let components = [StatusDisplay.Component(label: "Left", assetName: "PixelBudLeft", level: 10)]
+        for components in [components, []] {
+            let image = StatusDisplay.image(components: components, mode: .percentage,
+                                            noiseState: .active, showNoiseIcon: true, showDeviceIcons: false)
+            XCTAssertEqual(image.size, NSSize(width: StatusDisplay.noiseWidth, height: StatusDisplay.imageHeight))
+            XCTAssertTrue(image.isTemplate)
+            let pixels = NSBitmapImageRep(cgImage: image.cgImage(forProposedRect: nil, context: nil, hints: nil)!)
+            XCTAssertTrue((0..<pixels.pixelsWide).contains { x in
+                (0..<pixels.pixelsHigh).contains { y in pixels.colorAt(x: x, y: y)!.alphaComponent > 0 }
+            })
+        }
+    }
+
     func testUnavailableComponentsAreOmittedAndEmptyStateUsesCase() {
         let remaining = StatusDisplay.components(left: 4, leftKnown: true, right: 80, rightKnown: true,
                                                 caseLevel: 50, caseKnown: true,
