@@ -16,6 +16,13 @@ Raycast, not that it finished. The verified deep link is
 `raycast://extensions/raycast/developer/import-extension?context=...`, with JSON
 `path` and `showOnboarding` context fields.
 
+## Icons
+
+Run `swift Raycast/scripts/render-icons.swift` from the repository root to
+regenerate the 512px command tiles. The renderer
+uses the app's noise SVGs, SF Symbols, and the original app icon artwork on a
+shared graphite rounded square. Commit the PNG assets and rebuilt archive.
+
 ## Rebuild
 
 From this directory, run `npm ci` and `npm run bundle -- --output

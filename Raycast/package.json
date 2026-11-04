@@ -14,49 +14,57 @@
       "name": "noise-cancellation",
       "title": "Noise Cancellation",
       "description": "Noise Cancellation using the Pixel Buds Bar connection.",
-      "mode": "no-view"
+      "mode": "no-view",
+      "icon": "noise-cancellation.png"
     },
     {
       "name": "transparency",
       "title": "Transparency",
       "description": "Transparency using the Pixel Buds Bar connection.",
-      "mode": "no-view"
+      "mode": "no-view",
+      "icon": "transparency.png"
     },
     {
       "name": "off",
       "title": "Noise Control Off",
       "description": "Noise Control Off using the Pixel Buds Bar connection.",
-      "mode": "no-view"
+      "mode": "no-view",
+      "icon": "off.png"
     },
     {
       "name": "adaptive",
       "title": "Adaptive Noise Control",
       "description": "Adaptive Noise Control using the Pixel Buds Bar connection.",
-      "mode": "no-view"
+      "mode": "no-view",
+      "icon": "adaptive.png"
     },
     {
       "name": "ring-both",
       "title": "Ring Both Buds",
       "description": "Ring Both Buds using the Pixel Buds Bar connection.",
-      "mode": "no-view"
+      "mode": "no-view",
+      "icon": "ring-both.png"
     },
     {
       "name": "ring-left",
       "title": "Ring Left Bud",
       "description": "Ring Left Bud using the Pixel Buds Bar connection.",
-      "mode": "no-view"
+      "mode": "no-view",
+      "icon": "ring-left.png"
     },
     {
       "name": "ring-right",
       "title": "Ring Right Bud",
       "description": "Ring Right Bud using the Pixel Buds Bar connection.",
-      "mode": "no-view"
+      "mode": "no-view",
+      "icon": "ring-right.png"
     },
     {
       "name": "stop-ringing",
       "title": "Stop Ringing",
       "description": "Stop Ringing using the Pixel Buds Bar connection.",
-      "mode": "no-view"
+      "mode": "no-view",
+      "icon": "stop-ringing.png"
     }
   ],
   "dependencies": {

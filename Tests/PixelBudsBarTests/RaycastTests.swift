@@ -50,6 +50,7 @@ final class RaycastTests: XCTestCase {
         XCTAssertEqual(json["showOnboarding"] as? Bool, false)
         for command in RaycastCommand.allCases {
             XCTAssertTrue(FileManager.default.fileExists(atPath: destination.appendingPathComponent(command.rawValue + ".js").path))
+            XCTAssertTrue(FileManager.default.fileExists(atPath: destination.appendingPathComponent("assets/" + command.rawValue + ".png").path))
         }
     }
 
