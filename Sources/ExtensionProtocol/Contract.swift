@@ -56,7 +56,19 @@ public enum CommandStatus: String, Codable, Sendable {
 public struct CommandResult: Codable, Sendable {
     public var status: CommandStatus
     public var message: String?
-    public init(status: CommandStatus, message: String? = nil) { self.status = status; self.message = message }
+    /// Only idempotent settings may use this hint within the same live session.
+    public var retryable: Bool
+    public init(status: CommandStatus, message: String? = nil, retryable: Bool = false) {
+        self.status = status; self.message = message; self.retryable = retryable
+    }
+    private enum CodingKeys: String, CodingKey { case status, message, retryable }
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        status = try values.decode(CommandStatus.self, forKey: .status)
+        message = try values.decodeIfPresent(String.self, forKey: .message)
+        // Existing version-one helpers do not send a retry hint.
+        retryable = try values.decodeIfPresent(Bool.self, forKey: .retryable) ?? false
+    }
 }
 public struct TransportOpen: Codable, Sendable {
     public var serviceID: String
