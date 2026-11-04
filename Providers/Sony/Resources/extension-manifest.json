@@ -31,6 +31,9 @@
   },
   "models" : [
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "headset",
@@ -70,6 +73,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "headset",
@@ -109,6 +115,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "headset",
@@ -148,6 +157,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "headset",
@@ -187,6 +199,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "headset",
@@ -226,6 +241,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "headset",
@@ -265,6 +283,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "headset",
@@ -304,6 +325,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "left",
@@ -373,6 +397,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "left",
@@ -442,6 +469,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "left",
@@ -511,6 +541,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "left",
@@ -580,6 +613,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "left",
@@ -649,6 +685,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "left",
@@ -718,6 +757,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "left",
@@ -787,6 +829,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "left",
@@ -856,6 +901,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "left",
@@ -925,6 +973,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "left",
@@ -994,6 +1045,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "left",
@@ -1063,6 +1117,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "left",
@@ -1132,6 +1189,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "left",
@@ -1201,6 +1261,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "left",
@@ -1270,6 +1333,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "left",
@@ -1339,6 +1405,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "headset",
@@ -1378,6 +1447,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "headset",
@@ -1417,6 +1489,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "headset",
@@ -1456,6 +1531,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "headset",
@@ -1495,6 +1573,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "headset",
@@ -1534,6 +1615,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "left",
@@ -1603,6 +1687,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "headset",
@@ -1642,6 +1729,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "headset",
@@ -1681,6 +1771,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "headset",
@@ -1720,6 +1813,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "headset",
@@ -1759,6 +1855,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "left",
@@ -1828,6 +1927,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "left",
@@ -1897,6 +1999,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "left",
@@ -1966,6 +2071,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "headset",
@@ -2005,6 +2113,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "headset",
@@ -2044,6 +2155,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "headset",
@@ -2083,6 +2197,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "headset",
@@ -2122,6 +2239,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "left",
@@ -2191,6 +2311,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
         {
           "id" : "headset",
@@ -2230,6 +2353,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
 
       ],
@@ -2255,6 +2381,9 @@
       "verification" : "untested"
     },
     {
+      "artworkVariants" : [
+
+      ],
       "components" : [
 
       ],
