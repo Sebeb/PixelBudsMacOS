@@ -89,7 +89,7 @@ struct SettingsView: View {
                         Text(mode.label).tag(mode.rawValue)
                     }
                 }
-                Toggle("Use noise-control icon", isOn: $noiseSymbols)
+                Toggle("Show noise-control icon", isOn: $noiseSymbols)
             }
             Section("Application") {
                 Toggle(isOn: Binding(

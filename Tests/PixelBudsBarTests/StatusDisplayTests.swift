@@ -1,38 +1,38 @@
 import AppKit
 import XCTest
+import MaestroIOBluetooth
 @testable import PixelBudsBar
 
 final class StatusDisplayTests: XCTestCase {
-    func testColoredDotCompositeAdaptsGlyphToAppearance() {
-        for (appearanceName, expectsLightGlyph) in [(NSAppearance.Name.darkAqua, true), (.aqua, false)] {
-            let appearance = NSAppearance(named: appearanceName)!
-            appearance.performAsCurrentDrawingAppearance {
-                let components = StatusDisplay.components(left: 70, leftKnown: true, right: nil, rightKnown: false,
-                                                          caseLevel: nil, caseKnown: false)
-                let image = StatusDisplay.image(components: components, mode: .hidden, noiseSymbol: nil, dot: .systemBlue)
-                XCTAssertFalse(image.isTemplate)
-                let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(image.size.width),
-                                              pixelsHigh: 18, bitsPerSample: 8, samplesPerPixel: 4,
-                                              hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
-                                              bytesPerRow: 0, bitsPerPixel: 0)!
-                NSGraphicsContext.saveGraphicsState()
-                NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: bitmap)
-                image.draw(in: NSRect(origin: .zero, size: image.size))
-                NSGraphicsContext.restoreGraphicsState()
-                var brightness: [CGFloat] = []
-                for x in 0..<18 {
-                    for y in 0..<18 {
-                        let color = bitmap.colorAt(x: x, y: y)!.usingColorSpace(.deviceRGB)!
-                        if color.alphaComponent > 0.8 {
-                            brightness.append((color.redComponent + color.greenComponent + color.blueComponent) / 3)
-                        }
-                    }
+    func testCompositesUseNativeTemplateTintInBothAppearances() {
+        for appearanceName in [NSAppearance.Name.darkAqua, .aqua] {
+            NSAppearance(named: appearanceName)!.performAsCurrentDrawingAppearance {
+                for mode in StatusBatteryMode.allCases {
+                    let components = StatusDisplay.components(left: 70, leftKnown: true, right: nil, rightKnown: false,
+                                                              caseLevel: nil, caseKnown: false)
+                    let image = StatusDisplay.image(components: components, mode: mode,
+                                                    noiseState: .active, showNoiseIcon: true)
+                    XCTAssertTrue(image.isTemplate)
+                    XCTAssertNotNil(image.cgImage(forProposedRect: nil, context: nil, hints: nil))
                 }
-                XCTAssertFalse(brightness.isEmpty)
-                let average = brightness.reduce(0, +) / CGFloat(max(1, brightness.count))
-                if expectsLightGlyph { XCTAssertGreaterThan(average, 0.7) }
-                else { XCTAssertLessThan(average, 0.3) }
             }
+        }
+    }
+
+    func testNoisePreferenceReservesOnlyKnownEnabledModeSlot() {
+        for mode in StatusBatteryMode.allCases {
+            let components = StatusDisplay.components(left: 70, leftKnown: true, right: nil, rightKnown: false,
+                                                      caseLevel: nil, caseKnown: false)
+            let baseline = StatusDisplay.image(components: components, mode: mode,
+                                               noiseState: nil, showNoiseIcon: false).size.width
+            for state: MaestroPw_AncState in [.off, .active, .aware, .adaptive] {
+                XCTAssertEqual(StatusDisplay.image(components: components, mode: mode,
+                                                   noiseState: state, showNoiseIcon: false).size.width, baseline)
+                XCTAssertEqual(StatusDisplay.image(components: components, mode: mode,
+                                                   noiseState: state, showNoiseIcon: true).size.width, baseline + 19)
+            }
+            XCTAssertEqual(StatusDisplay.image(components: components, mode: mode,
+                                               noiseState: nil, showNoiseIcon: true).size.width, baseline)
         }
     }
 
@@ -58,10 +58,7 @@ final class StatusDisplayTests: XCTestCase {
                 XCTAssertGreaterThan(opaquePixels, 10, component.assetName)
             }
         }
-        let names = ["headphones", "exclamationmark.circle"] +
-            [StatusDisplay.noiseSymbol(.off), StatusDisplay.noiseSymbol(.active),
-             StatusDisplay.noiseSymbol(.aware), StatusDisplay.noiseSymbol(.adaptive)].compactMap { $0 }
-        for name in names {
+        for name in ["headphones", "exclamationmark.circle"] {
             XCTAssertNotNil(NSImage(systemSymbolName: name, accessibilityDescription: nil), name)
         }
     }
@@ -84,10 +81,24 @@ final class StatusDisplayTests: XCTestCase {
         XCTAssertEqual(components.map(\.assetName), ["PixelBudRight"])
     }
 
-    func testEveryNoiseModeHasDistinctSymbol() {
-        let names = [StatusDisplay.noiseSymbol(.off), StatusDisplay.noiseSymbol(.active),
-                     StatusDisplay.noiseSymbol(.aware), StatusDisplay.noiseSymbol(.adaptive)]
-        XCTAssertEqual(Set(names.compactMap { $0 }).count, 4)
-        XCTAssertNil(StatusDisplay.noiseSymbol(nil))
+    func testSharedNoiseModeMappingAndSVGRendering() {
+        let expected: [(MaestroPw_AncState, String)] = [
+            (.off, "NoiseOff"), (.active, "NoiseCancellation"),
+            (.aware, "NoiseTransparency"), (.adaptive, "NoiseAdaptive")
+        ]
+        for (mode, name) in expected {
+            XCTAssertEqual(NoiseControlIcon.assetName(for: mode), name)
+            let image = NoiseControlIcon.image(for: mode)!
+            XCTAssertTrue(image.isTemplate)
+            XCTAssertEqual(image.size, NSSize(width: 18, height: 18))
+            let raster = image.cgImage(forProposedRect: nil, context: nil, hints: nil)!
+            let bitmap = NSBitmapImageRep(cgImage: raster)
+            let opaquePixels = (0..<bitmap.pixelsWide).reduce(0) { count, x in
+                count + (0..<bitmap.pixelsHigh).filter { bitmap.colorAt(x: x, y: $0)!.alphaComponent > 0.5 }.count
+            }
+            XCTAssertGreaterThan(opaquePixels, 10, name)
+        }
+        XCTAssertNil(NoiseControlIcon.image(for: nil))
+        XCTAssertNil(NoiseControlIcon.assetName(for: .UNRECOGNIZED(99)))
     }
 }

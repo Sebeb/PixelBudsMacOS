@@ -228,8 +228,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let mode = StatusBatteryMode(rawValue: UserDefaults.standard.string(forKey: StatusDisplay.batteryKey) ?? "") ?? .percentage
         let symbols = UserDefaults.standard.object(forKey: StatusDisplay.noiseKey) as? Bool ?? true
         button.image = StatusDisplay.image(components: components, mode: mode,
-                                          noiseSymbol: symbols ? StatusDisplay.noiseSymbol(snapshot?.anc) : nil,
-                                          dot: symbols ? nil : Self.ancBadgeColor(for: snapshot?.anc))
+                                          noiseState: snapshot?.anc, showNoiseIcon: symbols)
         if case .error = model.connectionState {
             button.image = NSImage(systemSymbolName: "exclamationmark.circle", accessibilityDescription: nil)
             button.image?.isTemplate = true
@@ -245,15 +244,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         description += components.map { ", \($0.label) \($0.level)%" }.joined()
         button.toolTip = description
         button.setAccessibilityLabel(description)
-    }
-
-    private static func ancBadgeColor(for state: MaestroPw_AncState?) -> NSColor? {
-        switch state {
-        case .active:   return .systemBlue
-        case .aware:    return .systemGreen
-        case .adaptive: return .systemPurple
-        default:        return nil
-        }
     }
 
     // MARK: - Popover lifecycle
