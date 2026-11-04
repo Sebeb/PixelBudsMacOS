@@ -109,6 +109,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
             .sink { RaycastExtensionSync.shared.update(supportsAdaptive: $0) }
             .store(in: &cancellables)
 
+        model.bluetoothAuthorizationLost = { [weak self] in self?.bluetoothAccess.refresh() }
         bluetoothAccess.changed = { [weak self] allowed in
             guard let self else { return }
             self.model.setBluetoothAllowed(allowed)

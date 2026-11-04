@@ -30,6 +30,7 @@ struct BudsPopoverView: View {
             )
         }
         .onAppear {
+            bluetoothAccess?.refresh()
             model.refreshPairedDevices()
             model.acquireConnection()
             model.refreshWhenPopoverOpens()

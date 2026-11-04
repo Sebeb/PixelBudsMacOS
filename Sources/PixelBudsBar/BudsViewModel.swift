@@ -109,6 +109,7 @@ final class BudsViewModel: ObservableObject {
     private var providerRegistryLoaded = false
     private var providersBeingChanged: Set<String> = []
     private let authorizationAllowed: () -> Bool
+    var bluetoothAuthorizationLost: (() -> Void)?
     private var bluetoothAllowed: Bool
     private let waitForProviders: Bool
     func replaceProviders(_ providers: [InstalledProvider]) {
@@ -207,7 +208,9 @@ final class BudsViewModel: ObservableObject {
     private func hasBluetoothAccess() -> Bool {
         guard bluetoothAllowed else { return false }
         guard authorizationAllowed() else {
+            // Pause before notifying the owner so its synchronous callback cannot reenter teardown.
             setBluetoothAllowed(false)
+            bluetoothAuthorizationLost?()
             return false
         }
         return true
@@ -486,15 +489,18 @@ final class BudsViewModel: ObservableObject {
     }
     func ringBuds(_ target: FindTarget) { findComponents(findIDs(target), active: target != .stop) }
     func performRaycastCommand(_ command: RaycastCommand, deadline: Date) async throws {
+        try requireBluetoothAccessForCommand()
         let choice = selection.choiceToken
         if command.isRing, connectionState != .connected { throw ProviderCommandError(description: "Device is not connected. Find was not queued.") }
         acquireConnection()
         defer { releaseConnection() }
         while connectionState != .connected {
+            try requireBluetoothAccessForCommand()
             guard selection.acceptsChoice(choice) else { throw ProviderCommandError(description: "The selected device changed. Run the command again.") }
             guard Date() < deadline else { throw ProviderCommandError(description: "Device did not connect in time. Try again when connected.") }
             try await Task.sleep(for: .milliseconds(100))
         }
+        try requireBluetoothAccessForCommand()
         guard selection.acceptsChoice(choice) else { throw ProviderCommandError(description: "The selected device changed. Run the command again.") }
         if command.isRing {
             let ids = findIDs(command == .ringLeft ? .left : command == .ringRight ? .right : .both)
@@ -505,6 +511,11 @@ final class BudsViewModel: ObservableObject {
                 throw ProviderCommandError(description: "This noise-control mode is unavailable for the selected device.")
             }
             _ = try await dispatch(.set(featureID: CommonFeature.noiseControl, value: .choice(mode)), deadline: deadline)
+        }
+    }
+    private func requireBluetoothAccessForCommand() throws {
+        guard hasBluetoothAccess() else {
+            throw ProviderCommandError(description: "Bluetooth access is unavailable. Open Pixel Buds Bar to review Bluetooth permission.")
         }
     }
     static func noiseModeID(for command: RaycastCommand, profile: ModelProfile) -> String? {

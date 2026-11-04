@@ -4,6 +4,13 @@ import BluetoothIO
 
 @MainActor
 final class BluetoothAccessTests: XCTestCase {
+    private func defaults() -> UserDefaults {
+        let name = "BluetoothAccessTests.\(UUID())"
+        let defaults = UserDefaults(suiteName: name)!
+        addTeardownBlock { defaults.removePersistentDomain(forName: name) }
+        return defaults
+    }
+
     func testRequestIsExplicitIdempotentAndResolvesThroughCallback() {
         var authorization = BluetoothAuthorization.notDetermined
         var reads = 0, requests = 0
@@ -23,6 +30,83 @@ final class BluetoothAccessTests: XCTestCase {
         authorization = .denied
         access.refresh()
         XCTAssertEqual(access.state, .denied)
+    }
+
+    func testExplicitRetryRenewsPendingRequestAndRechecksAuthorization() {
+        var authorization = BluetoothAuthorization.notDetermined
+        var requests = 0
+        let access = BluetoothAccess(read: { authorization }, request: { _ in requests += 1 })
+        access.allow()
+        access.refresh(); access.allow()
+        XCTAssertEqual(requests, 1)
+        access.retry()
+        XCTAssertEqual(requests, 2)
+        XCTAssertEqual(access.state, .requesting)
+        authorization = .allowed
+        access.retry()
+        XCTAssertEqual(access.state, .allowed)
+        XCTAssertEqual(requests, 2)
+    }
+
+    func testRuntimeLossRefreshesSharedControllerAndRegainResumesMonitoring() async {
+        var authorization = BluetoothAuthorization.allowed
+        let access = BluetoothAccess(read: { authorization }, request: { _ in XCTFail() })
+        var reads = 0, losses = 0
+        let model = BudsViewModel(defaults: defaults(), bluetoothAllowed: false, authorizationAllowed: { authorization == .allowed }, discoverDevices: {
+            reads += 1
+            return [PairedBuds(id: "fixture", name: "Saved", model: .gen1, connected: false)]
+        })
+        var transitions: [Bool] = []
+        access.changed = { [weak model] allowed in transitions.append(allowed); model?.setBluetoothAllowed(allowed) }
+        model.bluetoothAuthorizationLost = { losses += 1; access.refresh() }
+        access.refresh()
+        model.acquireConnection()
+        authorization = .denied
+        model.refreshPairedDevices()
+        XCTAssertEqual(access.state, .denied)
+        XCTAssertEqual(model.connectionState, .idle)
+        XCTAssertEqual(losses, 1)
+        XCTAssertEqual(transitions, [true, false])
+        let pausedGeneration = model.selection.generation
+        model.refreshPairedDevices()
+        XCTAssertEqual(model.selection.generation, pausedGeneration)
+        XCTAssertEqual(losses, 1)
+        let pausedReads = reads
+        authorization = .allowed
+        access.refresh()
+        XCTAssertEqual(access.state, .allowed)
+        XCTAssertGreaterThan(reads, pausedReads)
+        XCTAssertEqual(model.connectionState, .connecting)
+        XCTAssertEqual(transitions, [true, false, true])
+        model.releaseConnection()
+        await Task.yield()
+    }
+
+    func testRaycastRejectsUnresolvedPermissionBeforeConnectionOrFindChecks() async {
+        let model = BudsViewModel(defaults: defaults(), bluetoothAllowed: false, discoverDevices: { XCTFail(); return [] })
+        for command in [RaycastCommand.noiseCancellation, .ringLeft] {
+            do {
+                try await model.performRaycastCommand(command, deadline: .distantFuture)
+                XCTFail("Expected permission failure")
+            } catch { XCTAssertTrue(error.localizedDescription.contains("Bluetooth access is unavailable")) }
+        }
+        XCTAssertEqual(model.connectionState, .idle)
+    }
+
+    func testRaycastWaitingCommandStopsOnRuntimePermissionLoss() async {
+        var authorization = BluetoothAuthorization.allowed
+        var permissionChecks = 0
+        let model = BudsViewModel(defaults: defaults(), authorizationAllowed: {
+            permissionChecks += 1
+            return authorization == .allowed
+        }, discoverDevices: { [] })
+        let command = Task { try await model.performRaycastCommand(.noiseCancellation, deadline: .distantFuture) }
+        for _ in 0..<100 where permissionChecks < 3 { await Task.yield() }
+        XCTAssertGreaterThanOrEqual(permissionChecks, 3, "Command must enter its connection wait before revocation")
+        authorization = .denied
+        do { try await command.value; XCTFail("Expected permission failure") }
+        catch { XCTAssertTrue(error.localizedDescription.contains("Bluetooth access is unavailable")) }
+        XCTAssertEqual(model.connectionState, .idle)
     }
 
     func testDeniedAndRestrictedDoNotRequest() {
