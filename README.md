@@ -36,6 +36,14 @@ support matrix for protocol evidence and limitations.
 - Noise-control modes declared by the device profile.
 - Capability-driven settings for supported toggles, choices, ranges, equalizers
   and device-side gestures.
+- Shared Audio equalizers with editable band nodes and a smooth curve where the
+  device reports custom bands. Preset-only devices show their supported presets;
+  extra properties such as Clear Bass remain sliders below the graph.
+- Optional live system-audio spectrum on macOS 14.2 or later. Start explicitly
+  in Audio and grant System Audio Recording access. Analysis stays local, stops
+  when Audio closes or devices change, and never applies software EQ or changes
+  audio routing. The spectrum is the system mix before headphone processing,
+  including apps routed to other outputs, rather than an acoustic measurement.
 - Find actions where the provider implements them.
 - Newly connected supported devices become active across the popup, menu bar,
   settings and automation. Manual selection lasts until the next connection.

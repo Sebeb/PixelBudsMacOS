@@ -37,11 +37,15 @@ struct SettingsView: View {
     @AppStorage(StatusDisplay.autohideKey) private var autohideMode = StatusAutohideMode.off.rawValue
     @AppStorage(StatusDisplay.hideDisconnectedKey) private var hideDisconnected = false
     let tab: SettingsTab
+    var spectrumMonitor: OutputSpectrumMonitor? = nil
 
     var body: some View {
         detailContent
             .frame(width: 600, height: 520)
             .onAppear { loginItem.refresh() }
+            .onDisappear { if tab == .audio { spectrumMonitor?.stop() } }
+            .onChange(of: model.snapshot?.neutral?.context) { _, _ in spectrumMonitor?.stop() }
+
     }
 
     // MARK: Detail scaffold
@@ -176,14 +180,13 @@ struct SettingsView: View {
         if let snapshot = model.snapshot?.neutral {
             ForEach(FeaturePresentation.groups(snapshot.profile.features, audio: audio)) { group in
                 SettingsSection(LocalizedStringKey(group.title)) {
-                    ForEach(group.features, id: \.id) { descriptor in
-                        NativeFeatureEditor(descriptor: descriptor,
-                            state: snapshot.features.first { $0.id == descriptor.id },
-                            connected: model.connectionState == .connected,
-                            dependencyBlock: NativeFeatureDependencies.blockingReason(for: descriptor, snapshot: snapshot)) {
-                                model.setFeature(descriptor, value: $0)
+                    if audio, group.features.contains(where: { $0.editor == .equalizer }), let spectrumMonitor {
+                        OutputSpectrumFeatureGroup(monitor: spectrumMonitor,
+                            separateGraph: !group.features.contains(where: Self.hasFrequencyAxis)) { spectrum in
+                                featureEditors(group, snapshot: snapshot, spectrum: spectrum)
                             }
-                            .id("\(snapshot.context.sessionID)-\(descriptor.id)")
+                    } else {
+                        featureEditors(group, snapshot: snapshot)
                     }
                 }
             }
@@ -191,6 +194,27 @@ struct SettingsView: View {
             SettingsSection { Text("Device controls unavailable").foregroundStyle(.secondary) }
         }
     }
+    private static func hasFrequencyAxis(_ feature: FeatureDescriptor) -> Bool {
+        let frequencies = feature.eqBands.compactMap(\.frequencyHz)
+        return frequencies.count > 1 && frequencies.count == feature.eqBands.count
+            && frequencies.allSatisfy { $0.isFinite && $0 > 0 }
+            && zip(frequencies, frequencies.dropFirst()).allSatisfy { $0 < $1 }
+    }
+
+    private func featureEditors(_ group: FeaturePresentationGroup, snapshot: DeviceSnapshot,
+                                spectrum: [Double] = []) -> some View {
+        ForEach(group.features, id: \.id) { descriptor in
+            NativeFeatureEditor(descriptor: descriptor,
+                state: snapshot.features.first { $0.id == descriptor.id },
+                connected: model.connectionState == .connected,
+                dependencyBlock: NativeFeatureDependencies.blockingReason(for: descriptor, snapshot: snapshot),
+                spectrum: spectrum) {
+                    model.setFeature(descriptor, value: $0)
+                }
+                .id("\(snapshot.context.sessionID)-\(descriptor.id)")
+        }
+    }
+
     private var aboutTab: some View {
         SettingsPage {
             SettingsSection("Connection") { connectionSection }

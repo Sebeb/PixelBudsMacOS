@@ -24,6 +24,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
     let bluetoothAccess = BluetoothAccess()
     let loginItem = LoginItemManager()
     let extensionHost = ExtensionHost()
+    let outputSpectrum = OutputSpectrumMonitor()
     private let lowBatteryNotifier = LowBatteryNotifier()
     private lazy var updater = UpdaterController()
     private var raycastBridge: RaycastBridge?
@@ -51,6 +52,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
     private var settingsHoldsConnection = false
 
     func applicationWillTerminate(_ notification: Notification) {
+        outputSpectrum.stop()
         raycastBridge?.stop()
     }
 
@@ -314,8 +316,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
             let contentSize = NSSize(width: 600, height: 520)
             let controller = SettingsTabController()
             controller.tabStyle = .toolbar
+            controller.selectionChanged = { [weak self] tab in
+                if tab != .audio { self?.outputSpectrum.stop() }
+            }
             for tab in SettingsTab.allCases {
-                let pane = NSHostingController(rootView: SettingsView(model: model, loginItem: loginItem, extensionHost: extensionHost, bluetoothAccess: bluetoothAccess, tab: tab))
+                let pane = NSHostingController(rootView: SettingsView(model: model, loginItem: loginItem, extensionHost: extensionHost, bluetoothAccess: bluetoothAccess, tab: tab, spectrumMonitor: outputSpectrum))
                 pane.sizingOptions = []
                 pane.preferredContentSize = contentSize
                 pane.title = tab.title
@@ -367,6 +372,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
         Task { @MainActor in
             guard let window = notification.object as? NSWindow,
                   window == self.settingsWindow else { return }
+            self.outputSpectrum.stop()
             if self.settingsHoldsConnection {
                 self.model.releaseConnection()
                 self.settingsHoldsConnection = false
@@ -380,8 +386,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
 
 @MainActor
 private final class SettingsTabController: NSTabViewController {
+    var selectionChanged: ((SettingsTab?) -> Void)?
     override func tabView(_ tabView: NSTabView, didSelect tabViewItem: NSTabViewItem?) {
         super.tabView(tabView, didSelect: tabViewItem)
         view.window?.title = tabViewItem?.label ?? SettingsTab.general.title
+        selectionChanged?(SettingsTab.allCases.first { $0.title == tabViewItem?.label })
     }
 }
