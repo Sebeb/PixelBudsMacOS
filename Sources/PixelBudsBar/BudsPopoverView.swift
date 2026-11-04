@@ -73,6 +73,7 @@ struct PopupContentView: View {
                             } label: {
                                 HStack(spacing: 10) {
                                     Image(nsImage: deviceImage(device))
+                                        .interpolation(.high)
                                         .resizable().scaledToFit().frame(width: 38, height: 46)
                                         .accessibilityHidden(true)
                                     VStack(alignment: .leading, spacing: 3) {
@@ -127,17 +128,7 @@ struct PopupContentView: View {
             HStack(spacing: 12) {
                 Spacer()
                 if presentation.canRing {
-                    Menu {
-                        Button("Ring both") { ring(.both) }
-                        Button("Ring left only") { ring(.left) }
-                        Button("Ring right only") { ring(.right) }
-                        Divider()
-                        Button("Stop ringing") { ring(.stop) }
-                    } label: { Image(systemName: "bell") }
-                    .menuStyle(.borderlessButton)
-                    .menuIndicator(.hidden)
-                    .fixedSize()
-                    .help("Find my buds")
+                    RingControl(isRinging: presentation.isRinging, ring: ring)
                 }
                 Button {
                     NotificationCenter.default.post(name: .openPixelBudsSettings, object: nil)
@@ -217,6 +208,7 @@ private struct PopupBatteryCard: View {
         VStack(spacing: 6) {
             Text(component.kind.rawValue).font(.caption).foregroundStyle(.secondary)
             Image(nsImage: component.image)
+                .interpolation(.high)
                 .resizable().scaledToFit()
                 .frame(height: 108)
                 .opacity(component.available ? 1 : 0.4)
@@ -247,5 +239,44 @@ private struct PopupBatteryCard: View {
     private var barColor: Color {
         guard component.available, let percent = component.percent else { return .secondary }
         return percent < 20 ? .red : .green
+    }
+}
+
+
+struct RingControl: View {
+    let isRinging: Bool
+    var ring: (GFPSChannel.RingTarget) -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var hovering = false
+
+    var body: some View {
+        Group {
+            if isRinging {
+                Button { ring(.stop) } label: {
+                    TimelineView(.animation(minimumInterval: 1.0 / 30, paused: hovering || reduceMotion)) { context in
+                        Image(systemName: hovering ? "bell.slash.fill" : "bell.fill")
+                            .foregroundStyle(hovering ? Color.red : Color.blue)
+                            .shadow(color: hovering ? .clear : .blue.opacity(0.6), radius: 4)
+                            .rotationEffect(.degrees(hovering || reduceMotion ? 0 : sin(context.date.timeIntervalSinceReferenceDate * 20) * 7))
+                    }
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel("Stop ringing")
+                .help("Stop ringing")
+                .onHover { hovering = $0 }
+                .onDisappear { hovering = false }
+            } else {
+                Menu {
+                    Button("Ring both") { ring(.both) }
+                    Button("Ring left") { ring(.left) }
+                    Button("Ring right") { ring(.right) }
+                } label: { Image(systemName: "bell") }
+                .menuStyle(.borderlessButton)
+                .menuIndicator(.hidden)
+                .fixedSize()
+                .accessibilityLabel("Ring")
+                .help("Find my buds")
+            }
+        }
     }
 }

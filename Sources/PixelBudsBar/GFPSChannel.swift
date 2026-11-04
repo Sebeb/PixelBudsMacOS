@@ -12,10 +12,7 @@ public let gfpsUUIDBytes: [UInt8] = [
     0xf1, 0x2c, 0x4d, 0x67, 0x92, 0x7c,
 ]
 
-/// Wraps the RFCOMM channel that carries Google Fast Pair "Message Stream"
-/// frames. Ring commands are sent here; model IDs identify device artwork.
-/// Battery and ANC events come over Maestro.
-///
+/// Wraps the Google Fast Pair Message Stream for device identity and acknowledged ring actions.
 /// Frame format:
 ///   | group (1B) | code (1B) | length (2B BE) | data (length B) |
 final class GFPSChannel {
@@ -28,24 +25,16 @@ final class GFPSChannel {
         case both  = 0x03
     }
 
-    enum GFPSError: Error, CustomStringConvertible {
-        case transportClosed
-
-        var description: String {
-            switch self {
-            case .transportClosed: return "GFPS channel is closed"
-            }
-        }
-    }
-
     private let adapter: RFCOMMTransportAdapter
     private let drainTask: Task<Void, Never>
     let modelIDs: AsyncStream<UInt32>
+    let ringing: GFPSRinging
 
     private init(adapter: RFCOMMTransportAdapter) {
         self.adapter = adapter
-        // Buffer the latest identity before session setup starts listening. Ring
-        // writes and close observation continue using the same single reader.
+        let ringing = GFPSRinging(send: adapter.transport.send)
+        self.ringing = ringing
+        // Buffer early identity reports while one reader serves both consumers.
         let (modelIDs, continuation) = AsyncStream<UInt32>.makeStream(bufferingPolicy: .bufferingNewest(1))
         self.modelIDs = modelIDs
         let inbound = adapter.transport.inbound
@@ -54,7 +43,9 @@ final class GFPSChannel {
             var parser = GFPSModelIDParser()
             for await chunk in inbound {
                 for id in parser.receive(chunk) { continuation.yield(id) }
+                await ringing.receive(chunk)
             }
+            await ringing.close()
         }
     }
 
@@ -87,25 +78,12 @@ final class GFPSChannel {
     }
 
     func close() async {
+        await ringing.close()
         drainTask.cancel()
         await adapter.close()
     }
 
-    /// Send a Ring command. Group 0x04 (Device Action), Code 0x01 (Ring),
-    /// 1-byte payload selecting the target.
     func ring(_ target: RingTarget) async throws {
-        try await sendMessage(group: 0x04, code: 0x01, payload: Data([target.rawValue]))
-    }
-
-    private func sendMessage(group: UInt8, code: UInt8, payload: Data) async throws {
-        var frame = Data(capacity: 4 + payload.count)
-        frame.append(group)
-        frame.append(code)
-        // 2-byte big-endian length.
-        let length = UInt16(payload.count)
-        frame.append(UInt8((length >> 8) & 0xff))
-        frame.append(UInt8(length & 0xff))
-        frame.append(payload)
-        try await adapter.transport.send(frame)
+        try await ringing.ring(target.rawValue)
     }
 }
