@@ -112,7 +112,7 @@ struct PopupContentView: View {
                 .modifier(ConnectSlot(height: showsConnect ? connectSlotHeight : 0))
                 .clipped()
                 .opacity(showsConnect ? 1 : 0)
-                .focusable(showsConnect)
+                .disabled(!showsConnect)
                 .allowsHitTesting(showsConnect)
                 .accessibilityHidden(!showsConnect)
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.28), value: showsConnect)
