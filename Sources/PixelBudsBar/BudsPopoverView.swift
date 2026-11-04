@@ -3,28 +3,32 @@ import HeadphoneCore
 
 struct BudsPopoverView: View {
     @ObservedObject var model: BudsViewModel
+    var bluetoothAccess: BluetoothAccess? = nil
     var checkForUpdates: () -> Void = {}
 
     var body: some View {
-        PopupContentView(
-            presentation: PopupPresentation(snapshot: model.snapshot, retained: model.lastKnown,
-                                            connection: model.connectionState,
-                                            nativeConnected: model.nativeConnected,
-                                            pendingAnc: model.pendingAnc, resourcesURL: model.selectedResourcesURL),
-            writeError: model.lastWriteError,
-            setAnc: model.setAnc,
-            clearError: model.clearWriteError,
-            ring: model.ringBuds,
-            find: model.findComponents,
-            devices: model.pairedDevices,
-            deviceArtworks: model.deviceArtworks,
-            selectedDeviceID: model.selectedDeviceID,
-            selectDevice: model.selectDevice,
-            refreshDevices: model.refreshPairedDevices,
-            connect: model.connectSelectedDevice,
-            reconnect: model.forceReconnect,
-            checkForUpdates: checkForUpdates
-        )
+        VStack(spacing: 0) {
+            if let bluetoothAccess { BluetoothAccessView(access: bluetoothAccess) }
+            PopupContentView(
+                presentation: PopupPresentation(snapshot: model.snapshot, retained: model.lastKnown,
+                                                connection: model.connectionState,
+                                                nativeConnected: model.nativeConnected,
+                                                pendingAnc: model.pendingAnc, resourcesURL: model.selectedResourcesURL),
+                writeError: model.lastWriteError,
+                setAnc: model.setAnc,
+                clearError: model.clearWriteError,
+                ring: model.ringBuds,
+                find: model.findComponents,
+                devices: model.pairedDevices,
+                deviceArtworks: model.deviceArtworks,
+                selectedDeviceID: model.selectedDeviceID,
+                selectDevice: model.selectDevice,
+                refreshDevices: model.refreshPairedDevices,
+                connect: model.connectSelectedDevice,
+                reconnect: model.forceReconnect,
+                checkForUpdates: checkForUpdates
+            )
+        }
         .onAppear {
             model.refreshPairedDevices()
             model.acquireConnection()

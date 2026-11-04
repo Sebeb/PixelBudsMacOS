@@ -42,7 +42,7 @@ private struct MenuBarPopup: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        BudsPopoverView(model: delegate.model, checkForUpdates: delegate.checkForUpdates)
+        BudsPopoverView(model: delegate.model, bluetoothAccess: delegate.bluetoothAccess, checkForUpdates: delegate.checkForUpdates)
             .onAppear { delegate.dismissPopup = { dismiss() } }
             .onDisappear { delegate.dismissPopup = nil }
     }
