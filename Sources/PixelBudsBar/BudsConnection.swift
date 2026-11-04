@@ -41,15 +41,24 @@ final class BudsConnection {
             self == .gen2
         }
 
-        /// Personalized names can hide the generation; CoD and serials do not identify it.
-        static func from(name: String) -> Model {
-            if name.range(of: "Pixel Buds Pro 2", options: .caseInsensitive) != nil { return .gen2 }
-            if name.range(of: "Pixel Buds Pro", options: .caseInsensitive) != nil { return .gen1 }
-            return .unknown
+        var displayName: String {
+            switch self {
+            case .gen1: return "Pixel Buds Pro"
+            case .gen2: return "Pixel Buds Pro 2"
+            case .unknown: return "Pixel Buds (unknown model)"
+            }
+        }
+
+        static func from(productID: Int?) -> Model {
+            switch productID {
+            case 0x3004: return .gen1
+            case 0x3005: return .gen2
+            default: return .unknown
+            }
         }
 
         static func from(device: IOBluetoothDevice) -> Model {
-            from(name: device.name ?? "")
+            from(productID: MaestroChannelOpener.productID(for: device))
         }
 
     }
@@ -84,9 +93,9 @@ final class BudsConnection {
         self.gfps = gfps
     }
 
-    static func open(timeout seconds: TimeInterval = 15.0) async throws -> BudsConnection {
+    static func open(device: IOBluetoothDevice, timeout seconds: TimeInterval = 15.0) async throws -> BudsConnection {
         try await withThrowingTaskGroup(of: BudsConnection.self) { group in
-            group.addTask { try await openImpl() }
+            group.addTask { try await openImpl(device: device) }
             group.addTask {
                 try await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
                 throw ConnectError.timeout
@@ -99,10 +108,7 @@ final class BudsConnection {
         }
     }
 
-    private static func openImpl() async throws -> BudsConnection {
-        guard let device = MaestroChannelOpener.findFirstPairedBuds() else {
-            throw ConnectError.noPairedBuds
-        }
+    private static func openImpl(device: IOBluetoothDevice) async throws -> BudsConnection {
         let adapter = RFCOMMTransportAdapter()
         do {
             try await adapter.open(on: device)
@@ -125,7 +131,7 @@ final class BudsConnection {
         // doesn't block the rest of the connect path. Result is allowed to
         // be nil; UI hides the Ring button in that case.
         let gfps = await GFPSChannel.open(on: device, timeout: 4.0)
-        return BudsConnection(
+        let result = BudsConnection(
             device: device,
             model: model,
             adapter: adapter,
@@ -133,6 +139,11 @@ final class BudsConnection {
             service: svc,
             gfps: gfps
         )
+        if Task.isCancelled {
+            await result.close()
+            throw CancellationError()
+        }
+        return result
     }
 
     func close() async {

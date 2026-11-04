@@ -94,8 +94,45 @@ accident: the same `RFCOMMTransportAdapter` already knows how to open a
 channel by SDP UUID, so the only new code is the Message Stream frame
 builder in `GFPSChannel.swift`.
 
-The inbound stream is **drained but ignored** — battery and ANC events
-also come from Maestro, and we don't need duplicates.
+One reader drains the inbound stream and parses Device Information model ID
+frames (group `0x03`, code `0x01`, three big-endian bytes). It buffers the
+latest ID before session setup begins listening, preserving early identity
+notifications without creating another RFCOMM reader. Battery and ANC events
+still come from Maestro. The optional identity observer never ends the primary
+session and only updates the connection that created it.
+
+### Exact device artwork
+
+`DeviceArtwork.swift` maps verified Fast Pair IDs to bundled, unmodified Google
+component PNGs through `Resources/DeviceArtwork.json`. The ID establishes both
+model and color, even with a personalized or misleading Bluetooth name. Recognized model
+identification updates the snapshot's existing generation capabilities; an unknown
+artwork ID preserves a generation already established by SDP. Manually
+selected artwork never enables controls. Older Pixel Buds and A-Series imagery
+is available when an exact ID is recognized, without adding control support.
+
+`BudsDisplayState` retains reported IDs and optional manual selections under the
+Bluetooth address, alongside display history. A reported ID takes precedence
+over manual selection and name inference. An unrecognized ID uses neutral
+system symbols, including after a previously recognized session. No reported ID
+and no selection also uses neutral symbols instead of assuming Charcoal or Hazel.
+When no ID has been reported, General settings offers a concise Device color
+picker. Its selection is local to that device; known Pro generations restrict
+the choices to compatible artwork. Automatic clears the fallback selection.
+
+The catalog currently contains 24 verified device entries. Five published metadata
+records have component images inconsistent with their stated model, so those IDs
+are deliberately excluded. Moonstone Pro 2 has authentic bud images but its metadata points to an original
+Pro case, so only that component uses a neutral symbol. Missing future IDs, colors without verified artwork,
+and unsupported models stay neutral. The catalog is bundled and never fetches
+artwork or sends device identifiers over the network at runtime. See
+`Reference/DEVICE_IMAGES.md` and `Reference/DEVICE_ARTWORK_SOURCES.json` for
+source URLs, metadata variants, exclusions, and exact SHA-256 hashes.
+
+`DeviceArtworkTests` covers frame fragmentation/coalescing, endianness, identity
+precedence, renamed devices, address isolation, history compatibility, and asset
+decoding. The opt-in `POPUP_FIXTURE_DIRECTORY` ImageRenderer harness captures
+all retail choices and disconnected/unknown states without opening Bluetooth.
 
 ## Connection lifecycle
 
@@ -384,6 +421,24 @@ telemetry does not replace a remembered percentage with zero. The live snapshot
 is cleared when a session becomes unavailable; cached charging flags, codecs,
 settings values, and ring capability never authorize actions.
 
+`DeviceSelection` owns the shared Bluetooth address for the popup, status item,
+settings, and Raycast. A valid saved `pixelBudsBar.selectedDeviceAddress` wins at
+launch, even when disconnected; otherwise a connected paired set is preferred.
+With multiple pairs, the popup name opens a custom SwiftUI popover with left-bud
+images, personal names, model names, and the same connection-pill component as
+the header. Unselected rows report native Bluetooth connectivity; the selected
+row reports the app's control-session state. Discovery uses cached SDP identity
+or the existing name/class fallback and does not open channels for unselected pairs.
+
+Switching immediately clears the live snapshot and loads only that address's
+history. The selected address is passed explicitly to every connection attempt;
+baseband notifications for other pairs cannot change the target. Teardown remains
+serialized through `pendingClose`. Selection generations invalidate pending
+Raycast commands even for A/B/A switches, while connection-identity checks prevent
+old reads, streams, codec probes, GFPS observers, and setting writes from updating
+a replacement session. A command already sent over Bluetooth cannot be recalled;
+its completion cannot patch the newly selected pair or retry against that pair.
+
 `PopupPresentation` combines that history with the current snapshot. The popup
 always shows left, case, and right cards, using the official Android Fast Pair
 component PNGs documented in `Reference/DEVICE_IMAGES.md`. Each card puts the
@@ -401,12 +456,14 @@ Find and Settings remain available as appropriate; ring requires current GFPS
 availability. The contextual menu retains Quit and manual Reconnect.
 
 `StatusDisplay` uses distinct SVG silhouettes for original Pixel Buds Pro and
-Pixel Buds Pro 2. Both model names are recognized in Bluetooth names; a fully
-personalized name cannot reliably identify the generation with the decoded
-metadata available, so it remains unknown. Cached readings remain in the popup only. The menu bar omits unavailable
-components and their battery slots. When none are available, a case silhouette
-without a battery slot remains as the placeholder, including during connection.
-A known zero is a real reading, not an absence sentinel.
+Pixel Buds Pro 2. Cached SDP Device ID records identify Google vendor `0x00E0`
+with product `0x3004` (Pro) or `0x3005` (Pro 2), including while disconnected.
+Missing or unrecognized product IDs keep the model explicitly unknown; personal
+names and class of device do not establish generation. Cached readings remain in
+the popup only. The menu bar omits unavailable components and their battery slots.
+When none are available, a case silhouette without a battery slot remains as the
+placeholder, including during connection. A known zero is a real reading, not an
+absence sentinel.
 
 New installations default to vertical battery bars. Stored battery choices remain
 unchanged. Horizontal bars sit under their icons within the 18-point status item;
@@ -454,6 +511,8 @@ popover vibrancy, rounded corners and a shadow. It appears immediately four
 points below the status button/menu bar, without an arrow or transition. Its
 frame clamps to the button's screen horizontally. Outside clicks, Escape, loss
 of key status and Space changes dismiss it; clicking the status item toggles it.
+Child windows, including the device dropdown, belong to the popup for click and
+key-focus handling. Escape in a child dismisses that child first.
 SwiftUI preferred-size changes resize and reanchor the visible panel without
 animation. Only current noise state appears in the menu bar; retained selection
 continues to appear disabled in the popup.

@@ -6,6 +6,8 @@ struct BudsDisplayState: Equatable, Codable {
     var deviceID: String
     var deviceName: String
     var model: BudsConnection.Model
+    var reportedModelID: UInt32?
+    var selectedArtworkID: UInt32?
     var leftBattery: Int32?
     var rightBattery: Int32?
     var caseBattery: Int32?
