@@ -206,8 +206,12 @@ snapshot. Once a session shows real data, the counter resets — a healthy
 session can recover from intermittent drops indefinitely.
 
 **Liveness heartbeat.** Inside `runOneSession` a third task in the stream
-group sends a unary `GetSoftwareInfo` every 15s. If it throws (transport
-dead / write timeout) the task group ends and the session reconnects. This
+group sends a unary `GetSoftwareInfo` every 15s. `SessionHeartbeat` tolerates
+up to two consecutive RFCOMM data-underrun failures, since a brief radio pause
+must not discard working subscriptions. A successful probe resets that budget.
+The third consecutive underrun, a write timeout, or another error ends the task
+group and rebuilds the session. Mandatory stream closure still triggers immediate
+recovery. This
 exists because of a multipoint failure mode: when audio focus moves to the
 phone, the RFCOMM link goes *half-dead* — the subscription streams stop
 delivering but never **end**, so without an active probe the session would
@@ -504,6 +508,15 @@ components retain their last reading in a gray bar and desaturate their image;
 a component with no historical reading shows a dash. The protocol has no case-lid
 field, so the UI does not infer “Open” from an open-case photograph or from battery
 telemetry. Bud placement and charging are current signals, not cached claims.
+
+Bluetooth connectivity and the Maestro control session are separate signals.
+The monitoring loop refreshes the published paired-device connection status on
+every recovery attempt and while waiting for the system to reconnect. When
+Bluetooth is connected but no live control snapshot is available, the popup
+shows "Syncing…", retains historical readings as unavailable, and hides the
+Connect action. The status tooltip also says syncing, and "hide disconnected"
+does not hide an otherwise visible item for a connected Bluetooth device.
+Settings and ring controls still require current control telemetry.
 
 The connection pill puts right-aligned state and optional current codec text to
 the left of its dot. The popup has no refresh, quit, or last-update controls. Its

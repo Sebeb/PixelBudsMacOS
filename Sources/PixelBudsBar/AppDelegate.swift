@@ -137,9 +137,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
 
     private func observeModel() {
         Publishers
-            .CombineLatest3(model.$snapshot, model.$connectionState, model.$lastKnown)
+            .CombineLatest4(model.$snapshot, model.$connectionState, model.$lastKnown, model.$pairedDevices)
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] _, _, _ in self?.refreshStatusItem() }
+            .sink { [weak self] _, _, _, _ in self?.refreshStatusItem() }
             .store(in: &cancellables)
 
         // Funnel each new snapshot into the low-battery notifier. Distinct
@@ -224,7 +224,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
         let symbols = UserDefaults.standard.object(forKey: StatusDisplay.noiseKey) as? Bool ?? true
         let noiseIsCurrent = connected && NoiseControlIcon.assetName(for: model.snapshot?.anc) != nil
         statusIsInserted = !StatusDisplay.shouldHide(
-            enabled: UserDefaults.standard.bool(forKey: StatusDisplay.hideDisconnectedKey), connection: model.connectionState)
+            enabled: UserDefaults.standard.bool(forKey: StatusDisplay.hideDisconnectedKey), connection: model.connectionState,
+            nativeConnected: model.nativeConnected)
             && (showDeviceIcons || (symbols && noiseIsCurrent))
         if !statusIsInserted { dismissPopup?() }
         statusAppearance.performAsCurrentDrawingAppearance {
@@ -233,11 +234,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
                                       noiseIsCurrent: noiseIsCurrent, showDeviceIcons: showDeviceIcons)
         }
         var description = "Pixel Buds"
-        switch model.connectionState {
-        case .idle: description += ", disconnected"
-        case .connecting: description += ", connecting"
-        case .error(let error): description += ", " + error
-        case .connected: break
+        if model.nativeConnected && !connected {
+            description += ", syncing"
+        } else {
+            switch model.connectionState {
+            case .idle: description += ", disconnected"
+            case .connecting: description += ", connecting"
+            case .error(let error): description += ", " + error
+            case .connected: break
+            }
         }
         description += components.map { ", \($0.label) \($0.level)%" }.joined()
         statusDescription = description

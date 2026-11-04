@@ -11,12 +11,15 @@ final class PassiveConnectionNativeTests: XCTestCase {
         }
         _ = NSApplication.shared
         let retained = BudsDisplayState(deviceID: "fixture", deviceName: "Pixel Buds Pro 2", model: .gen2)
-        let states: [(String, BudsViewModel.ConnectionState)] = [
-            ("disconnected", .idle), ("connecting", .connecting), ("error", .error("Fixture"))
+        try FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)
+        let states: [(String, BudsViewModel.ConnectionState, Bool)] = [
+            ("disconnected", .idle, false), ("connecting", .connecting, false), ("error", .error("Fixture"), false),
+            ("bluetooth-connected-idle", .idle, true), ("bluetooth-connected-error", .error("Fixture"), true)
         ]
-        for (name, state) in states {
+        for (name, state, nativeConnected) in states {
             let content = PopupContentView(
-                presentation: PopupPresentation(snapshot: nil, retained: retained, connection: state),
+                presentation: PopupPresentation(snapshot: nil, retained: retained, connection: state,
+                                                nativeConnected: nativeConnected),
                 selectedDeviceID: "fixture")
             let host = NSHostingView(rootView: content)
             host.frame = NSRect(origin: .zero, size: host.fittingSize)

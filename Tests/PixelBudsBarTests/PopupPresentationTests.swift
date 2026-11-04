@@ -36,6 +36,19 @@ final class PopupPresentationTests: XCTestCase {
         }
     }
 
+    func testBluetoothConnectedDuringControlRecoveryNeverLooksDisconnected() {
+        for state: BudsViewModel.ConnectionState in [.idle, .connecting, .error("Control unavailable")] {
+            let presentation = PopupPresentation(snapshot: nil, retained: history(), connection: state,
+                                                 nativeConnected: true)
+            XCTAssertEqual(presentation.statusLabel, "Syncing…")
+            XCTAssertTrue(presentation.components.allSatisfy { $0.status == .updating })
+            XCTAssertFalse(presentation.connected)
+            XCTAssertFalse(presentation.ancEnabled)
+            XCTAssertFalse(presentation.canRing)
+            XCTAssertFalse(StatusDisplay.shouldHide(enabled: true, connection: state, nativeConnected: true))
+        }
+    }
+
     func testRenderSwitchingFixturesWhenRequested() throws {
         guard let directory = ProcessInfo.processInfo.environment["POPUP_FIXTURE_DIRECTORY"] else { return }
         try FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)

@@ -54,6 +54,29 @@ final class PassiveConnectionTests: XCTestCase {
         model.releaseConnection()
     }
 
+    func testBackgroundRecoveryPublishesFreshBluetoothStatus() async throws {
+        let name = "BluetoothStatusTests.\(UUID())"
+        let defaults = UserDefaults(suiteName: name)!
+        defer { defaults.removePersistentDomain(forName: name) }
+        var connected = false
+        let attempted = expectation(description: "monitoring resumed")
+        let model = BudsViewModel(defaults: defaults, discoverDevices: {
+            [PairedBuds(id: "fixture", name: "Buds", model: .gen2, connected: connected)]
+        }, sessionAttempt: { _ in
+            attempted.fulfill()
+            try? await Task.sleep(for: .seconds(60))
+            return (true, nil)
+        })
+        model.acquireConnection()
+        defer { model.releaseConnection() }
+        try await Task.sleep(for: .milliseconds(30))
+        XCTAssertFalse(model.nativeConnected)
+        connected = true
+        await fulfillment(of: [attempted], timeout: 2)
+        XCTAssertTrue(model.nativeConnected)
+        XCTAssertTrue(model.pairedDevices[0].connected)
+    }
+
     func testDropWaitsForExternalConnectionBeforeRecovering() async throws {
         let name = "PassiveDropTests.\(UUID())"
         let defaults = UserDefaults(suiteName: name)!
@@ -72,6 +95,7 @@ final class PassiveConnectionTests: XCTestCase {
         try await Task.sleep(for: .seconds(1.2))
         XCTAssertEqual(attempts, 1)
         XCTAssertEqual(model.connectionState, .idle)
+        XCTAssertFalse(model.nativeConnected)
         connected = true
         model.forceReconnect()
         try await Task.sleep(for: .milliseconds(50))

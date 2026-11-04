@@ -187,9 +187,11 @@ final class BudsViewModel: ObservableObject {
     }
 
     var selectedDeviceID: String? { selection.deviceID }
+    var nativeConnected: Bool { pairedDevices.first { $0.id == selectedDeviceID }?.connected == true }
 
     func refreshPairedDevices() {
-        pairedDevices = discoverDevices()
+        let devices = discoverDevices()
+        if devices != pairedDevices { pairedDevices = devices }
         guard !pairedDevices.contains(where: { $0.id == selectedDeviceID }) else { return }
         changeTarget(DeviceSelection(devices: pairedDevices, savedID: nil).deviceID)
     }
@@ -799,7 +801,9 @@ final class BudsViewModel: ObservableObject {
 
         var connectOnce = explicitlyConnect
         while !Task.isCancelled && selection.accepts(generation) {
-            if !connectOnce && !discoverDevices().contains(where: { $0.id == selectedDeviceID && $0.connected }) {
+            refreshPairedDevices()
+            guard selection.accepts(generation), !Task.isCancelled else { return }
+            if !connectOnce && !nativeConnected {
                 connectionState = .idle
                 try? await Task.sleep(for: .seconds(1))
                 continue
@@ -1002,9 +1006,9 @@ final class BudsViewModel: ObservableObject {
                     // device (the phone), the RFCOMM link goes half-dead: the
                     // subscription streams stop delivering but never *end*, so
                     // without an active probe the session would look "connected"
-                    // forever. A lightweight unary every 15s detects this — if it
-                    // throws (transport dead / write timed out), it ends the task
-                    // group and the outer loop reconnects.
+                    // forever. A lightweight unary every 15s detects this. Brief
+                    // radio underruns get a bounded grace period; a closed link,
+                    // write timeout, or persistent failures still rebuild the session.
                     //
                     // It MUST be a unary, NOT a runtime re-subscribe: the firmware
                     // permits only one SubscribeRuntimeInfo per channel, so issuing
@@ -1012,10 +1016,14 @@ final class BudsViewModel: ObservableObject {
                     // exactly what the old 30s poll did, silently forcing a full
                     // reconnect every interval. GetSoftwareInfo is cheap, always
                     // implemented, and round-trips on the live channel.
+                    var heartbeat = SessionHeartbeat()
                     while !Task.isCancelled {
                         try await Task.sleep(for: .seconds(15))
                         if Task.isCancelled { return true }
-                        _ = try await conn.service.getSoftwareInfo()
+                        try await heartbeat.check { _ = try await conn.service.getSoftwareInfo() }
+                        if heartbeat.consecutiveFailures > 0 {
+                            log.info("heartbeat: tolerating transient underrun \(heartbeat.consecutiveFailures)/\(SessionHeartbeat.transientFailureLimit)")
+                        }
                     }
                     return true
                 }

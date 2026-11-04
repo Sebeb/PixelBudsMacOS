@@ -54,6 +54,7 @@ struct PopupPresentation {
     var canRing: Bool { live?.canRingBuds == true }
     var isRinging: Bool { canRing && (live?.ringingComponents ?? 0) != 0 }
     var statusLabel: String {
+        if nativeConnected && !connected { return "Syncing…" }
         switch connection {
         case .idle: return "Disconnected"
         case .connecting: return nativeConnected ? "Syncing…" : "Connecting…"
@@ -95,7 +96,7 @@ struct PopupPresentation {
                 charging = live?.caseCharging == true; inCase = false; inEar = false
             }
             return PopupComponent(kind: kind, percent: known ? current : cached,
-                                  status: connection == .connecting && nativeConnected ? .updating : BudsDisplayState.status(connected: connected, batteryKnown: known,
+                                  status: nativeConnected && !connected ? .updating : BudsDisplayState.status(connected: connected, batteryKnown: known,
                                       charging: charging, inCase: inCase, inEar: inEar),
                                   assetName: artwork?.asset(for: kind.pictureKind) ?? "Unknown-\(kind.rawValue)")
         }

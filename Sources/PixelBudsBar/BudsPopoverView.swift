@@ -9,7 +9,7 @@ struct BudsPopoverView: View {
         PopupContentView(
             presentation: PopupPresentation(snapshot: model.snapshot, retained: model.lastKnown,
                                             connection: model.connectionState,
-                                            nativeConnected: model.pairedDevices.first { $0.id == model.selectedDeviceID }?.connected == true,
+                                            nativeConnected: model.nativeConnected,
                                             pendingAnc: model.pendingAnc),
             writeError: model.lastWriteError,
             setAnc: model.setAnc,
@@ -55,7 +55,7 @@ struct PopupContentView: View {
     @State private var connectSlotHeight: CGFloat = 0
 
     private var showsConnect: Bool {
-        selectedDeviceID != nil && !presentation.connected && presentation.connection != .connecting
+        selectedDeviceID != nil && !presentation.nativeConnected && !presentation.connected && presentation.connection != .connecting
     }
 
     var body: some View {

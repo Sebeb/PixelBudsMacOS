@@ -45,8 +45,9 @@ enum StatusDisplay {
     static let hideDisconnectedKey = "pixelBudsBar.hideDisconnected"
     static let defaultBatteryMode: StatusBatteryMode = .verticalBar
 
-    static func shouldHide(enabled: Bool, connection: BudsViewModel.ConnectionState) -> Bool {
-        guard enabled else { return false }
+    static func shouldHide(enabled: Bool, connection: BudsViewModel.ConnectionState,
+                           nativeConnected: Bool = false) -> Bool {
+        guard enabled, !nativeConnected else { return false }
         switch connection {
         case .idle, .error: return true
         case .connecting, .connected: return false
