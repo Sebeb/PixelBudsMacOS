@@ -154,7 +154,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private func configureStatusItem() {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         guard let button = statusItem.button else { return }
-        (button.cell as? NSButtonCell)?.showsStateBy = .changeBackgroundCellMask
         button.action = #selector(handleStatusItemClick(_:))
         button.target = self
         // Left = popover, right = NSMenu. We intentionally don't set
