@@ -1,6 +1,7 @@
 import AppKit
 import Combine
 import IOBluetooth
+import BluetoothIO
 import KeyboardShortcuts
 import HeadphoneCore
 import OSLog
@@ -18,7 +19,9 @@ extension Notification.Name {
 /// Owns device monitoring, status artwork, and the settings window.
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, ObservableObject {
-    let model = BudsViewModel(waitForProviders: true)
+    let model = BudsViewModel(waitForProviders: true, bluetoothAllowed: false,
+                              authorizationAllowed: { BluetoothAuthorization.current() == .allowed })
+    let bluetoothAccess = BluetoothAccess()
     let loginItem = LoginItemManager()
     let extensionHost = ExtensionHost()
     private let lowBatteryNotifier = LowBatteryNotifier()
@@ -106,7 +109,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
             .sink { RaycastExtensionSync.shared.update(supportsAdaptive: $0) }
             .store(in: &cancellables)
 
-        observeBluetoothReconnects()
+        bluetoothAccess.changed = { [weak self] allowed in
+            guard let self else { return }
+            self.model.setBluetoothAllowed(allowed)
+            self.refreshStatusItem()
+            if allowed { self.observeBluetoothReconnects() }
+            else { self.budsConnectNotification?.unregister(); self.budsConnectNotification = nil }
+        }
+        bluetoothAccess.refresh()
 
         // Register the system-wide hotkey for "ring both buds". The handler
         // only fires when the user has configured a combination in Settings;
@@ -140,6 +150,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
             .store(in: &cancellables)
 
     }
+
+    func applicationDidBecomeActive(_ notification: Notification) { bluetoothAccess.refresh() }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         openSettings()
@@ -187,6 +199,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
     /// delivers these on the registering thread's run loop, we register from
     /// the main run loop here, so `budsBasebandConnected` is invoked on main.
     private func observeBluetoothReconnects() {
+        guard budsConnectNotification == nil, BluetoothAuthorization.current() == .allowed else { return }
         budsConnectNotification = IOBluetoothDevice.register(
             forConnectNotifications: self,
             selector: #selector(budsBasebandConnected(_:device:))
@@ -203,6 +216,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
         _ notification: IOBluetoothUserNotification,
         device: IOBluetoothDevice
     ) {
+        guard BluetoothAuthorization.current() == .allowed else { bluetoothAccess.refresh(); return }
         model.refreshPairedDevices()
         guard device.addressString == model.selectedDeviceID else { return }
         // Only intervene when we're idle or wedged in an error. We must NOT
@@ -245,10 +259,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
         let symbols = UserDefaults.standard.object(forKey: StatusDisplay.noiseKey) as? Bool ?? true
         let noiseIsCurrent = connected && NoiseControlIcon.assetName(for: display?.anc) != nil
         let noiseIsDimmed = StatusDisplay.noiseIsDimmed(snapshot: model.snapshot)
-        setStatusInserted(!StatusDisplay.shouldHide(
+        setStatusInserted(bluetoothAccess.state != .allowed || (!StatusDisplay.shouldHide(
             enabled: UserDefaults.standard.bool(forKey: StatusDisplay.hideDisconnectedKey), connection: model.connectionState,
             nativeConnected: model.nativeConnected)
-            && (showDeviceIcons || (symbols && noiseIsCurrent)))
+            && (showDeviceIcons || (symbols && noiseIsCurrent))))
         if !statusIsInserted { dismissPopup?() }
         statusAppearance.performAsCurrentDrawingAppearance {
             statusImage = StatusDisplay.image(components: components, mode: mode,
@@ -311,7 +325,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
             let controller = SettingsTabController()
             controller.tabStyle = .toolbar
             for tab in SettingsTab.allCases {
-                let pane = NSHostingController(rootView: SettingsView(model: model, loginItem: loginItem, extensionHost: extensionHost, tab: tab))
+                let pane = NSHostingController(rootView: SettingsView(model: model, loginItem: loginItem, extensionHost: extensionHost, bluetoothAccess: bluetoothAccess, tab: tab))
                 pane.sizingOptions = []
                 pane.preferredContentSize = contentSize
                 pane.title = tab.title

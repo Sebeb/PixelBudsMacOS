@@ -7,7 +7,8 @@ import ExtensionProtocol
 public struct BluetoothInventory {
     /// Reads cached paired-device metadata without establishing a Bluetooth link.
     public static func pairedDevices() -> [DeviceIdentity] {
-        ((IOBluetoothDevice.pairedDevices() as? [IOBluetoothDevice]) ?? []).compactMap { device in
+        guard BluetoothAuthorization.current() == .allowed else { return [] }
+        return ((IOBluetoothDevice.pairedDevices() as? [IOBluetoothDevice]) ?? []).compactMap { device in
             guard let id = device.addressString else { return nil }
             let record = device.getServiceRecord(for: IOBluetoothSDPUUID(uuid16: 0x1200))
             let manufacturer = record?.getAttributeDataElement(0x0201)?.getNumberValue()?.intValue
@@ -19,7 +20,8 @@ public struct BluetoothInventory {
         }.sorted { $0.id < $1.id }
     }
     public static func isConnected(_ id: String) -> Bool {
-        IOBluetoothDevice(addressString: id)?.isConnected() == true
+        guard BluetoothAuthorization.current() == .allowed else { return false }
+        return IOBluetoothDevice(addressString: id)?.isConnected() == true
     }
 
     static func serviceIDs(in records: [IOBluetoothSDPServiceRecord]) -> [String] {
@@ -125,6 +127,7 @@ public actor BluetoothTransportBroker: HostTransportBroker {
         try? await sink?(WireMethod.transportLost, JSONEncoder().encode(TransportChannel(id: id)), context)
     }
     public static func openPlatformChannel(deviceID: String, request: TransportOpen, proactive: Bool) async throws -> any BrokerChannel {
+        try BluetoothAuthorization.requireAllowed()
         guard let device = IOBluetoothDevice(addressString: deviceID),
               let uuid = UUID(uuidString: request.serviceID) else { throw IPCError.remote("Invalid Bluetooth service") }
         var raw = uuid.uuid

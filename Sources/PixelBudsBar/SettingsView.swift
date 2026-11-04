@@ -30,6 +30,7 @@ struct SettingsView: View {
     @ObservedObject var model: BudsViewModel
     @ObservedObject var loginItem: LoginItemManager
     var extensionHost: ExtensionHost? = nil
+    var bluetoothAccess: BluetoothAccess? = nil
 
     @AppStorage(StatusDisplay.batteryKey) private var batteryMode = StatusDisplay.defaultBatteryMode.rawValue
     @AppStorage(StatusDisplay.noiseKey) private var noiseSymbols = true
@@ -48,6 +49,7 @@ struct SettingsView: View {
     @ViewBuilder
     private var detailContent: some View {
         VStack(spacing: 0) {
+            if let bluetoothAccess { BluetoothAccessView(access: bluetoothAccess) }
             // Persistent non-scrolling area: connection state (when notable) + banners
             if tab != .extensions { statusAndBanners }
             // Per-tab scrollable content

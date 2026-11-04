@@ -108,6 +108,8 @@ final class BudsViewModel: ObservableObject {
     private(set) var providers: [InstalledProvider] = []
     private var providerRegistryLoaded = false
     private var providersBeingChanged: Set<String> = []
+    private let authorizationAllowed: () -> Bool
+    private var bluetoothAllowed: Bool
     private let waitForProviders: Bool
     func replaceProviders(_ providers: [InstalledProvider]) {
         providersBeingChanged.removeAll()
@@ -149,36 +151,74 @@ final class BudsViewModel: ObservableObject {
 
     init(defaults: UserDefaults = .standard,
          waitForProviders: Bool = false,
+         bluetoothAllowed: Bool = true,
+         authorizationAllowed: @escaping () -> Bool = { true },
          discoverDevices: @escaping @MainActor () -> [PairedBuds] = BudsViewModel.discoverPairedDevices,
          sessionAttempt: ((Bool) async -> (Bool, Error?))? = nil,
          inventory: @escaping @MainActor () -> [DeviceIdentity] = BluetoothInventory.pairedDevices,
          sessionOpen: @escaping (DeviceIdentity, InstalledProvider, String, Bool) async throws -> (BudsConnection, DeviceSnapshot) = {
              try await BudsConnection.open(device: $0, provider: $1, modelID: $2, explicitlyConnect: $3)
          }) {
+        self.authorizationAllowed = authorizationAllowed
+        self.bluetoothAllowed = bluetoothAllowed
         self.defaults = defaults
         self.waitForProviders = waitForProviders
         self.discoverDevices = discoverDevices
         self.sessionAttempt = sessionAttempt
         self.inventory = inventory
         self.sessionOpen = sessionOpen
-        let devices = waitForProviders ? [] : discoverDevices()
+        let devices = waitForProviders || !bluetoothAllowed ? [] : discoverDevices()
         pairedDevices = devices
         selection = DeviceSelection(devices: devices, savedID: defaults.string(forKey: DeviceSelection.defaultsKey))
+        if !bluetoothAllowed { selection.select(defaults.string(forKey: DeviceSelection.defaultsKey)) }
         defaults.removeObject(forKey: Self.backgroundMonitoringKey)
         loadSelectedDisplay()
     }
 
     var selectedDeviceID: String? { selection.deviceID }
-    var nativeConnected: Bool { pairedDevices.first { $0.id == selectedDeviceID }?.connected == true }
+    var nativeConnected: Bool { bluetoothAllowed && pairedDevices.first { $0.id == selectedDeviceID }?.connected == true }
     private var providerChangeBlocksSelection: Bool {
         guard let profileID = pairedDevices.first(where: { $0.id == selectedDeviceID })?.model.id else { return false }
         return providers.contains { providersBeingChanged.contains($0.manifest.id) && $0.manifest.models.contains { $0.id == profileID } }
     }
 
+    func setBluetoothAllowed(_ allowed: Bool) {
+        guard bluetoothAllowed != allowed else { return }
+        bluetoothAllowed = allowed
+        if allowed {
+            refreshPairedDevices()
+            forceReconnect()
+        } else {
+            // Keep selection/history: an inaccessible inventory is not an unpaired device.
+            selection.invalidate()
+            let oldTask = liveTask; liveTask = nil; oldTask?.cancel()
+            let oldConnection = connection; connection = nil
+            let prior = pendingClose
+            pendingClose = Task {
+                await prior?.value
+                await oldTask?.value
+                await oldConnection?.close()
+            }
+            snapshot = nil
+            connectionState = .idle
+        }
+    }
+
+    private func hasBluetoothAccess() -> Bool {
+        guard bluetoothAllowed else { return false }
+        guard authorizationAllowed() else {
+            setBluetoothAllowed(false)
+            return false
+        }
+        return true
+    }
+
     func refreshPairedDevices() {
+        guard hasBluetoothAccess() else { return }
         guard !waitForProviders || providerRegistryLoaded else { return }
         let inventory = providers.isEmpty ? [] : inventory()
         let paired = discoverDevices()
+        guard hasBluetoothAccess() else { return }
         let devices = paired.compactMap { paired -> PairedBuds? in
             guard providerRegistryLoaded else { return paired }
             guard let identity = inventory.first(where: { $0.id == paired.id }),
@@ -293,7 +333,7 @@ final class BudsViewModel: ObservableObject {
     /// further acquires just bump the count. Pair with `releaseConnection()`.
     func acquireConnection() {
         consumerCount += 1
-        guard consumerCount == 1, liveTask == nil, selectedDeviceID != nil, !providerChangeBlocksSelection else { return }
+        guard hasBluetoothAccess(), consumerCount == 1, liveTask == nil, selectedDeviceID != nil, !providerChangeBlocksSelection else { return }
         connectionState = .connecting
         let generation = selection.generation
         liveTask = Task { [weak self] in
@@ -337,7 +377,7 @@ final class BudsViewModel: ObservableObject {
     }
 
     private func restartMonitoring(explicitlyConnect: Bool) {
-        guard !providerChangeBlocksSelection else { return }
+        guard hasBluetoothAccess(), !providerChangeBlocksSelection else { return }
         guard consumerCount > 0 else {
             log.info("forceReconnect: ignored, no active consumer")
             return
@@ -550,6 +590,7 @@ final class BudsViewModel: ObservableObject {
         }
     }
     private func runOneSession(explicitlyConnect: Bool) async -> (Bool, Error?) {
+        guard hasBluetoothAccess() else { return (false, nil) }
         if let sessionAttempt { return await sessionAttempt(explicitlyConnect) }
         let generation = selection.generation
         guard let id = selectedDeviceID,
