@@ -289,7 +289,7 @@
           "requiresFeatures" : [
 
           ],
-          "summary" : "Play a sound to help locate your earbuds.",
+          "summary" : "Play a sound to help find your headphones.",
           "verification" : "experimental"
         }
       ],
@@ -492,7 +492,7 @@
           "requiresFeatures" : [
 
           ],
-          "summary" : "Play a sound to help locate your earbuds.",
+          "summary" : "Play a sound to help find your headphones.",
           "verification" : "experimental"
         }
       ],
@@ -735,7 +735,7 @@
           "requiresFeatures" : [
 
           ],
-          "summary" : "Play a sound to help locate your earbuds.",
+          "summary" : "Play a sound to help find your headphones.",
           "verification" : "experimental"
         }
       ],
@@ -978,7 +978,7 @@
           "requiresFeatures" : [
 
           ],
-          "summary" : "Play a sound to help locate your earbuds.",
+          "summary" : "Play a sound to help find your headphones.",
           "verification" : "experimental"
         }
       ],
@@ -1190,7 +1190,7 @@
           "requiresFeatures" : [
 
           ],
-          "summary" : "Play a sound to help locate your earbuds.",
+          "summary" : "Play a sound to help find your headphones.",
           "verification" : "experimental"
         }
       ],
@@ -1437,7 +1437,7 @@
           "requiresFeatures" : [
 
           ],
-          "summary" : "Play a sound to help locate your earbuds.",
+          "summary" : "Play a sound to help find your headphones.",
           "verification" : "experimental"
         }
       ],
@@ -1653,7 +1653,7 @@
           "requiresFeatures" : [
 
           ],
-          "summary" : "Play a sound to help locate your earbuds.",
+          "summary" : "Play a sound to help find your headphones.",
           "verification" : "experimental"
         }
       ],
@@ -1900,7 +1900,7 @@
           "requiresFeatures" : [
 
           ],
-          "summary" : "Play a sound to help locate your earbuds.",
+          "summary" : "Play a sound to help find your headphones.",
           "verification" : "experimental"
         }
       ],
@@ -2147,7 +2147,7 @@
           "requiresFeatures" : [
 
           ],
-          "summary" : "Play a sound to help locate your earbuds.",
+          "summary" : "Play a sound to help find your headphones.",
           "verification" : "experimental"
         }
       ],
