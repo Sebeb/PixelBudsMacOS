@@ -71,6 +71,8 @@ final class BudsViewModel: ObservableObject {
         /// True if the GFPS Message Stream channel opened successfully. The
         /// Find/Ring controls are gated on this — Maestro alone can't ring.
         var canRingBuds: Bool = false
+        /// Confirmed GFPS component bitmask; nil means no device report yet.
+        var ringingComponents: UInt8?
         /// Active A2DP codec label derived from CoreAudio stream format.
         /// `nil` while the probe hasn't completed or the codec can't be determined
         /// (hide the label rather than showing "Unknown"). Updated once per session
@@ -406,7 +408,9 @@ final class BudsViewModel: ObservableObject {
                 try requireSelection(choiceToken, connection: connection)
             } catch {
                 try requireSelection(choiceToken, connection: connection)
-                markRingUnavailable()
+                if !(error is GFPSRinging.Failure) || error as? GFPSRinging.Failure == .unacknowledged {
+                    markRingUnavailable()
+                }
                 throw error
             }
         } else {
@@ -561,11 +565,7 @@ final class BudsViewModel: ObservableObject {
     // for future use, but the toggle is hidden from the UI until we understand
     // the correct write semantics.
 
-    /// Send a GFPS ring command. Fire-and-forget: the buds beep loudly until
-    /// the user touches a bud or we send a `.stop`. Errors land in the
-    /// standard write-error banner. If the underlying channel turns out to
-    /// be dead (the peer closed it silently), we also hide the bell button
-    /// so the user doesn't keep hitting a broken control.
+    /// Errors use the shared banner; ringing state comes from the GFPS observer.
     func ringBuds(_ target: GFPSChannel.RingTarget) {
         guard let connection, let gfps = connection.gfps else { return }
         Task { [weak self] in
@@ -577,7 +577,9 @@ final class BudsViewModel: ObservableObject {
                 await MainActor.run {
                     guard self?.connection === connection else { return }
                     self?.lastWriteError = String(localized: "Could not ring buds: \(String(describing: error))")
-                    self?.markRingUnavailable()
+                    if !(error is GFPSRinging.Failure) || error as? GFPSRinging.Failure == .unacknowledged {
+                        self?.markRingUnavailable()
+                    }
                 }
             }
         }
@@ -588,6 +590,7 @@ final class BudsViewModel: ObservableObject {
     private func markRingUnavailable() {
         guard var s = snapshot, s.canRingBuds else { return }
         s.canRingBuds = false
+        s.ringingComponents = nil
         snapshot = s
     }
 
@@ -932,6 +935,14 @@ final class BudsViewModel: ObservableObject {
         // task group below because GFPS going down should NOT end the Maestro
         // session — the rest of the app keeps working.
         if let gfps = conn.gfps {
+            Task { [weak self] in
+                for await state in gfps.ringing.states {
+                    guard let self, self.connection === conn, var snapshot = self.snapshot else { return }
+                    snapshot.ringingComponents = state
+                    if state == nil { snapshot.canRingBuds = false }
+                    self.snapshot = snapshot
+                }
+            }
             Task { [weak self] in
                 await gfps.whenClosed()
                 await MainActor.run { if self?.connection === conn { self?.markRingUnavailable() } }

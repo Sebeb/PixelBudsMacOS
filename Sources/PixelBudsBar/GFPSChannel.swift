@@ -12,11 +12,7 @@ public let gfpsUUIDBytes: [UInt8] = [
     0xf1, 0x2c, 0x4d, 0x67, 0x92, 0x7c,
 ]
 
-/// Wraps the RFCOMM channel that carries Google Fast Pair "Message Stream"
-/// frames. Today we only care about sending the Ring command — battery and
-/// ANC events come over Maestro already, so the inbound stream is drained
-/// silently to keep the channel healthy.
-///
+/// Wraps the Google Fast Pair Message Stream and its acknowledged ring actions.
 /// Frame format:
 ///   | group (1B) | code (1B) | length (2B BE) | data (length B) |
 final class GFPSChannel {
@@ -29,28 +25,18 @@ final class GFPSChannel {
         case both  = 0x03
     }
 
-    enum GFPSError: Error, CustomStringConvertible {
-        case transportClosed
-
-        var description: String {
-            switch self {
-            case .transportClosed: return "GFPS channel is closed"
-            }
-        }
-    }
-
     private let adapter: RFCOMMTransportAdapter
     private let drainTask: Task<Void, Never>
+    let ringing: GFPSRinging
 
     private init(adapter: RFCOMMTransportAdapter) {
         self.adapter = adapter
-        // We don't act on inbound frames (battery/ANC come over Maestro), but
-        // we MUST drain the AsyncStream or the channel back-pressures and
-        // eventually stalls. A detached task is fine — it ends when the
-        // adapter closes (stream finishes), which doubles as our close signal.
+        let ringing = GFPSRinging(send: adapter.transport.send)
+        self.ringing = ringing
         let inbound = adapter.transport.inbound
         self.drainTask = Task.detached {
-            for await _ in inbound { /* discard */ }
+            for await data in inbound { await ringing.receive(data) }
+            await ringing.close()
         }
     }
 
@@ -83,25 +69,12 @@ final class GFPSChannel {
     }
 
     func close() async {
+        await ringing.close()
         drainTask.cancel()
         await adapter.close()
     }
 
-    /// Send a Ring command. Group 0x04 (Device Action), Code 0x01 (Ring),
-    /// 1-byte payload selecting the target.
     func ring(_ target: RingTarget) async throws {
-        try await sendMessage(group: 0x04, code: 0x01, payload: Data([target.rawValue]))
-    }
-
-    private func sendMessage(group: UInt8, code: UInt8, payload: Data) async throws {
-        var frame = Data(capacity: 4 + payload.count)
-        frame.append(group)
-        frame.append(code)
-        // 2-byte big-endian length.
-        let length = UInt16(payload.count)
-        frame.append(UInt8((length >> 8) & 0xff))
-        frame.append(UInt8(length & 0xff))
-        frame.append(payload)
-        try await adapter.transport.send(frame)
+        try await ringing.ring(target.rawValue)
     }
 }

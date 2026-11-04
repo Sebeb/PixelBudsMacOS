@@ -69,6 +69,17 @@ final class PopupPresentationTests: XCTestCase {
         XCTAssertTrue(value.ancEnabled)
     }
 
+    func testRingingRequiresCurrentConnectionAndConfirmedDeviceState() {
+        var live = snapshot()
+        live.canRingBuds = true
+        XCTAssertFalse(PopupPresentation(snapshot: live, retained: nil, connection: .connected).isRinging)
+        live.ringingComponents = 2
+        XCTAssertTrue(PopupPresentation(snapshot: live, retained: nil, connection: .connected).isRinging)
+        XCTAssertFalse(PopupPresentation(snapshot: live, retained: nil, connection: .idle).isRinging)
+        live.canRingBuds = false
+        XCTAssertFalse(PopupPresentation(snapshot: live, retained: nil, connection: .connected).isRinging)
+    }
+
     func testOfficialPhotosLoadAtNativeResolutionForBothModels() {
         for model: BudsConnection.Model in [.gen1, .gen2, .unknown] {
             let retained = BudsDisplayState(deviceID: "fixture", deviceName: "Buds", model: model)
@@ -86,7 +97,14 @@ final class PopupPresentationTests: XCTestCase {
         try FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)
         var partial = snapshot()
         partial.rightBatteryKnown = false
+        var ringing = snapshot()
+        ringing.canRingBuds = true
+        ringing.ringingComponents = 2
+        var ready = snapshot()
+        ready.canRingBuds = true
         let fixtures: [(String, PopupPresentation)] = [
+            ("ringing", PopupPresentation(snapshot: ringing, retained: nil, connection: .connected)),
+            ("ring-ready", PopupPresentation(snapshot: ready, retained: nil, connection: .connected)),
             ("disconnected", PopupPresentation(snapshot: nil, retained: history(), connection: .idle)),
             ("charging", PopupPresentation(snapshot: snapshot(), retained: history(), connection: .connected)),
             ("one-unknown", PopupPresentation(snapshot: partial, retained: nil, connection: .connected)),
