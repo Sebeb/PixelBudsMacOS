@@ -82,12 +82,14 @@ struct SettingsView: View {
                         Text(mode.label).tag(mode.rawValue)
                     }
                 }
-                SettingsPicker("Autohide", selection: $autohideMode) {
-                    ForEach(StatusAutohideMode.allCases, id: \.rawValue) { mode in
-                        Text(mode.label).tag(mode.rawValue)
-                            .disabled(mode == .batteryIndicators && batteryMode == StatusBatteryMode.hidden.rawValue)
-                    }
+                HStack(spacing: 12) {
+                    Text("Autohide")
+                    Spacer(minLength: 8)
+                    AutohideMenu(selection: $autohideMode, batteryHidden: batteryMode == StatusBatteryMode.hidden.rawValue)
+                        .fixedSize()
+                        .accessibilityLabel("Autohide")
                 }
+                .font(.body)
                 Toggle("Show noise-control icon", isOn: $noiseSymbols)
                 Toggle("Hide menu bar icon when disconnected", isOn: $hideDisconnected)
                 if hideDisconnected || (!noiseSymbols && autohideMode == StatusAutohideMode.batteryAndDeviceIcons.rawValue) {
@@ -743,6 +745,50 @@ private struct HearingHealthSection: View {
                 Spacer()
                 ProgressView().controlSize(.small)
             }
+        }
+    }
+}
+
+/// SwiftUI Picker does not forward disabled traits to individual macOS menu items.
+struct AutohideMenu: NSViewRepresentable {
+    @Binding var selection: String
+    let batteryHidden: Bool
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    func makeNSView(context: Context) -> NSPopUpButton {
+        let button = NSPopUpButton(frame: .zero, pullsDown: false)
+        button.isBordered = false
+        button.font = .systemFont(ofSize: NSFont.systemFontSize)
+        button.setAccessibilityLabel("Autohide")
+        button.menu?.autoenablesItems = false
+        for mode in StatusAutohideMode.allCases {
+            button.addItem(withTitle: mode.label)
+            button.lastItem?.representedObject = mode.rawValue
+        }
+        button.target = context.coordinator
+        button.action = #selector(Coordinator.selectMode(_:))
+        return button
+    }
+
+    func updateNSView(_ button: NSPopUpButton, context: Context) {
+        context.coordinator.parent = self
+        for item in button.itemArray {
+            item.isEnabled = !(batteryHidden && item.representedObject as? String == StatusAutohideMode.batteryIndicators.rawValue)
+        }
+        button.selectItem(withTitle: (StatusAutohideMode(rawValue: selection) ?? .off).label)
+    }
+
+    final class Coordinator: NSObject {
+        var parent: AutohideMenu
+        init(_ parent: AutohideMenu) { self.parent = parent }
+
+        @objc func selectMode(_ button: NSPopUpButton) {
+            guard let item = button.selectedItem, item.isEnabled else {
+                button.selectItem(withTitle: (StatusAutohideMode(rawValue: parent.selection) ?? .off).label)
+                return
+            }
+            parent.selection = item.representedObject as! String
         }
     }
 }
