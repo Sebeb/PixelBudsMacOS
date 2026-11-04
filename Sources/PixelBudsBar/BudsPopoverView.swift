@@ -266,6 +266,7 @@ struct RingControl: View {
                 .onDisappear { hovering = false }
             } else {
                 Menu {
+                    Button("Ring both") { ring(.both) }
                     Button("Ring left") { ring(.left) }
                     Button("Ring right") { ring(.right) }
                 } label: { Image(systemName: "bell") }

@@ -9,8 +9,8 @@ final class RingMenuTests: XCTestCase {
         XCTAssertEqual(item.title, "Ring")
         XCTAssertNotNil(item.submenu)
         XCTAssertTrue(item.isEnabled)
-        XCTAssertEqual(item.submenu?.items.map(\.title), ["Ring left", "Ring right"])
-        XCTAssertEqual(item.submenu?.items.map(\.tag), [2, 1])
+        XCTAssertEqual(item.submenu?.items.map(\.title), ["Ring both", "Ring left", "Ring right"])
+        XCTAssertEqual(item.submenu?.items.map(\.tag), [3, 2, 1])
     }
 
     func testEveryActiveComponentReplacesTheWholeSubmenuWithStop() {

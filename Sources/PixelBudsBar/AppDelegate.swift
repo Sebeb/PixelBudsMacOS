@@ -372,7 +372,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         if !ringing {
             let submenu = NSMenu()
             submenu.autoenablesItems = false
-            for (title, ringTarget) in [("Ring left", GFPSChannel.RingTarget.left), ("Ring right", .right)] {
+            for (title, ringTarget) in [("Ring both", GFPSChannel.RingTarget.both), ("Ring left", .left), ("Ring right", .right)] {
                 let choice = NSMenuItem(title: title, action: #selector(menuRingDevice(_:)), keyEquivalent: "")
                 choice.target = target
                 choice.tag = Int(ringTarget.rawValue)

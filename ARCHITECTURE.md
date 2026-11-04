@@ -112,7 +112,7 @@ failure, GFPS closure, and session teardown clear current ring knowledge;
 old-session observers cannot modify a replacement connection. Ring failures
 use the shared write-error banner, not Maestro connection state.
 
-The popup and right-click menus offer left and right individually. Confirmed
+The popup and right-click menus offer both buds together or either bud individually. Confirmed
 ringing replaces the right-click submenu with Stop ringing and the popup menu
 with a direct Stop button. The active bell glows blue and wiggles, with motion
 suppressed for Reduce Motion; hover displays a red slashed bell. The global
