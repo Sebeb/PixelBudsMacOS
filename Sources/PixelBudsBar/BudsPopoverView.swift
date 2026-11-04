@@ -107,6 +107,7 @@ struct PopupContentView: View {
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
                 .buttonBorderShape(.capsule)
+                .clipShape(Capsule())
             }
             HStack(alignment: .top, spacing: 10) {
                 ForEach(presentation.components) { component in
