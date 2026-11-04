@@ -92,7 +92,29 @@ public enum Catalog {
         ArtworkReference(path: "Artwork/\(file)", isTemplate: true, accessibilityLabel: label)
     }
 
-    public static func components(headset: Bool, caseBattery: Bool = true) -> [ComponentDescriptor] {
+    static func productArtwork(_ model: SonyModel) -> ArtworkReference {
+        let suffix = ["WH-1000XX", "WH-1000XM4C", "WH-CH530", "WH-CH730N", "WH-G910N", "WH-H810", "WH-H910N"].contains(model.code) ? "png" : "jpg"
+        return ArtworkReference(path: "Artwork/\(model.code)-Product.\(suffix)", isTemplate: false,
+                                accessibilityLabel: model.displayName)
+    }
+
+    public static func components(headset: Bool, caseBattery: Bool = true, model: SonyModel? = nil) -> [ComponentDescriptor] {
+        if let model, model.isHeadset == headset {
+            // Discovery owns topology; confirmed identity supplies appearance only.
+            if headset {
+                return [.init(id: "headset", role: .headset, name: "Headphones",
+                              menuBarArtwork: art("\(model.code)-Headset.svg", model.displayName),
+                              popupArtwork: productArtwork(model))]
+            }
+            var list: [ComponentDescriptor] = [
+                .init(id: "left", role: .left, name: "Left", menuBarArtwork: art("\(model.code)-Left.svg", "Left earbud")),
+                .init(id: "right", role: .right, name: "Right", menuBarArtwork: art("\(model.code)-Right.svg", "Right earbud")),
+            ]
+            if caseBattery {
+                list.append(.init(id: "case", role: .caseUnit, name: "Case", menuBarArtwork: art("\(model.code)-Case.svg", "Charging case")))
+            }
+            return list
+        }
         if headset {
             return [.init(id: "headset", role: .headset, name: "Headphones",
                           menuBarArtwork: art("Placeholder-Headset.svg", "Headphones"),
@@ -114,11 +136,10 @@ public enum Catalog {
     /// Catalog rows carry no feature descriptors: Sony devices advertise their functions, and
     /// a session builds descriptors from that discovery instead of from the model name.
     public static func profile(_ model: SonyModel) -> ModelProfile {
-        let art = model.isHeadset ? "Placeholder-Headset.svg" : "Placeholder-Case.svg"
         return ModelProfile(id: model.profileID, manufacturer: "Sony", name: model.displayName, verification: .untested,
-                            components: components(headset: model.isHeadset), features: [],
-                            menuBarArtwork: self.art(model.isHeadset ? "Placeholder-Headset.svg" : "Placeholder-Left.svg", model.displayName),
-                            popupArtwork: self.art(art, model.displayName))
+                            components: components(headset: model.isHeadset, model: model), features: [],
+                            menuBarArtwork: self.art("\(model.code)-\(model.isHeadset ? "Headset" : "Left").svg", model.displayName),
+                            popupArtwork: productArtwork(model))
     }
 
     public static func familyProfile(_ family: MDRFamily) -> ModelProfile {
