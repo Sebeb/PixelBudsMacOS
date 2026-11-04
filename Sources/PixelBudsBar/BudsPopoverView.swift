@@ -46,68 +46,75 @@ struct PopupContentView: View {
     var refreshDevices: () -> Void = {}
     var connect: () -> Void = {}
     @State private var showingDevices = false
+    @State private var connectSlotHeight: CGFloat = 0
+
+    private var showsConnect: Bool {
+        selectedDeviceID != nil && !presentation.connected && presentation.connection != .connecting
+    }
 
     var body: some View {
         VStack(spacing: 16) {
-            HStack(spacing: 12) {
-                Button {
-                    refreshDevices()
-                    showingDevices.toggle()
-                } label: {
-                    HStack(spacing: 5) {
-                        Text(presentation.deviceName).font(.headline).lineLimit(2)
-                        if devices.count > 1 {
-                            Image(systemName: "chevron.down").font(.caption.weight(.semibold))
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .disabled(devices.count < 2)
-                .accessibilityLabel("Select Pixel Buds: \(presentation.deviceName)")
-                .popover(isPresented: $showingDevices, arrowEdge: .bottom) {
-                    VStack(spacing: 2) {
-                        ForEach(devices) { device in
-                            Button {
-                                selectDevice(device.id)
-                                showingDevices = false
-                            } label: {
-                                HStack(spacing: 10) {
-                                    Image(nsImage: deviceImage(device))
-                                        .interpolation(.high)
-                                        .resizable().scaledToFit().frame(width: 38, height: 46)
-                                        .accessibilityHidden(true)
-                                    VStack(alignment: .leading, spacing: 3) {
-                                        Text(device.name).font(.body.weight(.medium))
-                                        Text(deviceArtworks[device.id]?.name ?? device.model.displayName).font(.caption).foregroundStyle(.secondary)
-                                    }
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                    ConnectionPill(label: device.id == selectedDeviceID ? presentation.statusLabel :
-                                        (device.connected ? "Connected" : "Disconnected"),
-                                        connected: device.id == selectedDeviceID ? presentation.connected : device.connected)
-                                    Image(systemName: "checkmark").font(.caption.weight(.semibold))
-                                        .opacity(device.id == selectedDeviceID ? 1 : 0)
-                                }
-                                .padding(.horizontal, 10).padding(.vertical, 6)
-                                .contentShape(Rectangle())
+            VStack(spacing: 0) {
+                HStack(spacing: 12) {
+                    Button {
+                        refreshDevices()
+                        showingDevices.toggle()
+                    } label: {
+                        HStack(spacing: 5) {
+                            Text(presentation.deviceName).font(.headline).lineLimit(2)
+                            if devices.count > 1 {
+                                Image(systemName: "chevron.down").font(.caption.weight(.semibold))
                             }
-                            .buttonStyle(.plain)
-                            .accessibilityAddTraits(device.id == selectedDeviceID ? [.isSelected] : [])
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
                     }
-                    .padding(6).frame(width: 390)
+                    .buttonStyle(.plain)
+                    .disabled(devices.count < 2)
+                    .accessibilityLabel("Select Pixel Buds: \(presentation.deviceName)")
+                    .popover(isPresented: $showingDevices, arrowEdge: .bottom) {
+                        VStack(spacing: 2) {
+                            ForEach(devices) { device in
+                                Button {
+                                    selectDevice(device.id)
+                                    showingDevices = false
+                                } label: {
+                                    HStack(spacing: 10) {
+                                        Image(nsImage: deviceImage(device))
+                                            .interpolation(.high)
+                                            .resizable().scaledToFit().frame(width: 38, height: 46)
+                                            .accessibilityHidden(true)
+                                        VStack(alignment: .leading, spacing: 3) {
+                                            Text(device.name).font(.body.weight(.medium))
+                                            Text(deviceArtworks[device.id]?.name ?? device.model.displayName).font(.caption).foregroundStyle(.secondary)
+                                        }
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                        ConnectionPill(label: device.id == selectedDeviceID ? presentation.statusLabel :
+                                            (device.connected ? "Connected" : "Disconnected"),
+                                            connected: device.id == selectedDeviceID ? presentation.connected : device.connected)
+                                        Image(systemName: "checkmark").font(.caption.weight(.semibold))
+                                            .opacity(device.id == selectedDeviceID ? 1 : 0)
+                                    }
+                                    .padding(.horizontal, 10).padding(.vertical, 6)
+                                    .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityAddTraits(device.id == selectedDeviceID ? [.isSelected] : [])
+                            }
+                        }
+                        .padding(6).frame(width: 390)
+                    }
+                    ConnectionPill(label: presentation.statusLabel, connected: presentation.connected, codec: presentation.codec)
                 }
-                ConnectionPill(label: presentation.statusLabel, connected: presentation.connected, codec: presentation.codec)
-            }
-            if selectedDeviceID != nil && !presentation.connected && presentation.connection != .connecting {
-                Button(action: connect) {
-                    Text("Connect").font(.headline).frame(maxWidth: .infinity).padding(.vertical, 8)
-                }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                .buttonBorderShape(.capsule)
-                .clipShape(Capsule())
+                ConnectControl(action: connect)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { connectSlotHeight = $0 }
+                .modifier(ConnectSlot(height: showsConnect ? connectSlotHeight : 0))
+                .clipped()
+                .opacity(showsConnect ? 1 : 0)
+                .focusable(showsConnect)
+                .allowsHitTesting(showsConnect)
+                .accessibilityHidden(!showsConnect)
+                .animation(reduceMotion ? nil : .easeInOut(duration: 0.28), value: showsConnect)
             }
             HStack(alignment: .top, spacing: 10) {
                 ForEach(presentation.components) { component in
@@ -289,5 +296,35 @@ struct RingControl: View {
                 .help("Find my buds")
             }
         }
+    }
+}
+
+// Re-evaluate the layout at each animation step so NSHostingController publishes
+// intermediate preferred sizes across the native panel boundary.
+private struct ConnectSlot: AnimatableModifier {
+    var height: CGFloat
+    var animatableData: CGFloat {
+        get { height }
+        set { height = newValue }
+    }
+
+    func body(content: Content) -> some View {
+        content.frame(height: height, alignment: .top)
+    }
+}
+
+struct ConnectControl: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text("Connect").font(.headline).frame(maxWidth: .infinity).padding(.vertical, 8)
+        }
+        .buttonStyle(.borderedProminent)
+        .controlSize(.large)
+        .buttonBorderShape(.capsule)
+        .clipShape(Capsule())
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.top, 16)
     }
 }
