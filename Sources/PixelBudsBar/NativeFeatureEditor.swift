@@ -6,9 +6,9 @@ struct NativeFeatureEditor: View {
     let state: FeatureState?
     var connected: Bool
     var dependencyBlock: String? = nil
+    var spectrum: [Double] = []
     var write: (FeatureValue) -> Void
     @State private var number: Double?
-    @State private var bands: [String: Double]?
 
     private var enabled: Bool { dependencyBlock == nil && connected && descriptor.verification != .unsupported && descriptor.access != .readOnly && state?.availability == .ready }
     private var value: FeatureValue? { state?.value }
@@ -23,6 +23,9 @@ struct NativeFeatureEditor: View {
             }
         }
         .disabled(!enabled)
+        .onChange(of: state) { _, _ in number = nil }
+        .onChange(of: connected) { _, _ in number = nil }
+        .onChange(of: enabled) { _, _ in number = nil }
     }
     @ViewBuilder private var editor: some View {
         switch descriptor.editor {
@@ -59,28 +62,22 @@ struct NativeFeatureEditor: View {
                                if !editing, let number { write(.number(number)); self.number = nil }
                            })
                         .accessibilityLabel(descriptor.name)
-                    Text(current.formatted(.number.precision(.fractionLength(0...1)))) + Text(range.unit ?? "")
+                    Text(current.formatted(.number.precision(.fractionLength(0...1)))) + Text(range.unit.map { " " + $0 } ?? "")
                 }
             }
         case .equalizer:
             if !descriptor.choices.isEmpty {
-                Picker("Preset", selection: Binding(get: { "" }, set: { if !$0.isEmpty { write(.choice($0)) } })) {
-                    Text("Custom").tag("")
+                Picker("Preset", selection: Binding(get: { EqualizerPresentation.preset(value, choices: descriptor.choices) },
+                    set: { if !$0.isEmpty { write(.choice($0)) } })) {
+                    if case .equalizer = value { Text("Custom").tag("") }
+                    else if EqualizerPresentation.preset(value, choices: descriptor.choices).isEmpty { Text("Unknown").tag("") }
                     ForEach(descriptor.choices, id: \.id) { Text($0.name).tag($0.id) }
                 }
             }
-            ForEach(descriptor.eqBands, id: \.id) { band in
-                let current = bands ?? equalizerValue
-                HStack {
-                    Text(band.name).frame(width: 90, alignment: .leading)
-                    Slider(value: Binding(get: { current[band.id] ?? 0 }, set: { gain in
-                        var next = bands ?? equalizerValue; next[band.id] = gain; bands = next
-                    }), in: band.gain.minimum...band.gain.maximum, step: band.gain.step,
-                    onEditingChanged: { editing in
-                        if !editing, let bands { write(.equalizer(bands)); self.bands = nil }
-                    }).accessibilityLabel(band.name)
-                    Text((current[band.id] ?? 0).formatted(.number.precision(.fractionLength(1))))
-                        .monospacedDigit().frame(width: 35)
+            if !descriptor.eqBands.isEmpty {
+                EqualizerGraph(bands: descriptor.eqBands, gains: equalizerValue, spectrum: spectrum,
+                    enabled: enabled && descriptor.eqBands.allSatisfy { equalizerValue[$0.id]?.isFinite == true }) {
+                    write(.equalizer($0))
                 }
             }
         case .assignments:
