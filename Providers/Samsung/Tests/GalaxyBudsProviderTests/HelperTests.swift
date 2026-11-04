@@ -15,6 +15,8 @@ final class FakeBuds: HostTransportBroker, @unchecked Sendable {
     var closed = 0
     var onOpen: ((SessionContext, UUID) -> [[UInt8]])?
     var onWrite: (([UInt8]) -> [[UInt8]])?
+    /// Delays a write's completion, then fails it, as a wedged or torn-down broker would.
+    var failWrite: (([UInt8]) -> TimeInterval?)?
     var eventRevision: UInt64 = 0
     var channel = UUID()
 
@@ -27,6 +29,11 @@ final class FakeBuds: HostTransportBroker, @unchecked Sendable {
     }
     func write(_ request: TransportBytes, context: SessionContext) async throws {
         let bytes = [UInt8](request.bytes)
+        if let delay = lock.withLock({ failWrite?(bytes) }) {
+            lock.withLock { written.append(bytes) }
+            try await Task.sleep(nanoseconds: UInt64(delay * 1e9))
+            throw IPCError.remote("broker write failed")
+        }
         let replies: [[UInt8]] = lock.withLock { written.append(bytes); return onWrite?(bytes) ?? [] }
         Task { for frame in replies { await self.send(Data(frame), context: context) } }
     }
@@ -58,6 +65,11 @@ func extendedStatus(deviceID: UInt16, revision: UInt8 = 5, noise: UInt8 = 1, tou
 
 func ack(_ id: UInt8, _ value: UInt8) -> [UInt8] {
     FrameCodec.encode(Message(id: MessageID.acknowledgement, payload: [id, value]), framing: .standard)
+}
+
+final class Issued: @unchecked Sendable {
+    var started = false
+    var task: Task<CommandResult, Error>?
 }
 
 final class HelperTests: XCTestCase {
@@ -190,6 +202,87 @@ final class HelperTests: XCTestCase {
         buds.onWrite = { frame in frame[3] == MessageID.equalizer ? [ack(MessageID.equalizer, frame[4])] : [] }
         let eq = try await command(process, .set(featureID: CommonFeature.equalizer, value: .choice("soft")), context)
         XCTAssertEqual(eq.status, .confirmed)
+    }
+
+    func testReportConfirmedCommandRetiresItsIDBeforeTheNextCommandStarts() async throws {
+        // The race needs B to reach the helper in the same burst as A's confirming report,
+        // so it is repeated across fresh helpers.
+        for _ in 0..<4 {
+            let buds = FakeBuds()
+            buds.onOpen = { _, _ in [extendedStatus(deviceID: 340, noise: 1)] }
+            let process = try await launch(buds)
+            let (context, _) = try await open(process, model: Catalog.sppNewFamilyID, services: [ServiceUUID.sppNew])
+            let ambient = DeviceOperation.set(featureID: CommonFeature.noiseControl, value: .choice("ambient"))
+            let peer = process.peer
+            let issued = Issued()
+            buds.onWrite = { [unowned buds] frame in
+                guard frame[3] == MessageID.noiseControls, !issued.started else { return [] }
+                issued.started = true
+                // B's own write gets what may be A's late echo of the same value.
+                buds.onWrite = { _ in [ack(MessageID.noiseControls, NoiseMode.ambient.rawValue)] }
+                Task {
+                    // A is settled by a status report without an ACK; B follows immediately.
+                    await buds.send(Data(extendedStatus(deviceID: 340, noise: 2)), context: context)
+                    issued.task = Task { try await peer.request(WireMethod.command, payload: ambient, context: context,
+                                                                timeout: 8, response: CommandResult.self) }
+                }
+                return []
+            }
+            let a = try await command(process, ambient, context)
+            XCTAssertEqual(a.status, .confirmed)
+            for _ in 0..<100 where issued.task == nil { try await Task.sleep(nanoseconds: 10_000_000) }
+            let second = try await XCTUnwrap(issued.task).value
+            XCTAssertEqual(second.status, .accepted, "a late ACK for A must not confirm B")
+            await process.stop()
+        }
+    }
+
+    func testUncertainWriteFailureRetiresWithoutErasingANewerCommand() async throws {
+        let buds = FakeBuds()
+        buds.onOpen = { _, _ in [extendedStatus(deviceID: 340, noise: 1)] }
+        let process = try await launch(buds)
+        defer { Task { await process.stop() } }
+        let (context, _) = try await open(process, model: Catalog.sppNewFamilyID, services: [ServiceUUID.sppNew])
+        let ambient = DeviceOperation.set(featureID: CommonFeature.noiseControl, value: .choice("ambient"))
+        let off = DeviceOperation.set(featureID: CommonFeature.noiseControl, value: .choice("off"))
+
+        // A's write fails outright: its bytes may still have reached the buds.
+        buds.failWrite = { _ in 0 }
+        let failed = try await command(process, ambient, context)
+        XCTAssertEqual(failed.status, .rejected)
+        buds.failWrite = nil
+        buds.onWrite = { _ in [ack(MessageID.noiseControls, NoiseMode.ambient.rawValue)] }
+        let afterFailure = try await command(process, ambient, context)
+        XCTAssertEqual(afterFailure.status, .accepted, "a late ACK for the failed write must not confirm")
+
+        // C's write hangs and then fails; D supersedes C meanwhile. D's confirming report only
+        // arrives after C's failure, so an older command clearing pending would strand D.
+        buds.failWrite = { frame in frame[4] == NoiseMode.ambient.rawValue ? 0.6 : nil }
+        buds.onWrite = { [unowned buds] _ in
+            Task {
+                try? await Task.sleep(nanoseconds: 1_200_000_000)
+                await buds.send(Data(extendedStatus(deviceID: 340, noise: 0)), context: context)
+            }
+            return []
+        }
+        let c = Task { try await self.command(process, ambient, context) }
+        try await Task.sleep(nanoseconds: 200_000_000)
+        let d = try await command(process, off, context)
+        XCTAssertEqual(d.status, .confirmed, "D must stay pending through C's failure")
+        let cResult = try await c.value
+        XCTAssertEqual(cResult.status, .superseded)
+
+        // Host deadline cancels a write in flight: cancelled, and the ID stays retired.
+        buds.failWrite = { _ in 2.0 }
+        do {
+            _ = try await process.peer.request(WireMethod.command, payload: off, context: context, timeout: 0.3, response: CommandResult.self)
+            XCTFail("expected the host deadline")
+        } catch {}
+        try await Task.sleep(nanoseconds: 2_200_000_000)
+        buds.failWrite = nil
+        buds.onWrite = { _ in [ack(MessageID.noiseControls, 0)] }
+        let afterCancel = try await command(process, off, context)
+        XCTAssertEqual(afterCancel.status, .accepted)
     }
 
     func testAcceptedFindNeverClaimsRinging() async throws {

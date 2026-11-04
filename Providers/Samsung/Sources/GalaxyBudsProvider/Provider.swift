@@ -186,13 +186,15 @@ actor Session {
     func lost(_ lost: TransportChannel) async {
         guard lost.id == channel?.id else { return }
         channel = nil
-        pending?.finish(.init(status: .cancelled, message: ProviderError.transportLost.description))
-        pending = nil
+        if let pending {
+            pending.finish(.init(status: .cancelled, message: ProviderError.transportLost.description))
+            relinquish(pending)
+        }
         await publishStatus(.init(state: .failed, reason: ProviderError.transportLost.description))
     }
 
     func shutdown(closeTransport: Bool) async {
-        pending?.finish(.init(status: .cancelled, message: "Session closed")); pending = nil
+        if let pending { pending.finish(.init(status: .cancelled, message: "Session closed")); relinquish(pending) }
         releaseFirstStatusWaiters()
         if closeTransport, let channel { try? await client.closeTransport(channel) }
         channel = nil
@@ -217,7 +219,7 @@ actor Session {
             current.ambientEnabled = first == 1; apply(current)
         case MessageID.acknowledgement:
             if let ack = Acknowledgement(message) { pending?.acknowledged(ack) }
-            if let pending, pending.done { self.pending = nil }
+            if let pending, pending.done { relinquish(pending) }
             return
         case MessageID.findMyEarbudsStop:
             // The buds stopped ringing; nothing about ringing was ever claimed, so no state changes.
@@ -270,7 +272,9 @@ actor Session {
     private func apply(_ new: Status) {
         status = new; observedAt = Date()
         pending?.observed(new)
-        if let pending, pending.done { self.pending = nil }
+        // Settled by a report, perhaps before its ACK: retire it in this same turn, before any
+        // newer command can start and read the message ID as trustworthy.
+        if let pending, pending.done { relinquish(pending) }
     }
 
     // MARK: Commands
@@ -285,14 +289,19 @@ actor Session {
         case .success(let value): command = value
         }
         let frame = command.frame(framing: model.framing, capabilities: capabilities)
-        if let previous = pending { previous.finish(.init(status: .superseded)); retire(previous) }
+        if let previous = pending { previous.finish(.init(status: .superseded)); relinquish(previous) }
         let waiter = PendingCommand(command: command, expectation: Mapping.expectation(for: operation),
                                     trustAcknowledgements: !unattributableAcks.contains(command.messageID))
         pending = waiter
         do { try await client.write(channelID: channel.id, bytes: Data(frame)) }
         catch {
-            pending = nil
-            return .init(status: .rejected, message: "Write failed: \(error)")
+            // The bytes may have reached the buds before the broker failed or was cancelled,
+            // so a late ACK is possible and the message ID is retired like a timeout.
+            let cancelled = Task.isCancelled || error is CancellationError
+            waiter.finish(.init(status: cancelled ? .cancelled : .rejected,
+                                message: "Write did not complete (\(error)); the buds may still have received it"))
+            relinquish(waiter)
+            return await waiter.result()
         }
         let timeout = commandTimeout
         await withTaskGroup(of: Void.self) { group in
@@ -300,17 +309,20 @@ actor Session {
             group.addTask { try? await Task.sleep(nanoseconds: UInt64(timeout * 1e9)) }
             await group.next()
             // A no-op when device evidence already settled it; otherwise releases the waiter.
-            waiter.finish(waiter.timeoutResult())
+            waiter.finish(Task.isCancelled ? .init(status: .cancelled, message: "Cancelled after sending; the buds may have applied it")
+                                           : waiter.timeoutResult())
             group.cancelAll()
         }
-        if pending === waiter { pending = nil }
-        retire(waiter)
+        relinquish(waiter)
         return await waiter.result()
     }
 
-    /// A command that ended without its own acknowledgement may still receive it later.
-    private func retire(_ waiter: PendingCommand) {
+    /// The only way a command stops being pending. Retiring and clearing happen in one actor
+    /// turn, and a newer pending command is never cleared by an older one finishing.
+    private func relinquish(_ waiter: PendingCommand) {
+        // A command that ended without its own acknowledgement may still receive it later.
         if !waiter.receivedAcknowledgement { unattributableAcks.insert(waiter.command.messageID) }
+        if pending === waiter { pending = nil }
     }
 
     // MARK: Snapshot
