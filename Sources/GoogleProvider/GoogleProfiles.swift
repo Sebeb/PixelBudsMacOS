@@ -33,7 +33,7 @@ public enum GoogleProfiles {
             .init(id: CommonFeature.equalizer, name: "Equalizer", verification: .verified, access: .readWrite, editor: .equalizer,
                   choices: presets.map { .init(id: $0.0, name: $0.1) },
                   eqBands: zip(bandIDs, ["Low Bass", "Bass", "Mid", "Treble", "Upper Treble"]).map {
-                      .init(id: $0.0, name: $0.1, gain: .init(minimum: -6, maximum: 6, step: 0.1, unit: "dB")) }),
+                      .init(id: $0.0, name: $0.1, gain: .init(minimum: -6, maximum: 6, step: 0.1, unit: "dB"), summary: "Adjust the level of \($0.1.lowercased()) sounds.") }),
             .init(id: CommonFeature.balance, name: "Balance", verification: .verified, access: .readWrite, editor: .number,
                   range: .init(minimum: -100, maximum: 100, step: 1)),
             .init(id: CommonFeature.find, name: "Find", verification: .verified, access: .writeOnly, editor: .action, componentIDs: ["left", "right"]),
@@ -43,6 +43,15 @@ public enum GoogleProfiles {
             (CommonFeature.multipoint, "Multipoint"), (CommonFeature.touchControls, "Touch Controls"), (CommonFeature.mono, "Mono Audio"),
             (CommonFeature.volumeEQ, "Volume EQ"), (CommonFeature.hearingNotifications, "Hearing Notifications")] {
             features.append(.init(id: id, name: name, verification: .verified, access: .readWrite, editor: .toggle))
+        }
+        features = features.map { feature in
+            var feature = feature
+            if feature.id == CommonFeature.conversationDetection {
+                feature.summary = "Pause media and switch to Transparency when you speak."
+            } else {
+                feature.summary = CommonFeatureDescriptions.summary(for: feature)
+            }
+            return feature
         }
         return ModelProfile(id: id + (secondGeneration ? ".pro2" : ".pro"), manufacturer: "Google",
             name: secondGeneration ? "Pixel Buds Pro 2" : "Pixel Buds Pro", verification: .verified,

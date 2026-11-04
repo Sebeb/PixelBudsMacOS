@@ -153,6 +153,7 @@
           "requiresFeatures" : [
 
           ],
+          "summary" : "Choose how much surrounding sound you hear.",
           "verification" : "experimental"
         },
         {
@@ -183,6 +184,7 @@
           "requiresFeatures" : [
             "common.noiseControl"
           ],
+          "summary" : "Adjust how loudly you hear surrounding sounds.",
           "verification" : "experimental"
         },
         {
@@ -233,6 +235,7 @@
 
           ],
           "section" : "audio",
+          "summary" : "Choose a sound preset.",
           "verification" : "experimental"
         },
         {
@@ -258,6 +261,7 @@
           "requiresFeatures" : [
 
           ],
+          "summary" : "Enable touch controls on your headphones.",
           "verification" : "experimental"
         },
         {
@@ -285,6 +289,7 @@
           "requiresFeatures" : [
 
           ],
+          "summary" : "Play a sound to help locate your earbuds.",
           "verification" : "experimental"
         }
       ],
@@ -382,6 +387,7 @@
           "requiresFeatures" : [
 
           ],
+          "summary" : "Choose how much surrounding sound you hear.",
           "verification" : "experimental"
         },
         {
@@ -432,6 +438,7 @@
 
           ],
           "section" : "audio",
+          "summary" : "Choose a sound preset.",
           "verification" : "experimental"
         },
         {
@@ -457,6 +464,7 @@
           "requiresFeatures" : [
 
           ],
+          "summary" : "Enable touch controls on your headphones.",
           "verification" : "experimental"
         },
         {
@@ -484,6 +492,7 @@
           "requiresFeatures" : [
 
           ],
+          "summary" : "Play a sound to help locate your earbuds.",
           "verification" : "experimental"
         }
       ],
@@ -590,6 +599,7 @@
           "requiresFeatures" : [
 
           ],
+          "summary" : "Choose how much surrounding sound you hear.",
           "verification" : "experimental"
         },
         {
@@ -620,6 +630,7 @@
           "requiresFeatures" : [
             "common.noiseControl"
           ],
+          "summary" : "Adjust how loudly you hear surrounding sounds.",
           "verification" : "experimental"
         },
         {
@@ -670,6 +681,7 @@
 
           ],
           "section" : "audio",
+          "summary" : "Choose a sound preset.",
           "verification" : "experimental"
         },
         {
@@ -695,6 +707,7 @@
           "requiresFeatures" : [
 
           ],
+          "summary" : "Enable touch controls on your headphones.",
           "verification" : "experimental"
         },
         {
@@ -722,6 +735,7 @@
           "requiresFeatures" : [
 
           ],
+          "summary" : "Play a sound to help locate your earbuds.",
           "verification" : "experimental"
         }
       ],
@@ -828,6 +842,7 @@
           "requiresFeatures" : [
 
           ],
+          "summary" : "Choose how much surrounding sound you hear.",
           "verification" : "experimental"
         },
         {
@@ -858,6 +873,7 @@
           "requiresFeatures" : [
             "common.noiseControl"
           ],
+          "summary" : "Adjust how loudly you hear surrounding sounds.",
           "verification" : "experimental"
         },
         {
@@ -908,6 +924,7 @@
 
           ],
           "section" : "audio",
+          "summary" : "Choose a sound preset.",
           "verification" : "experimental"
         },
         {
@@ -933,6 +950,7 @@
           "requiresFeatures" : [
 
           ],
+          "summary" : "Enable touch controls on your headphones.",
           "verification" : "experimental"
         },
         {
@@ -960,6 +978,7 @@
           "requiresFeatures" : [
 
           ],
+          "summary" : "Play a sound to help locate your earbuds.",
           "verification" : "experimental"
         }
       ],
@@ -1066,6 +1085,7 @@
           "requiresFeatures" : [
 
           ],
+          "summary" : "Choose how much surrounding sound you hear.",
           "verification" : "experimental"
         },
         {
@@ -1116,6 +1136,7 @@
 
           ],
           "section" : "audio",
+          "summary" : "Choose a sound preset.",
           "verification" : "experimental"
         },
         {
@@ -1141,6 +1162,7 @@
           "requiresFeatures" : [
 
           ],
+          "summary" : "Enable touch controls on your headphones.",
           "verification" : "experimental"
         },
         {
@@ -1168,6 +1190,7 @@
           "requiresFeatures" : [
 
           ],
+          "summary" : "Play a sound to help locate your earbuds.",
           "verification" : "experimental"
         }
       ],
@@ -1274,6 +1297,7 @@
           "requiresFeatures" : [
 
           ],
+          "summary" : "Choose how much surrounding sound you hear.",
           "verification" : "experimental"
         },
         {
@@ -1304,6 +1328,7 @@
           "requiresFeatures" : [
             "common.noiseControl"
           ],
+          "summary" : "Adjust how loudly you hear surrounding sounds.",
           "verification" : "experimental"
         },
         {
@@ -1358,6 +1383,7 @@
 
           ],
           "section" : "audio",
+          "summary" : "Choose a sound preset.",
           "verification" : "experimental"
         },
         {
@@ -1383,6 +1409,7 @@
           "requiresFeatures" : [
 
           ],
+          "summary" : "Enable touch controls on your headphones.",
           "verification" : "experimental"
         },
         {
@@ -1410,6 +1437,7 @@
           "requiresFeatures" : [
 
           ],
+          "summary" : "Play a sound to help locate your earbuds.",
           "verification" : "experimental"
         }
       ],
@@ -1516,6 +1544,7 @@
           "requiresFeatures" : [
 
           ],
+          "summary" : "Choose how much surrounding sound you hear.",
           "verification" : "experimental"
         },
         {
@@ -1570,6 +1599,7 @@
 
           ],
           "section" : "audio",
+          "summary" : "Choose a sound preset.",
           "verification" : "experimental"
         },
         {
@@ -1595,6 +1625,7 @@
           "requiresFeatures" : [
 
           ],
+          "summary" : "Enable touch controls on your headphones.",
           "verification" : "experimental"
         },
         {
@@ -1622,6 +1653,7 @@
           "requiresFeatures" : [
 
           ],
+          "summary" : "Play a sound to help locate your earbuds.",
           "verification" : "experimental"
         }
       ],
@@ -1728,6 +1760,7 @@
           "requiresFeatures" : [
 
           ],
+          "summary" : "Choose how much surrounding sound you hear.",
           "verification" : "experimental"
         },
         {
@@ -1758,6 +1791,7 @@
           "requiresFeatures" : [
             "common.noiseControl"
           ],
+          "summary" : "Adjust how loudly you hear surrounding sounds.",
           "verification" : "experimental"
         },
         {
@@ -1812,6 +1846,7 @@
 
           ],
           "section" : "audio",
+          "summary" : "Choose a sound preset.",
           "verification" : "experimental"
         },
         {
@@ -1837,6 +1872,7 @@
           "requiresFeatures" : [
 
           ],
+          "summary" : "Enable touch controls on your headphones.",
           "verification" : "experimental"
         },
         {
@@ -1864,6 +1900,7 @@
           "requiresFeatures" : [
 
           ],
+          "summary" : "Play a sound to help locate your earbuds.",
           "verification" : "experimental"
         }
       ],
@@ -1970,6 +2007,7 @@
           "requiresFeatures" : [
 
           ],
+          "summary" : "Choose how much surrounding sound you hear.",
           "verification" : "experimental"
         },
         {
@@ -2000,6 +2038,7 @@
           "requiresFeatures" : [
             "common.noiseControl"
           ],
+          "summary" : "Adjust how loudly you hear surrounding sounds.",
           "verification" : "experimental"
         },
         {
@@ -2054,6 +2093,7 @@
 
           ],
           "section" : "audio",
+          "summary" : "Choose a sound preset.",
           "verification" : "experimental"
         },
         {
@@ -2079,6 +2119,7 @@
           "requiresFeatures" : [
 
           ],
+          "summary" : "Enable touch controls on your headphones.",
           "verification" : "experimental"
         },
         {
@@ -2106,6 +2147,7 @@
           "requiresFeatures" : [
 
           ],
+          "summary" : "Play a sound to help locate your earbuds.",
           "verification" : "experimental"
         }
       ],
@@ -2259,6 +2301,6 @@
   "version" : {
     "major" : 0,
     "minor" : 1,
-    "patch" : 2
+    "patch" : 3
   }
 }

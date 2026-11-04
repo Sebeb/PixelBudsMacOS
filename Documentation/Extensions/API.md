@@ -103,3 +103,32 @@ frequencies retain named evenly spaced bands; the host must not invent Hz or dB.
 Preset-only devices retain their advertised selector without simulated editable
 bands. A drawn interpolation connects band settings; it is not a measured
 acoustic frequency response.
+
+## Setting descriptions
+
+`FeatureDescriptor.summary` is an optional short sentence describing the setting's
+actual effect. `EQBandDescriptor.summary` is an optional band hint, exposed through
+the graph tooltip and accessibility hint rather than permanent labels. Both default
+to nil and decode older manifests without either field. No protocol version changes.
+
+The host displays feature summaries as secondary captions while retaining separate
+loading, blocked and error feedback. Provider text takes precedence over
+`CommonFeatureDescriptions.summary(for:)`, whose neutral defaults also support
+older installed extensions. An explicit empty summary suppresses the fallback.
+Unknown provider features get no invented description. Conversation detection has
+no common fallback because its playback behavior differs between providers.
+Read-only fields do not receive common fallback captions.
+
+Keep summaries simple, factual and brief. Preset-only EQ says “Choose a sound
+preset.” Editable bands describe their effect on sound. Frequency hints use only
+provider-declared frequencies; missing frequencies remain unknown.
+
+Copy references: Google's [Pixel Buds settings](https://support.google.com/googlepixelbuds/answer/7685360?hl=en)
+describe Conversation Detection and Volume EQ. Sony documents
+[Speak-to-Chat on XM4](https://helpguide.sony.net/mdr/wh1000xm4/v1/en/contents/TP0002754732.html),
+[automatic ambient levels](https://helpguide.sony.net/mdr/2984/v1/en/contents/TP1001872735.html),
+[DSEE high frequency compensation](https://helpguide.sony.net/mdr/hpc/v1/en/contents/TP0002935922.html),
+[Focus on Voice](https://electronics.sony.com/audio-accessibility/) and
+[Clear Bass](https://www.sony.com/electronics/support/articles/00286844).
+Sony's automatic ambient setting does not claim phone location or activity tracking.
+These references explain copy, not hardware verification of this extension.

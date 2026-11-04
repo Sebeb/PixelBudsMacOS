@@ -3,6 +3,23 @@ import HeadphoneCore
 @testable import SonyProvider
 
 final class AudioPresentationTests: XCTestCase {
+    func testDiscoveredSettingsHaveDescriptions() {
+        var discovery = Discovery(family: .v2)
+        discovery.noiseCancelling = true
+        discovery.ambient = true
+        discovery.adaptiveAmbient = true
+        discovery.speakToChat = true
+        discovery.equalizer = true
+        discovery.bandCount = 10
+        discovery.dsee = true
+        discovery.autoPause = true
+        discovery.voiceGuidance = true
+        for feature in discovery.features where feature.access != .readOnly {
+            XCTAssertNotNil(CommonFeatureDescriptions.summary(for: feature), feature.id)
+            XCTAssertTrue(feature.eqBands.allSatisfy { $0.summary != nil })
+        }
+    }
+
     func testDiscoveredEQAndBassShareAudioGroup() throws {
         var discovery = Discovery(family: .v1)
         discovery.equalizer = true

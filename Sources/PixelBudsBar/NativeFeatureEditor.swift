@@ -15,6 +15,10 @@ struct NativeFeatureEditor: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             editor
+            if let summary = CommonFeatureDescriptions.summary(for: descriptor) {
+                Text(summary).font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if let dependencyBlock { Text(dependencyBlock).font(.caption).foregroundStyle(.secondary) }
             else if case .blocked(let reason) = state?.availability { Text(reason).font(.caption).foregroundStyle(.secondary) }
             else if case .failed(let reason) = state?.availability { Text(reason).font(.caption).foregroundStyle(.orange) }
