@@ -38,8 +38,17 @@ struct SettingsSection: View {
             }
             .background(Color.primary.opacity(0.035), in: RoundedRectangle(cornerRadius: 10))
         }
-        .toggleStyle(.switch)
+        .toggleStyle(SettingsToggleStyle())
         .controlSize(.small)
+    }
+}
+
+private struct SettingsToggleStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Toggle(isOn: configuration.$isOn) {
+            configuration.label.frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .toggleStyle(.switch)
     }
 }
 
