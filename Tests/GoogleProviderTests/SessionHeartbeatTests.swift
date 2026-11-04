@@ -1,11 +1,11 @@
 import Foundation
-import IOKit
+import ExtensionProtocol
 import HeadphoneCore
 import XCTest
-@testable import PixelBudsBar
+@testable import GoogleProvider
 
 final class SessionHeartbeatTests: XCTestCase {
-    private var underrun: NSError { NSError(domain: "RFCOMMTransport", code: Int(kIOReturnUnderrun)) }
+    private var underrun: IPCError { .transportUnderrun }
 
     func testTransientUnderrunDoesNotEndSessionAndSuccessResetsBudget() async throws {
         var heartbeat = SessionHeartbeat()
@@ -27,14 +27,14 @@ final class SessionHeartbeatTests: XCTestCase {
             try await heartbeat.check { throw underrun }
             XCTFail("Persistent failures must still trigger recovery")
         } catch {
-            XCTAssertEqual((error as NSError).code, Int(kIOReturnUnderrun))
+            XCTAssertEqual(error as? IPCError, .transportUnderrun)
         }
         XCTAssertEqual(heartbeat.consecutiveFailures, 3)
     }
 
     func testClosureTimeoutAndCancellationStillEndHeartbeatImmediately() async {
-        let failures: [Error] = [ProviderCommandError(description: "Closed"),
-            NSError(domain: "RFCOMMTransport", code: Int(kIOReturnTimeout)), CancellationError()]
+        let failures: [Error] = [IPCError.closed,
+            IPCError.timedOut, CancellationError()]
         for failure in failures {
             var heartbeat = SessionHeartbeat()
             do {

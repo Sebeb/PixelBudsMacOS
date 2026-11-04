@@ -27,7 +27,7 @@ actor BrokerTransport {
     }
     func open(_ service: String, optional: Bool = false) async throws -> (TransportChannel, MaestroTransport) {
         let channel = try await client.openTransport(serviceID: service, optional: optional)
-        let stream = AsyncStream<Data>.makeStream(bufferingPolicy: .bufferingNewest(128))
+        let stream = AsyncStream<Data>.makeStream(bufferingPolicy: .bufferingOldest(128))
         streams[channel.id] = stream.continuation
         for data in early.removeValue(forKey: channel.id) ?? [] { stream.continuation.yield(data) }
         if lost.contains(channel.id) { stream.continuation.finish() }
@@ -35,10 +35,16 @@ actor BrokerTransport {
         return (channel, MaestroTransport(send: { try await client.write(channelID: channel.id, bytes: $0) }, inbound: stream.stream))
     }
     private func receive(_ data: TransportBytes) {
-        if let stream = streams[data.channelID] { stream.yield(data.bytes) }
+        if let stream = streams[data.channelID] {
+            if case .dropped = stream.yield(data.bytes) { overflow(data.channelID) }
+        }
         else if !lost.contains(data.channelID), (early[data.channelID]?.count ?? 0) < 128 {
             early[data.channelID, default: []].append(data.bytes)
-        }
+        } else if !lost.contains(data.channelID) { overflow(data.channelID) }
+    }
+    private func overflow(_ id: UUID) {
+        finish(id)
+        Task { try? await client.closeTransport(TransportChannel(id: id)) }
     }
     private func finish(_ id: UUID) {
         lost.insert(id)

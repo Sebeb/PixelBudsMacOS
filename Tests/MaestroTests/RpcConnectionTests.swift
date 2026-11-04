@@ -148,6 +148,37 @@ final class RpcConnectionTests: XCTestCase {
         await connection.stop()
     }
 
+    func testQueuedSendsKeepRegistrationOrderAndSkipCancelledCall() async throws {
+        let inbound = AsyncStream<Data>.makeStream()
+        let wire = OrderedWire(inbound: inbound.continuation)
+        let connection = RpcConnection(transport: .init(send: { try await wire.send($0) }, inbound: inbound.stream))
+        await connection.start()
+        let timeout = Task {
+            do { try await Task.sleep(for: .seconds(3)) } catch { return }
+            await wire.release(); await connection.stop()
+        }
+        defer { timeout.cancel() }
+        let first = Task { try await connection.unary(channel: 19, path: RpcPath("test/First"), request: Google_Protobuf_Empty()) }
+        // The fake responds immediately, but deliberately keeps the first send suspended.
+        _ = try await first.value
+        let cancelled = Task { try await connection.unary(channel: 19, path: RpcPath("test/Cancelled"), request: Google_Protobuf_Empty()) }
+        for _ in 0..<100 where await connection.queuedRequestCount != 1 { try await Task.sleep(for: .milliseconds(1)) }
+        let last = Task { try await connection.unary(channel: 19, path: RpcPath("test/Last"), request: Google_Protobuf_Empty()) }
+        for _ in 0..<100 where await connection.queuedRequestCount != 2 { try await Task.sleep(for: .milliseconds(1)) }
+        let queued = await connection.queuedRequestCount
+        XCTAssertEqual(queued, 2)
+        cancelled.cancel()
+        do { _ = try await cancelled.value; XCTFail("Cancelled waiter") } catch { XCTAssertTrue(error is CancellationError) }
+        let before = await wire.calls
+        XCTAssertEqual(before.count, 1, "Later sends must not overlap the suspended write")
+        await wire.release()
+        _ = try await last.value
+        let sent = await wire.calls
+        XCTAssertEqual(sent.map(\.methodID), [RpcPath("test/First").methodHash, RpcPath("test/Last").methodHash])
+        XCTAssertEqual(sent[1].callID, sent[0].callID + 2)
+        await connection.stop()
+    }
+
     // MARK: - Helpers
 
     private func decodeOneHDLCFrame(_ data: Data) throws -> HDLCFrame {
@@ -206,4 +237,22 @@ private final class MockTransport: @unchecked Sendable {
             return first
         }
     }
+}
+
+private actor OrderedWire {
+    let inbound: AsyncStream<Data>.Continuation
+    var calls: [Pw_Rpc_Packet_RpcPacket] = []
+    var gate: CheckedContinuation<Void, Never>?
+    init(inbound: AsyncStream<Data>.Continuation) { self.inbound = inbound }
+    func send(_ data: Data) async throws {
+        var packet: Pw_Rpc_Packet_RpcPacket?
+        HDLCDecoder().process(data, onFrame: { packet = try? Pw_Rpc_Packet_RpcPacket(serializedBytes: $0.data) }, onError: { _ in })
+        var response = try XCTUnwrap(packet)
+        calls.append(response)
+        response.type = .response; response.payload = Data()
+        inbound.yield(HDLCEncoder.encode(HDLCFrame(address: MaestroChannel.address(for: response.channelID)!.value,
+            control: HDLCConsts.unnumberedControl, data: try response.serializedData())))
+        if calls.count == 1 { await withCheckedContinuation { gate = $0 } }
+    }
+    func release() { gate?.resume(); gate = nil }
 }

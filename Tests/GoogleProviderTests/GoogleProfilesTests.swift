@@ -20,7 +20,7 @@ final class GoogleProfilesTests: XCTestCase {
         var control = MaestroPw_GestureControl()
         control.left.type.value = .UNRECOGNIZED(999)
         control.right.type.value = .actionTargetAssistantQuery
-        XCTAssertEqual(GoogleProvider.gestures(control), .assignments(["left": "unknown", "right": "assistant"]))
+        XCTAssertEqual(GoogleProvider.gestures(control), .assignments(["left": "firmware:999", "right": "assistant"]))
     }
 
 }

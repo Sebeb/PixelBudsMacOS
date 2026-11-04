@@ -39,6 +39,15 @@ public actor RpcConnection {
     private var unaryWaiters: [CallKey: CheckedContinuation<Data, Error>] = [:]
     private var streamContinuations: [CallKey: AsyncThrowingStream<Data, Error>.Continuation] = [:]
     private var stopped = false
+    private struct Outbound {
+        let key: CallKey
+        let type: Pw_Rpc_Packet_PacketType
+        let payload: Data
+    }
+    private var outbound: [Outbound] = []
+    private var writerTask: Task<Void, Never>?
+    private var sentStreams: Set<CallKey> = []
+    var queuedRequestCount: Int { outbound.filter { $0.type == .request }.count }
 
     public func start() {
         guard readerTask == nil else { return }
@@ -50,6 +59,7 @@ public actor RpcConnection {
 
     public func stop() {
         stopped = true
+        writerTask?.cancel(); writerTask = nil; outbound.removeAll(); sentStreams.removeAll()
         readerTask?.cancel()
         readerTask = nil
         for (_, c) in unaryWaiters { c.resume(throwing: RpcError.transportClosed) }
@@ -65,7 +75,7 @@ public actor RpcConnection {
         path: RpcPath,
         request: some Message
     ) async throws -> Data {
-        try await assertStarted()
+        try assertStarted()
         let callID = allocateCallID()
         let key = CallKey(
             channelID: channel,
@@ -86,7 +96,7 @@ public actor RpcConnection {
                 // Brokered transports can deliver the response before send returns.
                 // Register ownership first so that response cannot disappear.
                 unaryWaiters[key] = cont
-                Task { await self.sendUnaryRequest(key: key, payload: payload) }
+                enqueue(key: key, type: .request, payload: payload)
             }
         } onCancel: { [weak self] in
             guard let self else { return }
@@ -94,10 +104,28 @@ public actor RpcConnection {
         }
     }
 
-    private func sendUnaryRequest(key: CallKey, payload: Data) async {
-        guard unaryWaiters[key] != nil else { return }
-        do { try await sendRequest(key: key, type: .request, payload: payload) }
-        catch { unaryWaiters.removeValue(forKey: key)?.resume(throwing: error) }
+    private func enqueue(key: CallKey, type: Pw_Rpc_Packet_PacketType, payload: Data) {
+        guard !stopped else { return }
+        outbound.append(Outbound(key: key, type: type, payload: payload))
+        guard writerTask == nil else { return }
+        writerTask = Task { await drainWrites() }
+    }
+
+    private func drainWrites() async {
+        while !stopped && !Task.isCancelled && !outbound.isEmpty {
+            let next = outbound.removeFirst()
+            if next.type == .request {
+                guard unaryWaiters[next.key] != nil || streamContinuations[next.key] != nil else { continue }
+                if streamContinuations[next.key] != nil { sentStreams.insert(next.key) }
+            }
+            do { try await sendRequest(key: next.key, type: next.type, payload: next.payload) }
+            catch {
+                unaryWaiters.removeValue(forKey: next.key)?.resume(throwing: error)
+                streamContinuations.removeValue(forKey: next.key)?.finish(throwing: error)
+                sentStreams.remove(next.key)
+            }
+        }
+        writerTask = nil
     }
 
     private func cancelUnaryWaiter(_ key: CallKey) {
@@ -111,7 +139,7 @@ public actor RpcConnection {
         path: RpcPath,
         request: some Message
     ) async throws -> AsyncThrowingStream<Data, Error> {
-        try await assertStarted()
+        try assertStarted()
         let callID = allocateCallID()
         let key = CallKey(
             channelID: channel,
@@ -121,30 +149,19 @@ public actor RpcConnection {
         )
         log.debug("→ serverStream \(path.method, privacy: .public) ch=\(channel) callID=\(callID)")
 
+        let payload = try request.serializedData()
         return AsyncThrowingStream<Data, Error> { continuation in
             streamContinuations[key] = continuation
             continuation.onTermination = { [weak self] _ in
-                guard let self else { return }
-                Task { await self.cancelStream(key: key) }
+                Task { await self?.cancelStream(key: key) }
             }
-            Task {
-                do {
-                    try await self.sendRequest(
-                        key: key,
-                        type: .request,
-                        payload: try request.serializedData()
-                    )
-                } catch {
-                    continuation.finish(throwing: error)
-                    self.streamContinuations.removeValue(forKey: key)
-                }
-            }
+            enqueue(key: key, type: .request, payload: payload)
         }
     }
 
     // MARK: - Internals
 
-    private func assertStarted() async throws {
+    private func assertStarted() throws {
         guard readerTask != nil, !stopped else { throw RpcError.notStarted }
     }
 
@@ -182,8 +199,8 @@ public actor RpcConnection {
     private func cancelStream(key: CallKey) {
         guard streamContinuations.removeValue(forKey: key) != nil else { return }
         log.debug("cancelStream callID=\(key.callID)")
-        Task {
-            try? await sendRequest(key: key, type: .clientStreamEnd, payload: Data())
+        if sentStreams.remove(key) != nil {
+            enqueue(key: key, type: .clientStreamEnd, payload: Data())
         }
     }
 
@@ -192,7 +209,7 @@ public actor RpcConnection {
         for await chunk in stream {
             if Task.isCancelled || stopped { break }
             decoder.process(chunk) { frame in
-                Task { await self.handleFrame(frame) }
+                self.handleFrame(frame)
             } onError: { err in
                 // HDLC errors are non-fatal; we resync at the next flag.
                 _ = err
@@ -201,7 +218,7 @@ public actor RpcConnection {
         closeAll()
     }
 
-    private func handleFrame(_ frame: HDLCFrame) async {
+    private func handleFrame(_ frame: HDLCFrame) {
         let packet: Pw_Rpc_Packet_RpcPacket
         do {
             packet = try Pw_Rpc_Packet_RpcPacket(serializedBytes: frame.data)
@@ -211,7 +228,7 @@ public actor RpcConnection {
 
         // Packets whose callID pre-dates this session are buffered leftovers
         // from the previous RFCOMM connection (the firmware sends a final
-        // response when it closes a subscription). Silently drop them — they
+        // response when it closes a subscription). Silently drop them: they
         // can never match an outstanding waiter and logging them as warnings
         // produces confusing noise in the Console.
         if packet.callID < sessionStartCallID {
@@ -237,6 +254,7 @@ public actor RpcConnection {
                     cont.resume(throwing: RpcError.serverError(status: packet.status))
                 }
             } else if let stream = streamContinuations.removeValue(forKey: key) {
+                sentStreams.remove(key)
                 // RESPONSE on a server-streaming call signals end-of-stream.
                 if packet.status == 0 {
                     log.debug("← stream-end callID=\(packet.callID) ok")
@@ -246,7 +264,7 @@ public actor RpcConnection {
                     stream.finish(throwing: RpcError.streamEnded(status: packet.status))
                 }
             } else {
-                log.warning("← response callID=\(packet.callID) status=\(packet.status) — no waiter")
+                log.warning("← response callID=\(packet.callID) status=\(packet.status): no waiter")
             }
 
         case .serverStream:
@@ -254,7 +272,7 @@ public actor RpcConnection {
                 log.debug("← serverStream callID=\(packet.callID) bytes=\(packet.payload.count)")
                 stream.yield(packet.payload)
             } else {
-                log.warning("← serverStream callID=\(packet.callID) — no continuation (leaked stream?)")
+                log.warning("← serverStream callID=\(packet.callID): no continuation (leaked stream?)")
             }
 
         case .serverError:
@@ -262,6 +280,7 @@ public actor RpcConnection {
             if let cont = unaryWaiters.removeValue(forKey: key) {
                 cont.resume(throwing: RpcError.serverError(status: packet.status))
             } else if let stream = streamContinuations.removeValue(forKey: key) {
+                sentStreams.remove(key)
                 stream.finish(throwing: RpcError.serverError(status: packet.status))
             }
 
@@ -272,6 +291,8 @@ public actor RpcConnection {
     }
 
     private func closeAll() {
+        stopped = true
+        writerTask?.cancel(); writerTask = nil; outbound.removeAll(); sentStreams.removeAll()
         log.debug("closeAll: draining \(self.unaryWaiters.count) waiters, \(self.streamContinuations.count) streams")
         for (_, c) in unaryWaiters { c.resume(throwing: RpcError.transportClosed) }
         unaryWaiters.removeAll()

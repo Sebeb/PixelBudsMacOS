@@ -12,8 +12,8 @@ public actor GoogleProvider: ManufacturerProvider {
     private var service: MaestroService?
     private var ringing: GFPSRinging?
     private var tasks: [Task<Void, Never>] = []
-    private var hydrating = false
-    private var hydrationRequested = false
+    private var hydration: GoogleHydration?
+    private var gestureControl: MaestroPw_GestureControl?
     private var statusRevision: UInt64 = 0
     public init() {}
 
@@ -39,8 +39,11 @@ public actor GoogleProvider: ManufacturerProvider {
                 components: profile.components.map { .init(id: $0.id) },
                 features: profile.features.map { .init(id: $0.id) })
             applyRuntime(runtime)
+            GoogleFeatureAvailability.apply(to: &snapshot!)
             tasks.append(Task { await self.runStreams(context: request.context, service: service) })
-            tasks.append(Task { await self.hydrate(context: request.context) })
+            let hydration = GoogleHydration { await self.hydrate(context: request.context) }
+            self.hydration = hydration
+            await hydration.request()
             tasks.append(Task { await self.openFind(context: request.context, transport: transport) })
             return snapshot!
         } catch {
@@ -52,18 +55,23 @@ public actor GoogleProvider: ManufacturerProvider {
 
     public func close(_ context: SessionContext) async {
         guard snapshot?.context == context || client?.context == context else { return }
-        snapshot = nil; client = nil; service = nil
+        snapshot = nil; client = nil; service = nil; gestureControl = nil
         let tasks = self.tasks; self.tasks.removeAll()
+        let hydration = self.hydration; self.hydration = nil
+        let ringing = self.ringing; self.ringing = nil
+        let connection = self.connection; self.connection = nil
+        let transport = self.transport; self.transport = nil
         tasks.forEach { $0.cancel() }
-        await ringing?.close(); ringing = nil
-        await connection?.stop(); connection = nil
-        await transport?.close(); transport = nil
+        await ringing?.close()
+        await connection?.stop()
+        await transport?.close()
+        await hydration?.stop()
         for task in tasks { await task.value }
-        hydrating = false
     }
     private func current(_ context: SessionContext) -> Bool { snapshot?.context == context && !Task.isCancelled }
     private func publish() async {
         guard var value = snapshot, let client else { return }
+        GoogleFeatureAvailability.apply(to: &value)
         value.revision += 1; snapshot = value
         try? await client.publish(value)
     }
@@ -92,14 +100,15 @@ public actor GoogleProvider: ManufacturerProvider {
                     let stream = try await service.subscribeToSettingsChanges()
                     for try await setting in stream {
                         guard await self.current(context) else { return }
-                        await self.setting(setting)
+                        await self.setting(setting, context: context)
                     }
                     throw RpcError.transportClosed
                 }
                 group.addTask {
+                    var heartbeat = SessionHeartbeat()
                     while !Task.isCancelled {
                         try await Task.sleep(for: .seconds(15))
-                        _ = try await googleDeadline { try await service.getSoftwareInfo() }
+                        try await heartbeat.check { _ = try await googleDeadline { try await service.getSoftwareInfo() } }
                     }
                 }
                 defer { group.cancelAll() }
@@ -112,7 +121,7 @@ public actor GoogleProvider: ManufacturerProvider {
         applyRuntime(runtime)
         await publish()
         if docked, snapshot?.components.contains(where: { $0.id != "case" && $0.placement == .undocked }) == true {
-            tasks.append(Task { await self.hydrate(context: context) })
+            if current(context) { await hydration?.request() }
         }
     }
     private func applyRuntime(_ runtime: MaestroPw_RuntimeInfo) {
@@ -155,9 +164,12 @@ public actor GoogleProvider: ManufacturerProvider {
             var parser = GFPSModelIDParser()
             for await bytes in wire.inbound {
                 guard current(context) else { return }
-                for id in parser.receive(bytes) { snapshot?.artworkVariantID = String(id); put(GoogleProfiles.identity, .text(String(id))) }
+                var identityChanged = false
+                for id in parser.receive(bytes) where snapshot?.artworkVariantID != String(id) {
+                    snapshot?.artworkVariantID = String(id); put(GoogleProfiles.identity, .text(String(id))); identityChanged = true
+                }
                 await ringing.receive(bytes)
-                await publish()
+                if identityChanged, current(context) { await publish() }
             }
             await ringing.close()
         } catch {
@@ -166,14 +178,14 @@ public actor GoogleProvider: ManufacturerProvider {
             await publish()
         }
     }
-    private func setting(_ setting: MaestroPw_SettingValue) async {
-        guard let kind = setting.valueOneof else { return }
+    private func setting(_ setting: MaestroPw_SettingValue, context: SessionContext) async {
+        guard current(context), let kind = setting.valueOneof else { return }
         switch kind {
         case .currentAncrState(let v): put(CommonFeature.noiseControl, Self.noise(v))
         case .speechDetection(let v): put(CommonFeature.conversationDetection, .boolean(v))
         case .multipointEnable(let v): put(CommonFeature.multipoint, .boolean(v))
         case .gestureEnable(let v): put(CommonFeature.touchControls, .boolean(v))
-        case .gestureControl(let v): put(CommonFeature.gestures, Self.gestures(v))
+        case .gestureControl(let v): gestureControl = v; put(CommonFeature.gestures, Self.gestures(v))
         case .ancrGestureLoop(let v): put(CommonFeature.noiseCycle, Self.cycle(v))
         case .ohdEnable(let v): put(CommonFeature.wearingDetection, .boolean(v))
         case .volumeEqEnable(let v): put(CommonFeature.volumeEQ, .boolean(v))
@@ -201,30 +213,16 @@ public actor GoogleProvider: ManufacturerProvider {
     static func cycle(_ value: MaestroPw_AncrGestureLoop) -> FeatureValue {
         .choices([(value.active, "cancellation"), (value.off, "off"), (value.aware, "transparency"), (value.adaptive, "adaptive")].filter { $0.0 }.map { $0.1 })
     }
-    static func gestures(_ value: MaestroPw_GestureControl) -> FeatureValue {
-        func action(_ value: MaestroPw_RegularActionTarget) -> String {
-            switch value {
-            case .actionTargetAncControl: return "noiseControl"
-            case .actionTargetAssistantQuery: return "assistant"
-            default: return "unknown"
-            }
-        }
-        return .assignments(["left": action(value.left.type.value), "right": action(value.right.type.value)])
-    }
+    static func gestures(_ value: MaestroPw_GestureControl) -> FeatureValue { GoogleGestures.value(value) }
     static func balance(_ raw: Int32) -> Double { raw % 2 == 0 ? -Double(raw / 2) : Double((raw + 1) / 2) }
 
     private func hydrate(context: SessionContext) async {
         guard current(context), let service else { return }
-        if hydrating { hydrationRequested = true; return }
-        hydrating = true
-        defer { hydrating = false }
-        repeat {
-        hydrationRequested = false
         await fill(CommonFeature.noiseControl, context: context) { let v = try await service.getAncState(); return Self.noise(v) }
         await fill(CommonFeature.conversationDetection, context: context) { let v = try await service.getSpeechDetection(); return .boolean(v) }
         await fill(CommonFeature.multipoint, context: context) { let v = try await service.getMultipointEnabled(); return .boolean(v) }
         await fill(CommonFeature.touchControls, context: context) { let v = try await service.getGestureEnabled(); return .boolean(v) }
-        await fill(CommonFeature.gestures, context: context) { let v = try await service.getGestureControl(); return Self.gestures(v) }
+        await fillGestures(context: context, service: service)
         await fill(CommonFeature.noiseCycle, context: context) { let v = try await service.getAncrGestureLoop(); return Self.cycle(v) }
         await fill(CommonFeature.wearingDetection, context: context) { let v = try await service.getOnHeadDetection(); return .boolean(v) }
         await fill(CommonFeature.volumeEQ, context: context) { let v = try await service.getVolumeEqEnabled(); return .boolean(v) }
@@ -242,7 +240,14 @@ public actor GoogleProvider: ManufacturerProvider {
             }
             await publish()
         }
-        } while hydrationRequested && current(context)
+    }
+    private func fillGestures(context: SessionContext, service: MaestroService) async {
+        guard current(context), let before = snapshot?.features.first(where: { $0.id == CommonFeature.gestures }), before.value == nil else { return }
+        guard let raw = try? await googleDeadline(3, operation: { try await service.getGestureControl() }),
+              current(context), snapshot?.features.first(where: { $0.id == CommonFeature.gestures })?.revision == before.revision else { return }
+        gestureControl = raw
+        put(CommonFeature.gestures, Self.gestures(raw))
+        await publish()
     }
     private func fill(_ id: String, context: SessionContext, read: @escaping @Sendable () async throws -> FeatureValue?) async {
         guard current(context), let before = snapshot?.features.first(where: { $0.id == id }), before.value == nil else { return }
@@ -256,7 +261,7 @@ public actor GoogleProvider: ManufacturerProvider {
         guard current(context), let service else { throw IPCError.staleSession }
         switch operation {
         case .refresh:
-            await hydrate(context: context)
+            await hydration?.request()
             return CommandResult(status: .accepted)
         case .find(let ids, let active):
             guard let ringing, ids.allSatisfy({ ["left", "right"].contains($0) }) else {
@@ -271,6 +276,9 @@ public actor GoogleProvider: ManufacturerProvider {
         case .set(let id, let value):
             guard let descriptor = snapshot?.profile.features.first(where: { $0.id == id }), descriptor.access != .readOnly else {
                 return CommandResult(status: .rejected, message: "Setting is read-only or unsupported")
+            }
+            if let reason = GoogleFeatureAvailability.blockingReason(for: id, features: snapshot?.features ?? []) {
+                return CommandResult(status: .rejected, message: reason)
             }
             let startingRevision = snapshot?.features.first { $0.id == id }?.revision
             do {
@@ -289,7 +297,12 @@ public actor GoogleProvider: ManufacturerProvider {
                     if id == CommonFeature.equalizer, case .choice(let presetID) = value,
                        let preset = GoogleProfiles.presets.first(where: { $0.0 == presetID }) {
                         put(id, .equalizer(Dictionary(uniqueKeysWithValues: zip(GoogleProfiles.bandIDs, preset.2))))
-                    } else { put(id, value) }
+                    } else {
+                        if id == CommonFeature.gestures, case .assignments(let assignments) = value {
+                            gestureControl = try GoogleGestures.updating(assignments, current: gestureControl ?? MaestroPw_GestureControl())
+                        }
+                        put(id, value)
+                    }
                 }
                 await publish()
                 return CommandResult(status: .confirmed)
@@ -336,10 +349,7 @@ public actor GoogleProvider: ManufacturerProvider {
             loop.aware = modes.contains("transparency"); loop.adaptive = modes.contains("adaptive")
             try await service.setAncrGestureLoop(loop)
         case (CommonFeature.gestures, .assignments(let assignments)):
-            guard assignments.count == 2, ["left", "right"].allSatisfy({ ["noiseControl", "assistant"].contains(assignments[$0] ?? "") }) else { throw IPCError.remote("Unsupported gesture") }
-            var control = MaestroPw_GestureControl()
-            control.left.type.value = assignments["left"] == "noiseControl" ? .actionTargetAncControl : .actionTargetAssistantQuery
-            control.right.type.value = assignments["right"] == "noiseControl" ? .actionTargetAncControl : .actionTargetAssistantQuery
+            let control = try GoogleGestures.updating(assignments, current: gestureControl ?? MaestroPw_GestureControl())
             try await service.setGestureControl(control)
         case (CommonFeature.equalizer, .choice(let preset)):
             guard let preset = GoogleProfiles.presets.first(where: { $0.0 == preset }) else { throw IPCError.remote("Unknown preset") }
