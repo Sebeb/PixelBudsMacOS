@@ -58,10 +58,10 @@ final class StatusPopup: NSObject, NSWindowDelegate {
         guard let anchor else { return }
         // Popup selection must outlive AppKit's temporary pressed highlight.
         anchor.wantsLayer = true
-        anchor.layer?.cornerRadius = 5
+        anchor.layer?.cornerRadius = anchor.bounds.height / 2
         anchor.effectiveAppearance.performAsCurrentDrawingAppearance {
             anchor.layer?.backgroundColor = isShown
-                ? NSColor.unemphasizedSelectedContentBackgroundColor.cgColor : nil
+                ? NSColor.unemphasizedSelectedContentBackgroundColor.withAlphaComponent(0.92).cgColor : nil
         }
     }
 
