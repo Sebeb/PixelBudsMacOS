@@ -197,6 +197,23 @@ public struct FeatureDescriptor: Codable, Equatable, Sendable {
         self.minimumSelections = minimumSelections
         self.requiresFeatures = requiresFeatures
     }
+    private enum CodingKeys: String, CodingKey { case id, name, verification, access, editor, choices, range, noiseModes, eqBands, gestures, componentIDs, minimumSelections, requiresFeatures }
+    public init(from decoder: Decoder) throws {
+        let fields = try decoder.container(keyedBy: CodingKeys.self)
+        id = try fields.decode(String.self, forKey: .id)
+        name = try fields.decode(String.self, forKey: .name)
+        verification = try fields.decode(Verification.self, forKey: .verification)
+        access = try fields.decode(FeatureAccess.self, forKey: .access)
+        editor = try fields.decode(FeatureEditor.self, forKey: .editor)
+        choices = try fields.decodeIfPresent([ChoiceDescriptor].self, forKey: .choices) ?? []
+        range = try fields.decodeIfPresent(NumericRange.self, forKey: .range)
+        noiseModes = try fields.decodeIfPresent([NoiseModeDescriptor].self, forKey: .noiseModes) ?? []
+        eqBands = try fields.decodeIfPresent([EQBandDescriptor].self, forKey: .eqBands) ?? []
+        gestures = try fields.decodeIfPresent([GestureDescriptor].self, forKey: .gestures) ?? []
+        componentIDs = try fields.decodeIfPresent([String].self, forKey: .componentIDs) ?? []
+        minimumSelections = try fields.decodeIfPresent(Int.self, forKey: .minimumSelections)
+        requiresFeatures = try fields.decodeIfPresent([String].self, forKey: .requiresFeatures) ?? []
+    }
 }
 
 public struct ComponentArtwork: Codable, Equatable, Sendable {
@@ -257,7 +274,7 @@ public struct ModelProfile: Codable, Equatable, Sendable {
         verification = try fields.decode(Verification.self, forKey: .verification)
         components = try fields.decode([ComponentDescriptor].self, forKey: .components)
         features = try fields.decode([FeatureDescriptor].self, forKey: .features)
-        inputs = try fields.decode([InputDescriptor].self, forKey: .inputs)
+        inputs = try fields.decodeIfPresent([InputDescriptor].self, forKey: .inputs) ?? []
         menuBarArtwork = try fields.decodeIfPresent(ArtworkReference.self, forKey: .menuBarArtwork)
         popupArtwork = try fields.decodeIfPresent(ArtworkReference.self, forKey: .popupArtwork)
         artworkVariants = try fields.decodeIfPresent([ArtworkVariant].self, forKey: .artworkVariants) ?? []

@@ -22,12 +22,12 @@ struct DeveloperDeviceCatalogView: View {
         return HStack(spacing: 10) {
             if components.isEmpty {
                 ProviderArtworkView(reference: popup ? row.profile.popupArtwork : row.profile.menuBarArtwork,
-                                    bundleURL: row.bundleURL, size: popup ? 40 : 18)
+                                    bundle: row.bundle, size: popup ? 40 : 18)
             } else {
                 ForEach(components, id: \.id) { component in
                     VStack(spacing: 2) {
                         ProviderArtworkView(reference: popup ? component.popupArtwork : component.menuBarArtwork,
-                                            bundleURL: row.bundleURL, size: popup ? 40 : 18)
+                                            bundle: row.bundle, size: popup ? 40 : 18)
                         Text(component.name).font(.system(size: 9)).lineLimit(1)
                     }.accessibilityElement(children: .combine)
                 }

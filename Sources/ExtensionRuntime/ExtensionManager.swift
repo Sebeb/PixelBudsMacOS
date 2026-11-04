@@ -8,7 +8,33 @@ public struct ExtensionRecord: Codable, Equatable, Sendable {
     public var highestVersion: ExtensionVersion
     public var enabled: Bool
     public var removed: Bool
+    /// Display metadata only. Execution always requires fresh bundle validation.
+    public var lastKnownManifest: ExtensionManifest? = nil
 }
+extension ExtensionRecord {
+    private enum CodingKeys: String, CodingKey { case id, activeVersion, previousVersion, highestVersion, enabled, removed, lastKnownManifest }
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decode(String.self, forKey: .id)
+        activeVersion = try values.decodeIfPresent(ExtensionVersion.self, forKey: .activeVersion)
+        previousVersion = try values.decodeIfPresent(ExtensionVersion.self, forKey: .previousVersion)
+        highestVersion = try values.decode(ExtensionVersion.self, forKey: .highestVersion)
+        enabled = try values.decode(Bool.self, forKey: .enabled)
+        removed = try values.decode(Bool.self, forKey: .removed)
+        // Future display vocabulary must not prevent repair of the installed record.
+        lastKnownManifest = try? values.decodeIfPresent(ExtensionManifest.self, forKey: .lastKnownManifest)
+    }
+}
+
+public enum ExtensionInspectionIssue: String, Sendable {
+    case missing, incompatible, untrusted, invalid
+}
+public struct ExtensionInspection: Sendable {
+    public let record: ExtensionRecord
+    public let bundle: ValidatedBundle?
+    public let issue: ExtensionInspectionIssue?
+}
+
 private struct Registry: Codable { var schemaVersion = 1; var records: [String: ExtensionRecord] = [:] }
 private struct InstallJournal: Codable { let extensionID: String; let version: ExtensionVersion }
 private struct UninstallJournal: Codable { let extensionID: String; let stagedName: String }
@@ -76,29 +102,67 @@ public actor ExtensionManager {
         guard record.enabled else { throw InstallationError.disabled }
         return try verifiedBundle(id: id, version: version)
     }
-    public func installedBundles() throws -> [ValidatedBundle] {
-        try registry.records.values.filter { !$0.removed }.sorted { $0.id < $1.id }.compactMap { record in
-            guard let version = record.activeVersion else { return nil }
-            return try verifiedBundle(id: record.id, version: version)
+    public func inspections() -> [ExtensionInspection] {
+        records().map { record in
+            guard !record.removed, let version = record.activeVersion else {
+                return ExtensionInspection(record: record, bundle: nil, issue: nil)
+            }
+            do {
+                return ExtensionInspection(record: record, bundle: try verifiedBundle(id: record.id, version: version), issue: nil)
+            } catch {
+                let issue: ExtensionInspectionIssue
+                if error is CompatibilityError { issue = .incompatible }
+                else if let failure = error as? InstallationError,
+                        [.signatureRejected, .untrustedPublisher, .developerPathDenied].contains(failure) { issue = .untrusted }
+                else if let path = try? bundleURL(id: record.id, version: version),
+                        !FileManager.default.fileExists(atPath: path.path) { issue = .missing }
+                else { issue = .invalid }
+                return ExtensionInspection(record: record, bundle: nil, issue: issue)
+            }
         }
+    }
+    public func installedBundles() throws -> [ValidatedBundle] {
+        inspections().compactMap(\.bundle)
     }
     public func installedProfiles() throws -> [ModelProfile] {
         try installedBundles().flatMap { $0.manifest.models }
+    }
+    public func validatePackage(from source: URL, expectedManifest: ExtensionManifest? = nil) throws -> ValidatedBundle {
+        let bundle = try BundleValidator.validate(source, compatibility: compatibility)
+        try trust.verify(bundle)
+        if let expectedManifest, bundle.manifest != expectedManifest {
+            throw InstallationError.invalidBundle("Package does not match selected metadata")
+        }
+        return bundle
     }
     /// Explicit local package install/update. No remote download or unsigned feed is implied.
     @discardableResult
     public func install(from source: URL, healthCheck: HealthCheck? = nil) async throws -> ExtensionRecord {
         try await performInstall(from: source, expected: nil, healthCheck: healthCheck)
     }
-    private func performInstall(from source: URL, expected: CatalogRelease?, healthCheck: HealthCheck?) async throws -> ExtensionRecord {
+    @discardableResult
+    public func install(from source: URL, expectedManifest: ExtensionManifest?,
+                        prepareActivation: (@Sendable (ExtensionManifest) async throws -> Void)? = nil,
+                        healthCheck: HealthCheck? = nil) async throws -> ExtensionRecord {
+        try await performInstall(from: source, expected: nil, expectedManifest: expectedManifest, prepareActivation: prepareActivation, healthCheck: healthCheck)
+    }
+    private func performInstall(from source: URL, expected: CatalogRelease?, expectedManifest: ExtensionManifest? = nil,
+                                prepareActivation: (@Sendable (ExtensionManifest) async throws -> Void)? = nil, healthCheck: HealthCheck?) async throws -> ExtensionRecord {
         guard !mutating else { throw InstallationError.transactionInProgress }
         mutating = true; defer { mutating = false }
         let original = try BundleValidator.validate(source, compatibility: compatibility)
         try trust.verify(original)
         let manifest = original.manifest
+        if let expectedManifest, manifest != expectedManifest { throw InstallationError.invalidBundle("Package does not match selected metadata") }
         if let previous = registry.records[manifest.id], manifest.version < previous.highestVersion { throw InstallationError.downgradeDenied }
         let destination = try bundleURL(id: manifest.id, version: manifest.version)
-        guard !FileManager.default.fileExists(atPath: destination.path) else { throw InstallationError.alreadyInstalled }
+        let old = registry.records[manifest.id]
+        let retained = old?.removed == false
+            && (old?.activeVersion == manifest.version || old?.previousVersion == manifest.version)
+        if retained {
+            _ = try verifiedBundle(id: manifest.id, version: manifest.version)
+            if old?.activeVersion == manifest.version { throw InstallationError.alreadyInstalled }
+        }
         let stage = root.appendingPathComponent(".staging/" + UUID().uuidString)
         try FileManager.default.createDirectory(at: stage, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: stage) }
@@ -112,28 +176,45 @@ public actor ExtensionManager {
                 throw InstallationError.signatureRejected
             }
         }
+        let digest = try BundleDigest.sha256(stagedURL)
+        if retained, try BundleDigest.sha256(destination) != digest {
+            throw InstallationError.invalidBundle("Retained version differs from selected package")
+        }
+        try await prepareActivation?(manifest)
+        // Bind activation to the already inspected copy, including after a suspending callback.
+        let prepared = try BundleValidator.validate(stagedURL, compatibility: compatibility)
+        try trust.verify(prepared)
+        guard prepared.manifest == manifest, try BundleDigest.sha256(stagedURL) == digest else {
+            throw InstallationError.invalidBundle("Staged package changed before activation")
+        }
         let journal = root.appendingPathComponent("ExtensionRegistry/journal.json")
-        try JSONEncoder().encode(InstallJournal(extensionID: manifest.id, version: manifest.version)).write(to: journal, options: .atomic)
         let versionDirectory = destination.deletingLastPathComponent()
-        try FileManager.default.createDirectory(at: versionDirectory, withIntermediateDirectories: true)
-        try FileManager.default.moveItem(at: stagedURL, to: destination)
+        if !retained {
+            // Only unreferenced leftovers are disposable. Retained rollback versions are never replaced.
+            if FileManager.default.fileExists(atPath: versionDirectory.path) { try FileManager.default.removeItem(at: versionDirectory) }
+            try JSONEncoder().encode(InstallJournal(extensionID: manifest.id, version: manifest.version)).write(to: journal, options: .atomic)
+            try FileManager.default.createDirectory(at: versionDirectory, withIntermediateDirectories: true)
+            try FileManager.default.moveItem(at: stagedURL, to: destination)
+        }
         do {
             let installed = try verifiedBundle(id: manifest.id, version: manifest.version)
+            guard installed.manifest == manifest, try BundleDigest.sha256(destination) == digest else {
+                throw InstallationError.invalidBundle("Installed package changed before activation")
+            }
             if let healthCheck { try await healthCheck(installed) }
             else {
                 let process = try await ExtensionProcess.launch(executable: installed.executableURL, manifest: manifest, compatibility: compatibility)
                 await process.stop()
             }
-            let old = registry.records[manifest.id]
             let record = ExtensionRecord(id: manifest.id, activeVersion: manifest.version, previousVersion: old?.activeVersion,
                 highestVersion: max(old?.highestVersion ?? manifest.version, manifest.version),
-                enabled: old?.removed == false ? old!.enabled : true, removed: false)
+                enabled: old?.removed == false ? old!.enabled : true, removed: false, lastKnownManifest: manifest)
             var next = registry; next.records[manifest.id] = record
             try persist(next)
             try? FileManager.default.removeItem(at: journal)
             return record
         } catch {
-            try? FileManager.default.removeItem(at: versionDirectory)
+            if !retained { try? FileManager.default.removeItem(at: versionDirectory) }
             try? FileManager.default.removeItem(at: journal)
             throw error
         }
@@ -194,6 +275,7 @@ public actor ExtensionManager {
             await process.stop()
         }
         record.previousVersion = record.activeVersion; record.activeVersion = previous
+        record.lastKnownManifest = bundle.manifest
         var next = registry; next.records[id] = record; try persist(next)
     }
     /// Seed updates respect a user's persisted disable/remove decisions and newer installed versions.

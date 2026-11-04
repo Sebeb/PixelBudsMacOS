@@ -73,7 +73,7 @@ final class ExtensionManagementTests: XCTestCase {
         var changes = 0
         let model = ExtensionManagementModel(manager: manager, compatibility: compatibility, healthCheck: { _ in throw FixtureError.failed }, registryChanged: { changes += 1 })
         await model.rollback(id: "org.example.ui")
-        XCTAssertEqual(model.rows[0].manifest.version, .init(2, 0, 0))
+        XCTAssertEqual(model.rows[0].manifest?.version, .init(2, 0, 0))
         XCTAssertNotNil(model.errorMessage)
         XCTAssertEqual(changes, 1)
         let before = await manager.records()
@@ -123,8 +123,71 @@ final class ExtensionManagementTests: XCTestCase {
         XCTAssertEqual(model.deviceRows.filter { $0.matches("2.x") }.count, 2)
         XCTAssertEqual(model.deviceRows.filter { $0.matches("experimental") }.count, 2)
         XCTAssertFalse(model.canInstall(model.rows[0].available!))
-        XCTAssertNil(ProviderArtworkView.image(reference: .init(path: "missing.png", accessibilityLabel: "Missing"), bundleURL: root))
-        XCTAssertNil(ProviderArtworkView.image(reference: .init(path: "../escape", accessibilityLabel: "Escape"), bundleURL: root))
+        XCTAssertNil(ProviderArtworkView.image(reference: .init(path: "missing.png", accessibilityLabel: "Missing"), bundle: nil))
+        XCTAssertNil(ProviderArtworkView.image(reference: .init(path: "../escape", accessibilityLabel: "Escape"), bundle: nil))
+    }
+
+    func testBrokenProviderRemainsVisibleAndUninstallable() async throws {
+        let root = try root(); defer { try? FileManager.default.removeItem(at: root) }
+        let manager = try manager(root)
+        try await manager.install(from: package(root), healthCheck: { _ in })
+        let bundle = try await manager.activeBundle(id: manifest().id)
+        try FileManager.default.removeItem(at: bundle.url)
+        let model = ExtensionManagementModel(manager: manager, compatibility: compatibility)
+        await model.reload()
+        XCTAssertEqual(model.rows.count, 1)
+        XCTAssertEqual(model.rows[0].name, "Fixture Provider")
+        XCTAssertEqual(model.rows[0].status, "Needs repair")
+        XCTAssertTrue(model.rows[0].isInstalled)
+        await model.uninstall(id: manifest().id)
+        XCTAssertEqual(model.rows[0].status, "Removed")
+        XCTAssertNil(model.errorMessage)
+    }
+    func testRejectedImportDoesNotPrepareAndAvailableArtRequiresExactMetadata() async throws {
+        let root = try root(); defer { try? FileManager.default.removeItem(at: root) }
+        let manager = try manager(root), url = try package(root)
+        try await manager.install(from: url, healthCheck: { _ in })
+        var prepares = 0, changes = 0
+        let model = ExtensionManagementModel(manager: manager, compatibility: compatibility,
+            available: [.init(manifest: manifest(2), bundleURL: url)], healthCheck: { _ in }, prepareChange: { _ in prepares += 1 }, registryChanged: { changes += 1 })
+        await model.install(from: url)
+        XCTAssertEqual(prepares, 0)
+        XCTAssertEqual(changes, 0)
+        XCTAssertNotNil(model.errorMessage)
+        await model.reload()
+        XCTAssertTrue(model.deviceRows.filter { $0.version == .init(2, 0, 0) }.allSatisfy { $0.bundle == nil })
+        XCTAssertTrue(model.deviceRows.filter { $0.installed }.allSatisfy { $0.bundle != nil })
+    }
+    func testCatalogSortsVersionsNumericallyAndRestoreNamesTarget() async throws {
+        let root = try root(); defer { try? FileManager.default.removeItem(at: root) }
+        let manager = try manager(root)
+        try await manager.install(from: package(root), healthCheck: { _ in })
+        try await manager.install(from: package(root, version: 2), healthCheck: { _ in })
+        try await manager.rollback(id: manifest().id, healthCheck: { _ in })
+        let model = ExtensionManagementModel(manager: manager, compatibility: compatibility,
+            available: [.init(manifest: manifest(10), bundleURL: nil), .init(manifest: manifest(2), bundleURL: nil)])
+        await model.reload()
+        XCTAssertEqual(model.rows[0].restoreLabel, "Restore Version 2.0.0")
+        XCTAssertEqual(model.deviceRows.filter { $0.profile.id == "headset" }.map(\.version), [.init(1, 0, 0), .init(2, 0, 0), .init(10, 0, 0)])
+    }
+
+    func testArtworkRequiresValidatedMetadataAndContainedResourceDirectory() async throws {
+        let root = try root(); defer { try? FileManager.default.removeItem(at: root) }
+        let manager = try manager(root), url = try package(root)
+        let reference = ArtworkReference(path: "pixel.png", accessibilityLabel: "Fixture")
+        let pixel = Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=")!
+        try pixel.write(to: url.appendingPathComponent("Contents/Resources/pixel.png"))
+        var declared = manifest(); declared.models[0].popupArtwork = reference
+        try JSONEncoder().encode(declared).write(to: url.appendingPathComponent(BundleValidator.manifestPath))
+        let model = ExtensionManagementModel(manager: manager, compatibility: compatibility,
+            available: [.init(manifest: declared, bundleURL: url)])
+        await model.reload()
+        let validated = try XCTUnwrap(model.deviceRows.first?.bundle)
+        XCTAssertNotNil(ProviderArtworkView.image(reference: reference, bundle: validated))
+        let outside = root.appendingPathComponent("outsideResources")
+        try FileManager.default.moveItem(at: url.appendingPathComponent("Contents/Resources"), to: outside)
+        try FileManager.default.createSymbolicLink(at: url.appendingPathComponent("Contents/Resources"), withDestinationURL: outside)
+        XCTAssertNil(ProviderArtworkView.image(reference: reference, bundle: validated))
     }
 
     func testNativeCatalogAndManagementEvidence() async throws {
