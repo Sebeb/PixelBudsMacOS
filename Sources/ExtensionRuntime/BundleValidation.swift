@@ -52,7 +52,20 @@ public enum BundleValidator {
                     throw InstallationError.invalidBundle("Feature must be namespaced")
                 }
             }
-            let art = [model.menuBarArtwork, model.popupArtwork] + model.components.flatMap { [$0.menuBarArtwork, $0.popupArtwork] }
+            guard Set(model.artworkVariants.map(\.id)).count == model.artworkVariants.count,
+                  model.artworkVariants.allSatisfy({ !$0.id.isEmpty }) else {
+                throw InstallationError.invalidBundle("Invalid artwork variant IDs")
+            }
+            for variant in model.artworkVariants {
+                guard Set(variant.components.map(\.id)).count == variant.components.count,
+                      Set(variant.components.map(\.id)).isSubset(of: Set(model.components.map(\.id))) else {
+                    throw InstallationError.invalidBundle("Invalid variant components")
+                }
+            }
+            let variantArt = model.artworkVariants.flatMap { variant in
+                [variant.menuBarArtwork, variant.popupArtwork] + variant.components.flatMap { [$0.menuBarArtwork, $0.popupArtwork] }
+            }
+            let art = [model.menuBarArtwork, model.popupArtwork] + model.components.flatMap { [$0.menuBarArtwork, $0.popupArtwork] } + variantArt
             for reference in art.compactMap({ $0 }) {
                 let url = try contained(reference.path, in: bundle.appendingPathComponent("Contents/Resources"))
                 guard (try url.resourceValues(forKeys: [.isRegularFileKey])).isRegularFile == true else {
