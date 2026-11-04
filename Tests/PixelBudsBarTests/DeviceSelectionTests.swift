@@ -129,6 +129,38 @@ final class DeviceSelectionTests: XCTestCase {
         XCTAssertFalse(model.selection.acceptsChoice(oldChoice))
     }
 
+    func testProviderDisableAndRecoveryRetainTheExplicitPairedChoice() {
+        let store = defaults()
+        store.set(a.id, forKey: DeviceSelection.defaultsKey)
+        let identities = [DeviceIdentity(id: a.id, name: a.name, manufacturerID: "fixture", productID: "1"),
+                          DeviceIdentity(id: b.id, name: b.name, manufacturerID: "fixture", productID: "2")]
+        let providers = identities.enumerated().map { index, identity in
+            let profile = ModelProfile(id: "fixture.model\(index)", manufacturer: "Fixture", name: identity.name,
+                verification: .untested, components: [], features: [])
+            let manifest = ExtensionManifest(id: "fixture.provider\(index)", publisherID: "fixture", name: "Fixture",
+                version: .init(1, 0, 0), executable: "Fixture", models: [profile],
+                matchingRules: [.init(modelID: profile.id, manufacturerID: "fixture", productID: identity.productID)])
+            return InstalledProvider(manifest: manifest, executableURL: URL(fileURLWithPath: "/unused"), resourcesURL: URL(fileURLWithPath: "/unused"))
+        }
+        let devices = [a, b]
+        let model = BudsViewModel(defaults: store, waitForProviders: true, discoverDevices: { devices }, inventory: { identities })
+        XCTAssertTrue(model.pairedDevices.isEmpty)
+        model.replaceProviders(providers)
+        XCTAssertEqual(model.selectedDeviceID, a.id)
+        model.replaceProviders([providers[1]])
+        XCTAssertEqual(model.selectedDeviceID, b.id)
+        XCTAssertEqual(store.string(forKey: DeviceSelection.defaultsKey), a.id)
+        model.replaceProviders([])
+        XCTAssertNil(model.selectedDeviceID)
+        XCTAssertEqual(store.string(forKey: DeviceSelection.defaultsKey), a.id)
+        model.replaceProviders(providers)
+        XCTAssertEqual(model.selectedDeviceID, a.id)
+        model.selectDevice(b.id)
+        model.replaceProviders([providers[0]])
+        model.replaceProviders(providers)
+        XCTAssertEqual(model.selectedDeviceID, b.id)
+    }
+
     func testRemovingAllPairsClearsTargetAndFuturePairingIsSelected() {
         let store = defaults()
         store.set(a.id, forKey: DeviceSelection.defaultsKey)

@@ -178,15 +178,23 @@ final class BudsViewModel: ObservableObject {
     func refreshPairedDevices() {
         guard !waitForProviders || providerRegistryLoaded else { return }
         let inventory = providers.isEmpty ? [] : inventory()
-        let devices = discoverDevices().compactMap { paired -> PairedBuds? in
+        let paired = discoverDevices()
+        let devices = paired.compactMap { paired -> PairedBuds? in
             guard providerRegistryLoaded else { return paired }
             guard let identity = inventory.first(where: { $0.id == paired.id }),
                   let match = providers.compactMap({ provider in provider.manifest.matchingRules.first { $0.matches(identity) }.flatMap { rule in provider.manifest.models.first { $0.id == rule.modelID } } }).first else { return nil }
             return PairedBuds(id: paired.id, name: paired.name, model: PresentationModel(profile: match), connected: paired.connected)
         }
         if devices != pairedDevices { pairedDevices = devices }
+        let savedID = defaults.string(forKey: DeviceSelection.defaultsKey)
+        if providerRegistryLoaded, let savedID, savedID != selectedDeviceID, devices.contains(where: { $0.id == savedID }) {
+            changeTarget(savedID, persistSelection: false)
+            return
+        }
         guard !pairedDevices.contains(where: { $0.id == selectedDeviceID }) else { return }
-        changeTarget(DeviceSelection(devices: pairedDevices, savedID: defaults.string(forKey: DeviceSelection.defaultsKey)).deviceID)
+        let savedDeviceStillPaired = savedID.map { saved in paired.contains { $0.id == saved } } ?? false
+        changeTarget(DeviceSelection(devices: pairedDevices, savedID: savedID).deviceID,
+                     persistSelection: !savedDeviceStillPaired)
     }
 
     func selectDevice(_ id: String) {
@@ -194,8 +202,8 @@ final class BudsViewModel: ObservableObject {
         changeTarget(id)
     }
 
-    private func changeTarget(_ id: String?) {
-        defaults.set(id, forKey: DeviceSelection.defaultsKey)
+    private func changeTarget(_ id: String?, persistSelection: Bool = true) {
+        if persistSelection { defaults.set(id, forKey: DeviceSelection.defaultsKey) }
         guard id != selectedDeviceID else { return }
         selection.select(id)
         snapshot = nil
