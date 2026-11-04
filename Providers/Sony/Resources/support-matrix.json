@@ -1,0 +1,556 @@
+{
+  "capabilityDiscovery" : "Feature descriptors come from libmdr support-function discovery at session start; catalog rows carry none",
+  "commandResults" : "accepted on device ACK (delivery only), confirmed only when a later device report shows the value, timedOut without ACK",
+  "extensionID" : "com.kshmlg.extension.sony-headphones",
+  "features" : [
+    {
+      "id" : "common.noiseControl",
+      "implementation" : "experimental",
+      "libmdrFunction" : "MDR_FEATURE_NOISE_CANCELLING / AMBIENT_SOUND",
+      "notes" : "V1: on/off with level 255 NC, 0 wind reduction, 1 to 20 ambient. V2: mode"
+    },
+    {
+      "id" : "com.kshmlg.extension.sony-headphones.ambientLevel",
+      "implementation" : "experimental",
+      "libmdrFunction" : "MDR_FEATURE_AMBIENT_SOUND",
+      "notes" : "1 to 20, only while ambient is active"
+    },
+    {
+      "id" : "com.kshmlg.extension.sony-headphones.focusOnVoice",
+      "implementation" : "experimental",
+      "libmdrFunction" : "MDR_FEATURE_AMBIENT_SOUND"
+    },
+    {
+      "id" : "com.kshmlg.extension.sony-headphones.adaptiveAmbient",
+      "implementation" : "experimental",
+      "libmdrFunction" : "MDR_FEATURE_ADAPTIVE_AMBIENT_SOUND",
+      "notes" : "V2 only"
+    },
+    {
+      "id" : "common.conversationDetection",
+      "implementation" : "experimental",
+      "libmdrFunction" : "MDR_FEATURE_SPEAK_TO_CHAT"
+    },
+    {
+      "id" : "common.equalizer",
+      "implementation" : "experimental",
+      "libmdrFunction" : "MDR_FEATURE_EQUALIZER",
+      "notes" : "presets the device advertised"
+    },
+    {
+      "id" : "com.kshmlg.extension.sony-headphones.equalizerBands",
+      "implementation" : "experimental",
+      "libmdrFunction" : "MDR_FEATURE_EQUALIZER",
+      "notes" : "5 bands -10 to 10 or 10 bands -6 to 6"
+    },
+    {
+      "id" : "com.kshmlg.extension.sony-headphones.clearBass",
+      "implementation" : "experimental",
+      "libmdrFunction" : "MDR_FEATURE_EQUALIZER",
+      "notes" : "5-band devices only"
+    },
+    {
+      "id" : "com.kshmlg.extension.sony-headphones.dsee",
+      "implementation" : "experimental",
+      "libmdrFunction" : "MDR_FEATURE_DSEE"
+    },
+    {
+      "id" : "common.wearingDetection",
+      "implementation" : "experimental",
+      "libmdrFunction" : "MDR_FEATURE_AUTO_PAUSE",
+      "notes" : "pause when removed"
+    },
+    {
+      "id" : "com.kshmlg.extension.sony-headphones.voiceGuidance",
+      "implementation" : "experimental",
+      "libmdrFunction" : "MDR_FEATURE_VOICE_GUIDANCE"
+    }
+  ],
+  "library" : {
+    "fmt" : "fmtlib/fmt 12.1.0 (MIT)",
+    "libmdr" : "mos9527/SonyHeadphonesClient fd8e79087a10b568f98d620a73daae1316161618 (MIT, C ABI 9)",
+    "notices" : "Contents/Resources/Licenses"
+  },
+  "models" : [
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "code" : "WH-1000XM2",
+      "eligible" : true,
+      "group" : "1000X",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental, only when the device exposes an MDR V1 or V2 service",
+      "profileID" : "sony.wh-1000xm2",
+      "topology" : "headset",
+      "upstreamEvidence" : "none"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "code" : "WH-1000XM3",
+      "eligible" : true,
+      "group" : "1000X",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental, only when the device exposes an MDR V1 or V2 service",
+      "profileID" : "sony.wh-1000xm3",
+      "topology" : "headset",
+      "upstreamEvidence" : "upstream replay capture in SonyHeadphonesClient tests/, replayed through this extension",
+      "upstreamFamily" : "V1",
+      "upstreamProtocol" : "0x4010"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "code" : "WH-1000XM4",
+      "eligible" : true,
+      "group" : "1000X",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental, only when the device exposes an MDR V1 or V2 service",
+      "profileID" : "sony.wh-1000xm4",
+      "topology" : "headset",
+      "upstreamEvidence" : "upstream user or maintainer report (SonyHeadphonesClient README / docs/device-support)"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "code" : "WH-1000XM4C",
+      "eligible" : true,
+      "group" : "1000X",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental, only when the device exposes an MDR V1 or V2 service",
+      "profileID" : "sony.wh-1000xm4c",
+      "topology" : "headset",
+      "upstreamEvidence" : "none"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "code" : "WH-1000XM5",
+      "eligible" : true,
+      "group" : "1000X",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental, only when the device exposes an MDR V1 or V2 service",
+      "profileID" : "sony.wh-1000xm5",
+      "topology" : "headset",
+      "upstreamEvidence" : "upstream user or maintainer report (SonyHeadphonesClient README / docs/device-support)"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "code" : "WH-1000XM6",
+      "eligible" : true,
+      "group" : "1000X",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental, only when the device exposes an MDR V1 or V2 service",
+      "profileID" : "sony.wh-1000xm6",
+      "topology" : "headset",
+      "upstreamEvidence" : "upstream user or maintainer report (SonyHeadphonesClient README / docs/device-support)"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "code" : "WH-1000XX",
+      "eligible" : true,
+      "group" : "1000X",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental, only when the device exposes an MDR V1 or V2 service",
+      "productName" : "1000X THE COLLEXION",
+      "profileID" : "sony.wh-1000xx",
+      "topology" : "headset",
+      "upstreamEvidence" : "none"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "code" : "WF-1000X",
+      "eligible" : true,
+      "group" : "1000X",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental, only when the device exposes an MDR V1 or V2 service",
+      "profileID" : "sony.wf-1000x",
+      "topology" : "earbuds with case",
+      "upstreamEvidence" : "none"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "code" : "WF-1000XM3",
+      "eligible" : true,
+      "group" : "1000X",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental, only when the device exposes an MDR V1 or V2 service",
+      "profileID" : "sony.wf-1000xm3",
+      "topology" : "earbuds with case",
+      "upstreamEvidence" : "none"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "code" : "WF-1000XM4",
+      "eligible" : true,
+      "group" : "1000X",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental, only when the device exposes an MDR V1 or V2 service",
+      "profileID" : "sony.wf-1000xm4",
+      "topology" : "earbuds with case",
+      "upstreamEvidence" : "none"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "code" : "WF-1000XM5",
+      "eligible" : true,
+      "group" : "1000X",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental, only when the device exposes an MDR V1 or V2 service",
+      "profileID" : "sony.wf-1000xm5",
+      "topology" : "earbuds with case",
+      "upstreamEvidence" : "upstream capture (initialization incomplete in replay) and maintainer support",
+      "upstreamFamily" : "V2"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "code" : "WF-1000XM6",
+      "eligible" : true,
+      "group" : "1000X",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental, only when the device exposes an MDR V1 or V2 service",
+      "profileID" : "sony.wf-1000xm6",
+      "topology" : "earbuds with case",
+      "upstreamEvidence" : "upstream user or maintainer report (SonyHeadphonesClient README / docs/device-support)"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "code" : "WF-L900",
+      "eligible" : true,
+      "group" : "LinkBuds",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental, only when the device exposes an MDR V1 or V2 service",
+      "productName" : "LinkBuds",
+      "profileID" : "sony.wf-l900",
+      "topology" : "earbuds with case",
+      "upstreamEvidence" : "none"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "code" : "WF-L900UC",
+      "eligible" : true,
+      "group" : "LinkBuds",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental, only when the device exposes an MDR V1 or V2 service",
+      "productName" : "LinkBuds UC",
+      "profileID" : "sony.wf-l900uc",
+      "topology" : "earbuds with case",
+      "upstreamEvidence" : "none"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "code" : "WF-L910",
+      "eligible" : true,
+      "group" : "LinkBuds",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental, only when the device exposes an MDR V1 or V2 service",
+      "productName" : "LinkBuds Open",
+      "profileID" : "sony.wf-l910",
+      "topology" : "earbuds with case",
+      "upstreamEvidence" : "upstream user or maintainer report (SonyHeadphonesClient README / docs/device-support)"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "code" : "WF-LC900",
+      "eligible" : true,
+      "group" : "LinkBuds",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental, only when the device exposes an MDR V1 or V2 service",
+      "productName" : "LinkBuds Clip",
+      "profileID" : "sony.wf-lc900",
+      "topology" : "earbuds with case",
+      "upstreamEvidence" : "upstream replay capture in SonyHeadphonesClient tests/, replayed through this extension",
+      "upstreamFamily" : "V2",
+      "upstreamProtocol" : "0x03003015"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "code" : "WF-LS900N",
+      "eligible" : true,
+      "group" : "LinkBuds",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental, only when the device exposes an MDR V1 or V2 service",
+      "productName" : "LinkBuds S",
+      "profileID" : "sony.wf-ls900n",
+      "topology" : "earbuds with case",
+      "upstreamEvidence" : "upstream user or maintainer report (SonyHeadphonesClient README / docs/device-support)"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "code" : "WF-LS910N",
+      "eligible" : true,
+      "group" : "LinkBuds",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental, only when the device exposes an MDR V1 or V2 service",
+      "productName" : "LinkBuds Fit",
+      "profileID" : "sony.wf-ls910n",
+      "topology" : "earbuds with case",
+      "upstreamEvidence" : "none"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "code" : "WF-C500",
+      "eligible" : true,
+      "group" : "Everyday",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental, only when the device exposes an MDR V1 or V2 service",
+      "profileID" : "sony.wf-c500",
+      "topology" : "earbuds with case",
+      "upstreamEvidence" : "none"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "code" : "WF-C510",
+      "eligible" : true,
+      "group" : "Everyday",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental, only when the device exposes an MDR V1 or V2 service",
+      "profileID" : "sony.wf-c510",
+      "topology" : "earbuds with case",
+      "upstreamEvidence" : "upstream user or maintainer report (SonyHeadphonesClient README / docs/device-support)"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "code" : "WF-C700N",
+      "eligible" : true,
+      "group" : "Everyday",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental, only when the device exposes an MDR V1 or V2 service",
+      "profileID" : "sony.wf-c700n",
+      "topology" : "earbuds with case",
+      "upstreamEvidence" : "upstream user or maintainer report (SonyHeadphonesClient README / docs/device-support)",
+      "upstreamFamily" : "V2",
+      "upstreamProtocol" : "0x03000015"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "code" : "WF-C710N",
+      "eligible" : true,
+      "group" : "Everyday",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental, only when the device exposes an MDR V1 or V2 service",
+      "profileID" : "sony.wf-c710n",
+      "topology" : "earbuds with case",
+      "upstreamEvidence" : "none"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "code" : "WH-CH520",
+      "eligible" : true,
+      "group" : "Everyday",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental, only when the device exposes an MDR V1 or V2 service",
+      "profileID" : "sony.wh-ch520",
+      "topology" : "headset",
+      "upstreamEvidence" : "none"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "code" : "WH-CH530",
+      "eligible" : true,
+      "group" : "Everyday",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental, only when the device exposes an MDR V1 or V2 service",
+      "profileID" : "sony.wh-ch530",
+      "topology" : "headset",
+      "upstreamEvidence" : "none"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "code" : "WH-CH700N",
+      "eligible" : true,
+      "group" : "Everyday",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental, only when the device exposes an MDR V1 or V2 service",
+      "profileID" : "sony.wh-ch700n",
+      "topology" : "headset",
+      "upstreamEvidence" : "none"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "code" : "WH-CH720N",
+      "eligible" : true,
+      "group" : "Everyday",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental, only when the device exposes an MDR V1 or V2 service",
+      "profileID" : "sony.wh-ch720n",
+      "topology" : "headset",
+      "upstreamEvidence" : "upstream user or maintainer report (SonyHeadphonesClient README / docs/device-support)"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "code" : "WH-CH730N",
+      "eligible" : true,
+      "group" : "Everyday",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental, only when the device exposes an MDR V1 or V2 service",
+      "profileID" : "sony.wh-ch730n",
+      "topology" : "headset",
+      "upstreamEvidence" : "none"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "code" : "WF-H800",
+      "eligible" : true,
+      "group" : "h.ear",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental, only when the device exposes an MDR V1 or V2 service",
+      "profileID" : "sony.wf-h800",
+      "topology" : "earbuds with case",
+      "upstreamEvidence" : "none"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "code" : "WH-H800",
+      "eligible" : true,
+      "group" : "h.ear",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental, only when the device exposes an MDR V1 or V2 service",
+      "profileID" : "sony.wh-h800",
+      "topology" : "headset",
+      "upstreamEvidence" : "none"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "code" : "WH-H810",
+      "eligible" : true,
+      "group" : "h.ear",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental, only when the device exposes an MDR V1 or V2 service",
+      "profileID" : "sony.wh-h810",
+      "topology" : "headset",
+      "upstreamEvidence" : "none"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "code" : "WH-H900N",
+      "eligible" : true,
+      "group" : "h.ear",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental, only when the device exposes an MDR V1 or V2 service",
+      "profileID" : "sony.wh-h900n",
+      "topology" : "headset",
+      "upstreamEvidence" : "none"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "code" : "WH-H910N",
+      "eligible" : true,
+      "group" : "h.ear",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental, only when the device exposes an MDR V1 or V2 service",
+      "profileID" : "sony.wh-h910n",
+      "topology" : "headset",
+      "upstreamEvidence" : "none"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "code" : "WF-SP700N",
+      "eligible" : true,
+      "group" : "Sports/Extra Bass/ULT",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental, only when the device exposes an MDR V1 or V2 service",
+      "profileID" : "sony.wf-sp700n",
+      "topology" : "earbuds with case",
+      "upstreamEvidence" : "none"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "code" : "WF-SP800N",
+      "eligible" : true,
+      "group" : "Sports/Extra Bass/ULT",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental, only when the device exposes an MDR V1 or V2 service",
+      "profileID" : "sony.wf-sp800n",
+      "topology" : "earbuds with case",
+      "upstreamEvidence" : "none"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "code" : "WF-SP900",
+      "eligible" : true,
+      "group" : "Sports/Extra Bass/ULT",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental, only when the device exposes an MDR V1 or V2 service",
+      "profileID" : "sony.wf-sp900",
+      "topology" : "earbuds with case",
+      "upstreamEvidence" : "none"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "code" : "WH-XB700",
+      "eligible" : true,
+      "group" : "Sports/Extra Bass/ULT",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental, only when the device exposes an MDR V1 or V2 service",
+      "profileID" : "sony.wh-xb700",
+      "topology" : "headset",
+      "upstreamEvidence" : "none"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "code" : "WH-XB900N",
+      "eligible" : true,
+      "group" : "Sports/Extra Bass/ULT",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental, only when the device exposes an MDR V1 or V2 service",
+      "profileID" : "sony.wh-xb900n",
+      "topology" : "headset",
+      "upstreamEvidence" : "none"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "code" : "WH-XB910N",
+      "eligible" : true,
+      "group" : "Sports/Extra Bass/ULT",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental, only when the device exposes an MDR V1 or V2 service",
+      "profileID" : "sony.wh-xb910n",
+      "topology" : "headset",
+      "upstreamEvidence" : "none"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "code" : "WH-ULT900N",
+      "eligible" : true,
+      "group" : "Sports/Extra Bass/ULT",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental, only when the device exposes an MDR V1 or V2 service",
+      "productName" : "ULT WEAR",
+      "profileID" : "sony.wh-ult900n",
+      "topology" : "headset",
+      "upstreamEvidence" : "none"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "code" : "WF-G700N",
+      "eligible" : true,
+      "group" : "INZONE",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental, only when the device exposes an MDR V1 or V2 service",
+      "productName" : "INZONE Buds",
+      "profileID" : "sony.wf-g700n",
+      "topology" : "earbuds with case",
+      "upstreamEvidence" : "none"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "code" : "WH-G910N",
+      "eligible" : true,
+      "group" : "INZONE",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental, only when the device exposes an MDR V1 or V2 service",
+      "productName" : "INZONE H9 II",
+      "profileID" : "sony.wh-g910n",
+      "topology" : "headset",
+      "upstreamEvidence" : "none"
+    }
+  ],
+  "notImplemented" : [
+    "assignable controls and any host assistant remapping",
+    "find (no libmdr function)",
+    "paired device management, pairing mode, connection mode, multipoint source switching",
+    "playback control and volume",
+    "listening modes, safe listening, auto power off, shutdown",
+    "BLE GATT transport",
+    "firmware update"
+  ],
+  "protocolSelection" : "MDR V2 if the device exposes 956c7b26-d49a-4ba8-b03f-b17d393cb6e2, else V1 if it exposes 96cc203e-5068-46ad-b32d-e316f5e069ba; otherwise no channel is opened",
+  "schema" : "provider-support-matrix/1",
+  "version" : "0.1.0"
+}

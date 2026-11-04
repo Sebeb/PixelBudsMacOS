@@ -1,0 +1,2301 @@
+{
+  "architectures" : [
+    "arm64",
+    "x86_64"
+  ],
+  "executable" : "SonyHeadphonesExtension",
+  "id" : "com.kshmlg.extension.sony-headphones",
+  "matchingRules" : [
+    {
+      "modelID" : "sony.mdr-v2-family",
+      "serviceIDs" : [
+        "956c7b26-d49a-4ba8-b03f-b17d393cb6e2"
+      ]
+    },
+    {
+      "modelID" : "sony.mdr-v1-family",
+      "serviceIDs" : [
+        "96cc203e-5068-46ad-b32d-e316f5e069ba"
+      ]
+    }
+  ],
+  "minimumHostVersion" : {
+    "major" : 1,
+    "minor" : 0,
+    "patch" : 0
+  },
+  "minimumOSVersion" : {
+    "major" : 14,
+    "minor" : 0,
+    "patch" : 0
+  },
+  "models" : [
+    {
+      "components" : [
+        {
+          "id" : "headset",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Headphones",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Headset.svg"
+          },
+          "name" : "Headphones",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Headphones",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Headset.svg"
+          },
+          "role" : "headset"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "sony.wh-1000xm2",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Sony",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "WH-1000XM2",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "name" : "WH-1000XM2",
+      "popupArtwork" : {
+        "accessibilityLabel" : "WH-1000XM2",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "headset",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Headphones",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Headset.svg"
+          },
+          "name" : "Headphones",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Headphones",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Headset.svg"
+          },
+          "role" : "headset"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "sony.wh-1000xm3",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Sony",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "WH-1000XM3",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "name" : "WH-1000XM3",
+      "popupArtwork" : {
+        "accessibilityLabel" : "WH-1000XM3",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "headset",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Headphones",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Headset.svg"
+          },
+          "name" : "Headphones",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Headphones",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Headset.svg"
+          },
+          "role" : "headset"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "sony.wh-1000xm4",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Sony",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "WH-1000XM4",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "name" : "WH-1000XM4",
+      "popupArtwork" : {
+        "accessibilityLabel" : "WH-1000XM4",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "headset",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Headphones",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Headset.svg"
+          },
+          "name" : "Headphones",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Headphones",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Headset.svg"
+          },
+          "role" : "headset"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "sony.wh-1000xm4c",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Sony",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "WH-1000XM4C",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "name" : "WH-1000XM4C",
+      "popupArtwork" : {
+        "accessibilityLabel" : "WH-1000XM4C",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "headset",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Headphones",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Headset.svg"
+          },
+          "name" : "Headphones",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Headphones",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Headset.svg"
+          },
+          "role" : "headset"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "sony.wh-1000xm5",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Sony",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "WH-1000XM5",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "name" : "WH-1000XM5",
+      "popupArtwork" : {
+        "accessibilityLabel" : "WH-1000XM5",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "headset",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Headphones",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Headset.svg"
+          },
+          "name" : "Headphones",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Headphones",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Headset.svg"
+          },
+          "role" : "headset"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "sony.wh-1000xm6",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Sony",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "WH-1000XM6",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "name" : "WH-1000XM6",
+      "popupArtwork" : {
+        "accessibilityLabel" : "WH-1000XM6",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "headset",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Headphones",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Headset.svg"
+          },
+          "name" : "Headphones",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Headphones",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Headset.svg"
+          },
+          "role" : "headset"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "sony.wh-1000xx",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Sony",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "1000X THE COLLEXION (WH-1000XX)",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "name" : "1000X THE COLLEXION (WH-1000XX)",
+      "popupArtwork" : {
+        "accessibilityLabel" : "1000X THE COLLEXION (WH-1000XX)",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "left",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "role" : "left"
+        },
+        {
+          "id" : "right",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "role" : "right"
+        },
+        {
+          "id" : "case",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "role" : "caseUnit"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "sony.wf-1000x",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Sony",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "WF-1000X",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Left.svg"
+      },
+      "name" : "WF-1000X",
+      "popupArtwork" : {
+        "accessibilityLabel" : "WF-1000X",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Case.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "left",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "role" : "left"
+        },
+        {
+          "id" : "right",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "role" : "right"
+        },
+        {
+          "id" : "case",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "role" : "caseUnit"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "sony.wf-1000xm3",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Sony",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "WF-1000XM3",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Left.svg"
+      },
+      "name" : "WF-1000XM3",
+      "popupArtwork" : {
+        "accessibilityLabel" : "WF-1000XM3",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Case.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "left",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "role" : "left"
+        },
+        {
+          "id" : "right",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "role" : "right"
+        },
+        {
+          "id" : "case",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "role" : "caseUnit"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "sony.wf-1000xm4",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Sony",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "WF-1000XM4",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Left.svg"
+      },
+      "name" : "WF-1000XM4",
+      "popupArtwork" : {
+        "accessibilityLabel" : "WF-1000XM4",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Case.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "left",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "role" : "left"
+        },
+        {
+          "id" : "right",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "role" : "right"
+        },
+        {
+          "id" : "case",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "role" : "caseUnit"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "sony.wf-1000xm5",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Sony",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "WF-1000XM5",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Left.svg"
+      },
+      "name" : "WF-1000XM5",
+      "popupArtwork" : {
+        "accessibilityLabel" : "WF-1000XM5",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Case.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "left",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "role" : "left"
+        },
+        {
+          "id" : "right",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "role" : "right"
+        },
+        {
+          "id" : "case",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "role" : "caseUnit"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "sony.wf-1000xm6",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Sony",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "WF-1000XM6",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Left.svg"
+      },
+      "name" : "WF-1000XM6",
+      "popupArtwork" : {
+        "accessibilityLabel" : "WF-1000XM6",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Case.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "left",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "role" : "left"
+        },
+        {
+          "id" : "right",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "role" : "right"
+        },
+        {
+          "id" : "case",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "role" : "caseUnit"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "sony.wf-l900",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Sony",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "LinkBuds (WF-L900)",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Left.svg"
+      },
+      "name" : "LinkBuds (WF-L900)",
+      "popupArtwork" : {
+        "accessibilityLabel" : "LinkBuds (WF-L900)",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Case.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "left",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "role" : "left"
+        },
+        {
+          "id" : "right",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "role" : "right"
+        },
+        {
+          "id" : "case",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "role" : "caseUnit"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "sony.wf-l900uc",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Sony",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "LinkBuds UC (WF-L900UC)",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Left.svg"
+      },
+      "name" : "LinkBuds UC (WF-L900UC)",
+      "popupArtwork" : {
+        "accessibilityLabel" : "LinkBuds UC (WF-L900UC)",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Case.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "left",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "role" : "left"
+        },
+        {
+          "id" : "right",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "role" : "right"
+        },
+        {
+          "id" : "case",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "role" : "caseUnit"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "sony.wf-l910",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Sony",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "LinkBuds Open (WF-L910)",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Left.svg"
+      },
+      "name" : "LinkBuds Open (WF-L910)",
+      "popupArtwork" : {
+        "accessibilityLabel" : "LinkBuds Open (WF-L910)",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Case.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "left",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "role" : "left"
+        },
+        {
+          "id" : "right",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "role" : "right"
+        },
+        {
+          "id" : "case",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "role" : "caseUnit"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "sony.wf-lc900",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Sony",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "LinkBuds Clip (WF-LC900)",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Left.svg"
+      },
+      "name" : "LinkBuds Clip (WF-LC900)",
+      "popupArtwork" : {
+        "accessibilityLabel" : "LinkBuds Clip (WF-LC900)",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Case.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "left",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "role" : "left"
+        },
+        {
+          "id" : "right",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "role" : "right"
+        },
+        {
+          "id" : "case",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "role" : "caseUnit"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "sony.wf-ls900n",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Sony",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "LinkBuds S (WF-LS900N)",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Left.svg"
+      },
+      "name" : "LinkBuds S (WF-LS900N)",
+      "popupArtwork" : {
+        "accessibilityLabel" : "LinkBuds S (WF-LS900N)",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Case.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "left",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "role" : "left"
+        },
+        {
+          "id" : "right",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "role" : "right"
+        },
+        {
+          "id" : "case",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "role" : "caseUnit"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "sony.wf-ls910n",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Sony",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "LinkBuds Fit (WF-LS910N)",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Left.svg"
+      },
+      "name" : "LinkBuds Fit (WF-LS910N)",
+      "popupArtwork" : {
+        "accessibilityLabel" : "LinkBuds Fit (WF-LS910N)",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Case.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "left",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "role" : "left"
+        },
+        {
+          "id" : "right",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "role" : "right"
+        },
+        {
+          "id" : "case",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "role" : "caseUnit"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "sony.wf-c500",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Sony",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "WF-C500",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Left.svg"
+      },
+      "name" : "WF-C500",
+      "popupArtwork" : {
+        "accessibilityLabel" : "WF-C500",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Case.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "left",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "role" : "left"
+        },
+        {
+          "id" : "right",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "role" : "right"
+        },
+        {
+          "id" : "case",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "role" : "caseUnit"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "sony.wf-c510",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Sony",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "WF-C510",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Left.svg"
+      },
+      "name" : "WF-C510",
+      "popupArtwork" : {
+        "accessibilityLabel" : "WF-C510",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Case.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "left",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "role" : "left"
+        },
+        {
+          "id" : "right",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "role" : "right"
+        },
+        {
+          "id" : "case",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "role" : "caseUnit"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "sony.wf-c700n",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Sony",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "WF-C700N",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Left.svg"
+      },
+      "name" : "WF-C700N",
+      "popupArtwork" : {
+        "accessibilityLabel" : "WF-C700N",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Case.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "left",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "role" : "left"
+        },
+        {
+          "id" : "right",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "role" : "right"
+        },
+        {
+          "id" : "case",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "role" : "caseUnit"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "sony.wf-c710n",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Sony",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "WF-C710N",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Left.svg"
+      },
+      "name" : "WF-C710N",
+      "popupArtwork" : {
+        "accessibilityLabel" : "WF-C710N",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Case.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "headset",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Headphones",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Headset.svg"
+          },
+          "name" : "Headphones",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Headphones",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Headset.svg"
+          },
+          "role" : "headset"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "sony.wh-ch520",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Sony",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "WH-CH520",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "name" : "WH-CH520",
+      "popupArtwork" : {
+        "accessibilityLabel" : "WH-CH520",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "headset",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Headphones",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Headset.svg"
+          },
+          "name" : "Headphones",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Headphones",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Headset.svg"
+          },
+          "role" : "headset"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "sony.wh-ch530",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Sony",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "WH-CH530",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "name" : "WH-CH530",
+      "popupArtwork" : {
+        "accessibilityLabel" : "WH-CH530",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "headset",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Headphones",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Headset.svg"
+          },
+          "name" : "Headphones",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Headphones",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Headset.svg"
+          },
+          "role" : "headset"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "sony.wh-ch700n",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Sony",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "WH-CH700N",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "name" : "WH-CH700N",
+      "popupArtwork" : {
+        "accessibilityLabel" : "WH-CH700N",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "headset",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Headphones",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Headset.svg"
+          },
+          "name" : "Headphones",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Headphones",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Headset.svg"
+          },
+          "role" : "headset"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "sony.wh-ch720n",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Sony",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "WH-CH720N",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "name" : "WH-CH720N",
+      "popupArtwork" : {
+        "accessibilityLabel" : "WH-CH720N",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "headset",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Headphones",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Headset.svg"
+          },
+          "name" : "Headphones",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Headphones",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Headset.svg"
+          },
+          "role" : "headset"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "sony.wh-ch730n",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Sony",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "WH-CH730N",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "name" : "WH-CH730N",
+      "popupArtwork" : {
+        "accessibilityLabel" : "WH-CH730N",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "left",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "role" : "left"
+        },
+        {
+          "id" : "right",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "role" : "right"
+        },
+        {
+          "id" : "case",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "role" : "caseUnit"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "sony.wf-h800",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Sony",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "WF-H800",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Left.svg"
+      },
+      "name" : "WF-H800",
+      "popupArtwork" : {
+        "accessibilityLabel" : "WF-H800",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Case.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "headset",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Headphones",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Headset.svg"
+          },
+          "name" : "Headphones",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Headphones",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Headset.svg"
+          },
+          "role" : "headset"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "sony.wh-h800",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Sony",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "WH-H800",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "name" : "WH-H800",
+      "popupArtwork" : {
+        "accessibilityLabel" : "WH-H800",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "headset",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Headphones",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Headset.svg"
+          },
+          "name" : "Headphones",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Headphones",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Headset.svg"
+          },
+          "role" : "headset"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "sony.wh-h810",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Sony",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "WH-H810",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "name" : "WH-H810",
+      "popupArtwork" : {
+        "accessibilityLabel" : "WH-H810",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "headset",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Headphones",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Headset.svg"
+          },
+          "name" : "Headphones",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Headphones",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Headset.svg"
+          },
+          "role" : "headset"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "sony.wh-h900n",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Sony",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "WH-H900N",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "name" : "WH-H900N",
+      "popupArtwork" : {
+        "accessibilityLabel" : "WH-H900N",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "headset",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Headphones",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Headset.svg"
+          },
+          "name" : "Headphones",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Headphones",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Headset.svg"
+          },
+          "role" : "headset"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "sony.wh-h910n",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Sony",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "WH-H910N",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "name" : "WH-H910N",
+      "popupArtwork" : {
+        "accessibilityLabel" : "WH-H910N",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "left",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "role" : "left"
+        },
+        {
+          "id" : "right",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "role" : "right"
+        },
+        {
+          "id" : "case",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "role" : "caseUnit"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "sony.wf-sp700n",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Sony",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "WF-SP700N",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Left.svg"
+      },
+      "name" : "WF-SP700N",
+      "popupArtwork" : {
+        "accessibilityLabel" : "WF-SP700N",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Case.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "left",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "role" : "left"
+        },
+        {
+          "id" : "right",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "role" : "right"
+        },
+        {
+          "id" : "case",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "role" : "caseUnit"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "sony.wf-sp800n",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Sony",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "WF-SP800N",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Left.svg"
+      },
+      "name" : "WF-SP800N",
+      "popupArtwork" : {
+        "accessibilityLabel" : "WF-SP800N",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Case.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "left",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "role" : "left"
+        },
+        {
+          "id" : "right",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "role" : "right"
+        },
+        {
+          "id" : "case",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "role" : "caseUnit"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "sony.wf-sp900",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Sony",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "WF-SP900",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Left.svg"
+      },
+      "name" : "WF-SP900",
+      "popupArtwork" : {
+        "accessibilityLabel" : "WF-SP900",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Case.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "headset",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Headphones",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Headset.svg"
+          },
+          "name" : "Headphones",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Headphones",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Headset.svg"
+          },
+          "role" : "headset"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "sony.wh-xb700",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Sony",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "WH-XB700",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "name" : "WH-XB700",
+      "popupArtwork" : {
+        "accessibilityLabel" : "WH-XB700",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "headset",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Headphones",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Headset.svg"
+          },
+          "name" : "Headphones",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Headphones",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Headset.svg"
+          },
+          "role" : "headset"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "sony.wh-xb900n",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Sony",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "WH-XB900N",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "name" : "WH-XB900N",
+      "popupArtwork" : {
+        "accessibilityLabel" : "WH-XB900N",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "headset",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Headphones",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Headset.svg"
+          },
+          "name" : "Headphones",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Headphones",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Headset.svg"
+          },
+          "role" : "headset"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "sony.wh-xb910n",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Sony",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "WH-XB910N",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "name" : "WH-XB910N",
+      "popupArtwork" : {
+        "accessibilityLabel" : "WH-XB910N",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "headset",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Headphones",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Headset.svg"
+          },
+          "name" : "Headphones",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Headphones",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Headset.svg"
+          },
+          "role" : "headset"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "sony.wh-ult900n",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Sony",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "ULT WEAR (WH-ULT900N)",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "name" : "ULT WEAR (WH-ULT900N)",
+      "popupArtwork" : {
+        "accessibilityLabel" : "ULT WEAR (WH-ULT900N)",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "left",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "role" : "left"
+        },
+        {
+          "id" : "right",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "role" : "right"
+        },
+        {
+          "id" : "case",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "role" : "caseUnit"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "sony.wf-g700n",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Sony",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "INZONE Buds (WF-G700N)",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Left.svg"
+      },
+      "name" : "INZONE Buds (WF-G700N)",
+      "popupArtwork" : {
+        "accessibilityLabel" : "INZONE Buds (WF-G700N)",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Case.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "headset",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Headphones",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Headset.svg"
+          },
+          "name" : "Headphones",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Headphones",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Headset.svg"
+          },
+          "role" : "headset"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "sony.wh-g910n",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Sony",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "INZONE H9 II (WH-G910N)",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "name" : "INZONE H9 II (WH-G910N)",
+      "popupArtwork" : {
+        "accessibilityLabel" : "INZONE H9 II (WH-G910N)",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+
+      ],
+      "features" : [
+
+      ],
+      "id" : "sony.mdr-v1-family",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Sony",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "Sony headphones (MDR V1, model unconfirmed)",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "name" : "Sony headphones (MDR V1, model unconfirmed)",
+      "popupArtwork" : {
+        "accessibilityLabel" : "Sony headphones (MDR V1, model unconfirmed)",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+
+      ],
+      "features" : [
+
+      ],
+      "id" : "sony.mdr-v2-family",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Sony",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "Sony headphones (MDR V2, model unconfirmed)",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "name" : "Sony headphones (MDR V2, model unconfirmed)",
+      "popupArtwork" : {
+        "accessibilityLabel" : "Sony headphones (MDR V2, model unconfirmed)",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Headset.svg"
+      },
+      "verification" : "untested"
+    }
+  ],
+  "name" : "Sony Headphones",
+  "protocolVersions" : [
+    1
+  ],
+  "publisherID" : "com.kshmlg",
+  "requiredServices" : [
+
+  ],
+  "schemaVersion" : 1,
+  "transportServices" : [
+    "956c7b26-d49a-4ba8-b03f-b17d393cb6e2",
+    "96cc203e-5068-46ad-b32d-e316f5e069ba"
+  ],
+  "version" : {
+    "major" : 0,
+    "minor" : 1,
+    "patch" : 0
+  }
+}
