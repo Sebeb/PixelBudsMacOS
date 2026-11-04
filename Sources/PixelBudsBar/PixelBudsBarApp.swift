@@ -13,7 +13,8 @@ private struct PixelBudsMenuBar: Scene {
     @ObservedObject var delegate: AppDelegate
 
     var body: some Scene {
-        MenuBarExtra(isInserted: $delegate.statusIsInserted) {
+        MenuBarExtra(isInserted: Binding(get: { delegate.statusIsInserted },
+                                        set: delegate.setStatusInserted)) {
             MenuBarPopup(delegate: delegate)
         } label: {
             StatusItemLabel(delegate: delegate)

@@ -26,7 +26,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
 
     @Published var statusImage = NSImage(size: NSSize(width: 18, height: 22))
     @Published var statusDescription = "Pixel Buds"
-    @Published var statusIsInserted = true
+    @Published private(set) var statusIsInserted = true
     var dismissPopup: (() -> Void)?
     private var statusAppearance = NSAppearance(named: .aqua)!
     private var cancellables: Set<AnyCancellable> = []
@@ -117,6 +117,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
         }
 
         NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)
+            .map { _ in
+                [StatusDisplay.batteryKey, StatusDisplay.noiseKey,
+                 StatusDisplay.autohideKey, StatusDisplay.hideDisconnectedKey]
+                    .map { UserDefaults.standard.object(forKey: $0) as? AnyHashable }
+            }
+            .removeDuplicates()
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.refreshStatusItem() }
             .store(in: &cancellables)
@@ -130,8 +136,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
 
     // MARK: - Setup
 
+    func setStatusInserted(_ inserted: Bool) {
+        // SwiftUI writes its insertion binding back while updating the scene.
+        guard statusIsInserted != inserted else { return }
+        statusIsInserted = inserted
+    }
+
     func setStatusAppearance(_ colorScheme: ColorScheme) {
-        statusAppearance = NSAppearance(named: colorScheme == .dark ? .darkAqua : .aqua)!
+        let name: NSAppearance.Name = colorScheme == .dark ? .darkAqua : .aqua
+        // MenuBarExtra can recreate its label when published artwork changes.
+        guard statusAppearance.name != name else { return }
+        statusAppearance = NSAppearance(named: name)!
         refreshStatusItem()
     }
 
@@ -223,10 +238,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
         scheduleBatteryHide(at: needsHideTimer ? batteryVisibility.revealUntil : nil, now: now)
         let symbols = UserDefaults.standard.object(forKey: StatusDisplay.noiseKey) as? Bool ?? true
         let noiseIsCurrent = connected && NoiseControlIcon.assetName(for: model.snapshot?.anc) != nil
-        statusIsInserted = !StatusDisplay.shouldHide(
+        setStatusInserted(!StatusDisplay.shouldHide(
             enabled: UserDefaults.standard.bool(forKey: StatusDisplay.hideDisconnectedKey), connection: model.connectionState,
             nativeConnected: model.nativeConnected)
-            && (showDeviceIcons || (symbols && noiseIsCurrent))
+            && (showDeviceIcons || (symbols && noiseIsCurrent)))
         if !statusIsInserted { dismissPopup?() }
         statusAppearance.performAsCurrentDrawingAppearance {
             statusImage = StatusDisplay.image(components: components, mode: mode,

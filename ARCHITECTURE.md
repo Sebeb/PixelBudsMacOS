@@ -595,12 +595,17 @@ button background, so macOS supplies the native highlight and its appearance.
 insertion state. The label's color scheme selects the drawing appearance for
 images with red low-battery indicators; ordinary images remain templates.
 The existing battery visibility timer drives scene insertion and artwork updates.
+Insertion binding writeback ignores unchanged values to avoid a scene update
+loop. Appearance changes are deduplicated, and defaults observation only reacts
+to status-display preferences rather than SwiftUI's own menu-bar bookkeeping.
 Only current noise state appears in the menu bar; retained selection continues
 to appear disabled in the popup.
 
 The popup's More menu exposes Reconnect, Check for Updates and Quit in place of
 the former right-click menu. Ring and Settings remain in the footer. The
 SwiftUI dismiss action closes the popup before the settings window is shown.
+Escape closes the device picker first when it is open, then dismisses the main
+popup on the next press.
 Connection tickets still follow popup appearance and disappearance, while
 background monitoring holds its permanent ticket. Automatic popup opening on
 launch and its preference were removed because `MenuBarExtra` has no public

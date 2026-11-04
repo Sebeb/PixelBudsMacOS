@@ -36,6 +36,7 @@ struct BudsPopoverView: View {
 struct PopupContentView: View {
     @Namespace private var noiseSelection
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dismiss) private var dismiss
 
     let presentation: PopupPresentation
     var writeError: String? = nil
@@ -175,6 +176,10 @@ struct PopupContentView: View {
         }
         .padding(16)
         .frame(width: 360)
+        .onExitCommand {
+            if showingDevices { showingDevices = false }
+            else { dismiss() }
+        }
     }
 
     private func deviceImage(_ device: PairedBuds) -> NSImage {
