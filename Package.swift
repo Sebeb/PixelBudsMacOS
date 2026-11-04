@@ -81,6 +81,8 @@ let package = Package(
         .executableTarget(
             name: "PixelBudsBar",
             dependencies: [
+                "HeadphoneCore",
+                "ExtensionRuntime",
                 "MaestroIOBluetooth",
                 .product(name: "KeyboardShortcuts", package: "KeyboardShortcuts"),
                 .product(name: "Sparkle", package: "Sparkle"),
