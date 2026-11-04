@@ -360,13 +360,19 @@ that same window. The File menu routes Command-W through the responder chain's
 action can finish before AppKit switches surfaces. The settings connection ticket
 is acquired before closing the popover.
 
-The settings content is fixed at 720 by 580 points with native title and close
-controls. Resizing and full screen are disabled, and the window centers on every
-presentation. Each tab's Form scrolls within the fixed content area. After
-attaching the hosting controller, AppKit reapplies the fixed content size with
-matching minimum and maximum sizes: attachment can replace the constructor's
-initial rectangle with an unconstrained fitting size before the split view lays
-out. Preferred-content-size updates are disabled to keep the geometry stable.
+The settings window uses an `NSTabViewController` with native toolbar tabs and
+preference toolbar styling. General, Controls, Audio, and About each have an
+icon and label, and the window title follows the selected pane. Each pane hosts
+`SettingsView(tab:)` and shares the model, login-item manager, and stored
+application preferences. All panes use the same fixed 600 by 520 content
+size; their Forms scroll within that area.
+
+The window has native title and close controls. Resizing and full screen are
+disabled, and the window centers on every presentation. After attaching the tab
+controller, AppKit reapplies the fixed content size with matching minimum and
+maximum sizes. Each hosting controller disables automatic fitting-size updates
+and declares the same preferred content size to prevent tab-switch geometry
+changes.
 
 `StatusDisplay` renders native monochrome template symbols in left-bud, case,
 right-bud order. Each component appears only when the current connected session

@@ -370,28 +370,37 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     /// the RFCOMM channel.
     func openSettings() {
         if settingsWindow == nil {
-            let controller = NSHostingController(
-                rootView: SettingsView(model: model, loginItem: loginItem)
-            )
-            // Keep window geometry independent of SwiftUI fitting-size updates.
-            controller.sizingOptions = []
+            let contentSize = NSSize(width: 600, height: 520)
+            let controller = SettingsTabController()
+            controller.tabStyle = .toolbar
+            for tab in SettingsTab.allCases {
+                let pane = NSHostingController(rootView: SettingsView(model: model, loginItem: loginItem, tab: tab))
+                pane.sizingOptions = []
+                pane.preferredContentSize = contentSize
+                pane.title = tab.title
+                let item = NSTabViewItem(viewController: pane)
+                item.label = tab.title
+                item.image = NSImage(systemSymbolName: tab.icon, accessibilityDescription: tab.title)
+                controller.addTabViewItem(item)
+            }
 
             // Use native window chrome with a fixed settings layout.
             let window = NSWindow(
-                contentRect: NSRect(x: 0, y: 0, width: 720, height: 580),
+                contentRect: NSRect(origin: .zero, size: contentSize),
                 styleMask: [.titled, .closable],
                 backing: .buffered,
                 defer: false
             )
             window.contentViewController = controller
             // Attaching the hosting controller can replace the initial rect
-            // with its unconstrained fitting size before the split view lays out.
-            let contentSize = NSSize(width: 720, height: 580)
+            // with its unconstrained fitting size before the pane lays out.
             window.contentMinSize = contentSize
             window.contentMaxSize = contentSize
             window.setContentSize(contentSize)
             window.collectionBehavior = .fullScreenNone
-            window.title = "Pixel Buds Settings"
+            window.toolbarStyle = .preference
+            window.toolbar?.displayMode = .iconAndLabel
+            window.title = SettingsTab.general.title
             window.isReleasedWhenClosed = false
             window.delegate = self
             settingsWindow = window
@@ -426,4 +435,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
     }
 
+}
+
+@MainActor
+private final class SettingsTabController: NSTabViewController {
+    override func tabView(_ tabView: NSTabView, didSelect tabViewItem: NSTabViewItem?) {
+        super.tabView(tabView, didSelect: tabViewItem)
+        view.window?.title = tabViewItem?.label ?? SettingsTab.general.title
+    }
 }
