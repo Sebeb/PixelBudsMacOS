@@ -11,6 +11,7 @@ public struct ExtensionRecord: Codable, Equatable, Sendable {
 }
 private struct Registry: Codable { var schemaVersion = 1; var records: [String: ExtensionRecord] = [:] }
 private struct InstallJournal: Codable { let extensionID: String; let version: ExtensionVersion }
+private struct UninstallJournal: Codable { let extensionID: String; let stagedName: String }
 
 /// The application owns one manager per store. Disk registry replacement is the commit point.
 public actor ExtensionManager {
@@ -37,9 +38,26 @@ public actor ExtensionManager {
         for (id, record) in registry.records {
             guard BundleValidator.safeID(id), record.id == id else { throw InstallationError.invalidBundle("Invalid registry identity") }
         }
-        // A crash before the registry commit leaves the previous activation authoritative.
+        let uninstallJournalURL = root.appendingPathComponent("ExtensionRegistry/uninstall-journal.json")
+        if fm.fileExists(atPath: uninstallJournalURL.path) {
+            let journal = try JSONDecoder().decode(UninstallJournal.self, from: Data(contentsOf: uninstallJournalURL))
+            guard BundleValidator.safeID(journal.extensionID), journal.stagedName.hasPrefix("uninstall-"),
+                  UUID(uuidString: String(journal.stagedName.dropFirst("uninstall-".count))) != nil else {
+                throw InstallationError.invalidBundle("Invalid uninstall journal")
+            }
+            let staged = try BundleValidator.contained(journal.stagedName, in: root.appendingPathComponent(".staging"))
+            let original = try BundleValidator.contained(journal.extensionID, in: root.appendingPathComponent("Extensions"))
+            if fm.fileExists(atPath: staged.path), registry.records[journal.extensionID]?.removed == false {
+                guard !fm.fileExists(atPath: original.path) else {
+                    throw InstallationError.invalidBundle("Uninstall recovery found conflicting provider directories")
+                }
+                try fm.moveItem(at: staged, to: original)
+            }
+            try fm.removeItem(at: uninstallJournalURL)
+        }
+        // Recover interrupted removal before discarding disposable staging data.
         for item in try fm.contentsOfDirectory(at: root.appendingPathComponent(".staging"), includingPropertiesForKeys: nil) {
-            try fm.removeItem(at: item)
+            try? fm.removeItem(at: item)
         }
         let journalURL = root.appendingPathComponent("ExtensionRegistry/journal.json")
         if fm.fileExists(atPath: journalURL.path) {
@@ -140,10 +158,30 @@ public actor ExtensionManager {
     public func uninstall(id: String) throws {
         guard !mutating else { throw InstallationError.transactionInProgress }
         guard var record = registry.records[id] else { throw InstallationError.notInstalled }
-        record.enabled = false; record.removed = true; record.activeVersion = nil; record.previousVersion = nil
-        var next = registry; next.records[id] = record; try persist(next)
+        let fm = FileManager.default
         let directory = try BundleValidator.contained(id, in: root.appendingPathComponent("Extensions"))
-        if FileManager.default.fileExists(atPath: directory.path) { try FileManager.default.removeItem(at: directory) }
+        let stagedName = "uninstall-" + UUID().uuidString
+        let staged = root.appendingPathComponent(".staging/" + stagedName)
+        let journal = root.appendingPathComponent("ExtensionRegistry/uninstall-journal.json")
+        let hadDirectory = fm.fileExists(atPath: directory.path)
+        if hadDirectory {
+            try JSONEncoder().encode(UninstallJournal(extensionID: id, stagedName: stagedName)).write(to: journal, options: .atomic)
+            do { try fm.moveItem(at: directory, to: staged) }
+            catch { try? fm.removeItem(at: journal); throw error }
+        }
+        record.enabled = false; record.removed = true; record.activeVersion = nil; record.previousVersion = nil
+        var next = registry; next.records[id] = record
+        do { try persist(next) }
+        catch {
+            // Keep the journal if restoration fails so startup can recover the old activation.
+            if hadDirectory { try fm.moveItem(at: staged, to: directory) }
+            try? fm.removeItem(at: journal)
+            throw error
+        }
+        // After the registry commit, staged executables can never be activated.
+        // Locked trash is disposable and retried during the next startup cleanup.
+        if hadDirectory { try? fm.removeItem(at: staged) }
+        try? fm.removeItem(at: journal)
     }
     public func rollback(id: String, healthCheck: HealthCheck? = nil) async throws {
         guard !mutating else { throw InstallationError.transactionInProgress }
