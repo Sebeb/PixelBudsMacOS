@@ -221,10 +221,10 @@ struct ConnectionPill: View {
 
 private struct PopupBatteryCard: View {
     let component: PopupComponent
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         VStack(spacing: 6) {
-            Text(component.kind.rawValue).font(.caption).foregroundStyle(.secondary)
             Image(nsImage: component.image)
                 .interpolation(.high)
                 .resizable().scaledToFit()
@@ -237,14 +237,18 @@ private struct PopupBatteryCard: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
             GeometryReader { geometry in
+                let fillWidth = geometry.size.width * (component.percent.map { StatusDisplay.batteryFillFraction(level: $0) } ?? 0)
                 ZStack(alignment: .leading) {
                     Capsule().fill(Color.primary.opacity(0.08))
                     Capsule().fill(barColor.opacity(0.65))
-                        .frame(width: geometry.size.width * CGFloat(component.percent ?? 0) / 100)
+                        .frame(width: fillWidth)
                     Text(component.batteryLabel)
                         .font(.system(size: 11, weight: .semibold, design: .rounded))
-                        .foregroundStyle(Color.primary)
-                        .frame(maxWidth: .infinity)
+                        .foregroundStyle(labelColor)
+                        .fixedSize()
+                        // Keep the label over the fill's edge, including nearly empty and full bars.
+                        .position(x: min(geometry.size.width - 20, max(20, fillWidth)),
+                                  y: geometry.size.height / 2)
                 }
                 .clipShape(Capsule())
             }
@@ -257,6 +261,18 @@ private struct PopupBatteryCard: View {
     private var barColor: Color {
         guard component.available, let percent = component.percent else { return .secondary }
         return percent < 20 ? .red : .green
+    }
+
+    private var labelColor: Color {
+        guard component.available, let percent = component.percent else { return .secondary }
+        if percent < 20 {
+            return colorScheme == .dark
+                ? Color(red: 1, green: 0.72, blue: 0.68)
+                : Color(red: 0.5, green: 0.05, blue: 0.03)
+        }
+        return colorScheme == .dark
+            ? Color(red: 0.7, green: 1, blue: 0.76)
+            : Color(red: 0.02, green: 0.3, blue: 0.1)
     }
 }
 

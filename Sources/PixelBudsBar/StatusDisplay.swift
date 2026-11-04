@@ -55,6 +55,11 @@ enum StatusDisplay {
 
     static func warns(level: Int32) -> Bool { level < 15 }
 
+    // Keep depleted batteries visible without changing their reported percentage.
+    static func batteryFillFraction(level: Int32) -> CGFloat {
+        CGFloat(min(100, max(15, level))) / 100
+    }
+
     static func horizontalBarRect(at x: CGFloat) -> NSRect {
         NSRect(x: x + 2, y: 0.5, width: 18, height: 3)
     }
@@ -149,12 +154,12 @@ enum StatusDisplay {
                 case .verticalBar, .horizontalBar:
                     let vertical = mode == .verticalBar
                     let rect = vertical ? NSRect(x: x + 2, y: 3, width: 5, height: 16) : horizontalBarRect(at: x - iconWidth)
-                    batteryColor.setStroke()
+                    NSColor.labelColor.setStroke()
                     let outline = NSBezierPath(roundedRect: rect, xRadius: 1.5, yRadius: 1.5)
                     outline.lineWidth = 1
                     outline.stroke()
                     var fill = rect.insetBy(dx: vertical ? 1.5 : 1, dy: vertical ? 1.5 : 1)
-                    let fraction = CGFloat(min(100, max(0, component.level))) / 100
+                    let fraction = batteryFillFraction(level: component.level)
                     if vertical { fill.size.height *= fraction } else { fill.size.width *= fraction }
                     batteryColor.setFill()
                     fill.fill()
