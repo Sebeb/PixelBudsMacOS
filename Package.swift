@@ -8,6 +8,10 @@ let package = Package(
         .macOS(.v14)
     ],
     products: [
+        .library(name: "HeadphoneCore", targets: ["HeadphoneCore"]),
+        .library(name: "ExtensionProtocol", targets: ["ExtensionProtocol"]),
+        .library(name: "ExtensionRuntime", targets: ["ExtensionRuntime"]),
+        .library(name: "ManufacturerSDK", targets: ["ManufacturerSDK"]),
         .library(name: "Maestro", targets: ["Maestro"]),
         .library(name: "MaestroIOBluetooth", targets: ["MaestroIOBluetooth"]),
         .executable(name: "BudsSpike", targets: ["BudsSpike"]),
@@ -20,6 +24,12 @@ let package = Package(
         .package(url: "https://github.com/sparkle-project/Sparkle.git", from: "2.6.0"),
     ],
     targets: [
+        .target(name: "HeadphoneCore"),
+        .target(name: "ExtensionProtocol", dependencies: ["HeadphoneCore"]),
+        .target(name: "ExtensionRuntime", dependencies: ["ExtensionProtocol"]),
+        .target(name: "ManufacturerSDK", dependencies: ["ExtensionProtocol"]),
+        .executableTarget(name: "ExtensionFixture", dependencies: ["ManufacturerSDK"]),
+        .testTarget(name: "ExtensionFoundationTests", dependencies: ["ExtensionRuntime", "ManufacturerSDK", "ExtensionFixture"]),
         .target(
             name: "Maestro",
             dependencies: [
