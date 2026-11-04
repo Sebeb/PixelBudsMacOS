@@ -133,14 +133,16 @@ struct PopupContentView: View {
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.28), value: showsConnect)
             }
             batteryContent
-            HStack(spacing: 2) {
-                ForEach(presentation.modes) { mode in
-                    noiseButton(mode)
+            if !presentation.modes.isEmpty {
+                HStack(spacing: 2) {
+                    ForEach(presentation.modes) { mode in
+                        noiseButton(mode)
+                    }
                 }
+                .padding(3)
+                .background(.primary.opacity(0.06), in: Capsule())
+                .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: presentation.selectedAnc)
             }
-            .padding(3)
-            .background(.primary.opacity(0.06), in: Capsule())
-            .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: presentation.selectedAnc)
 
             if let writeError {
                 HStack(alignment: .top, spacing: 6) {
@@ -235,7 +237,8 @@ struct PopupContentView: View {
                 Image(nsImage: NoiseControlIcon.image(for: mode) ?? NSImage(systemSymbolName: "waveform", accessibilityDescription: mode.name)!)
                     .resizable().frame(width: 22, height: 22)
                     .accessibilityHidden(true)
-                Text(title).font(.caption2).lineLimit(1).minimumScaleFactor(0.8)
+                Text(title).font(.caption2).lineLimit(2, reservesSpace: true)
+                    .multilineTextAlignment(.center)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 9)
