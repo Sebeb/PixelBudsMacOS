@@ -23,7 +23,8 @@ struct NativeFeatureEditor: View {
             }
         }
         .disabled(!enabled)
-        .onChange(of: state) { _, _ in number = nil }
+        .onChange(of: state?.value) { _, _ in number = nil }
+        .onChange(of: state?.availability) { _, _ in number = nil }
         .onChange(of: connected) { _, _ in number = nil }
         .onChange(of: enabled) { _, _ in number = nil }
     }

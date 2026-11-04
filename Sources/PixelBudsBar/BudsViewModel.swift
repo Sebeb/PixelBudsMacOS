@@ -455,8 +455,9 @@ final class BudsViewModel: ObservableObject {
               snapshot?.neutral?.profile.features.first(where: { $0.id == CommonFeature.noiseControl })?.choices.contains(where: { $0.id == mode.id }) == true else { return }
         noiseControlQueue.select(mode)
     }
-    func setFeature(_ descriptor: FeatureDescriptor, value: FeatureValue) {
-        guard let context = snapshot?.neutral?.context else { return }
+    func setFeature(_ descriptor: FeatureDescriptor, value: FeatureValue, context displayedContext: SessionContext? = nil) {
+        guard let context = displayedContext ?? snapshot?.neutral?.context,
+              snapshot?.neutral?.context == context else { return }
         Task { [weak self] in
             // A queued editor callback still belongs to the device that displayed it.
             guard let self, self.snapshot?.neutral?.context == context else { return }

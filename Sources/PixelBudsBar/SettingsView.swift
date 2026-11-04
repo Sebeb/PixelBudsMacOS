@@ -209,7 +209,7 @@ struct SettingsView: View {
                 connected: model.connectionState == .connected,
                 dependencyBlock: NativeFeatureDependencies.blockingReason(for: descriptor, snapshot: snapshot),
                 spectrum: spectrum) {
-                    model.setFeature(descriptor, value: $0)
+                    model.setFeature(descriptor, value: $0, context: snapshot.context)
                 }
                 .id("\(snapshot.context.sessionID)-\(descriptor.id)")
         }

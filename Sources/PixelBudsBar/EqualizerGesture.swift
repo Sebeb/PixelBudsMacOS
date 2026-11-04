@@ -5,6 +5,7 @@ struct EqualizerGesture {
     private(set) var draft: [String: Double]?
     private var activeBand: String?
     private var startingGain = 0.0
+    private var startingGains: [String: Double] = [:]
     private var cancelled = false
 
     mutating func move(band: EQBandDescriptor, gains: [String: Double], translation: Double, height: Double, span: Double) {
@@ -12,6 +13,7 @@ struct EqualizerGesture {
         if activeBand == nil {
             activeBand = band.id
             startingGain = gains[band.id] ?? 0
+            startingGains = gains
             draft = gains
         }
         guard activeBand == band.id else { return }
@@ -20,7 +22,8 @@ struct EqualizerGesture {
 
     mutating func finish(bandID: String) -> [String: Double]? {
         defer { self = EqualizerGesture() }
-        return activeBand == bandID && !cancelled ? draft : nil
+        guard activeBand == bandID, !cancelled, let draft, draft != startingGains else { return nil }
+        return draft
     }
 
     mutating func cancel() {

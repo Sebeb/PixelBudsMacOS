@@ -44,6 +44,10 @@ final class NeutralSessionTests: XCTestCase {
         try await ready(model)
         XCTAssertEqual(model.snapshot?.neutral?.context.deviceID, "B")
         XCTAssertNil(model.lastWriteError, "A queued old-device edit must be discarded before replacement dispatch")
+        model.setFeature(.init(id: "fixture.equalizer", name: "EQ", verification: .experimental,
+                               access: .readWrite, editor: .equalizer), value: .equalizer(["band": 2]), context: first)
+        await Task.yield()
+        XCTAssertNil(model.lastWriteError, "A late callback from the displayed old session must also be discarded")
         connected.remove("A")
         model.refreshPairedDevices()
         connected.insert("A")

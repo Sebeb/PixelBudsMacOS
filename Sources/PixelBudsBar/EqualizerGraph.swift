@@ -99,7 +99,7 @@ struct EqualizerGraph: View {
                             .frame(width: 12, height: 12).padding(8)
                             .contentShape(Rectangle())
                             .overlay(Circle().stroke(Color.accentColor.opacity(focusedBand == band.id ? 0.5 : 0), lineWidth: 2).allowsHitTesting(false))
-                            .gesture(DragGesture(minimumDistance: 0).onChanged { event in
+                            .gesture(DragGesture(minimumDistance: 0, coordinateSpace: .named("equalizerGraph")).onChanged { event in
                                 guard enabled else { return }
                                 gesture.move(band: band, gains: gains, translation: event.translation.height, height: height, span: span)
                             }.onEnded { _ in
@@ -116,6 +116,7 @@ struct EqualizerGraph: View {
                             .position(points[index])
                     }
                 }
+                .coordinateSpace(name: "equalizerGraph")
             }
             .frame(height: 180)
             GeometryReader { geometry in

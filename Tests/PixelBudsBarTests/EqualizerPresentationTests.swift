@@ -76,4 +76,14 @@ final class EqualizerPresentationTests: XCTestCase {
         XCTAssertEqual(gesture.finish(bandID: "mid"), ["mid": 4])
     }
 
+    func testClickAndReturningToOriginalGainDoNotWrite() {
+        let band = EQBandDescriptor(id: "mid", name: "Mid", gain: .init(minimum: -10, maximum: 10, step: 1))
+        var gesture = EqualizerGesture()
+        gesture.move(band: band, gains: ["mid": 0], translation: 0, height: 100, span: 20)
+        XCTAssertNil(gesture.finish(bandID: "mid"))
+        gesture.move(band: band, gains: ["mid": 0], translation: -20, height: 100, span: 20)
+        gesture.move(band: band, gains: ["mid": 0], translation: 0, height: 100, span: 20)
+        XCTAssertNil(gesture.finish(bandID: "mid"))
+    }
+
 }
