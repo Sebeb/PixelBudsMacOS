@@ -1,0 +1,746 @@
+{
+  "extensionID" : "com.kshmlg.extension.galaxy-buds",
+  "generatedFrom" : "Providers/Samsung/Sources/GalaxyBudsProvider/Catalog.swift",
+  "models" : [
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "autoMatch" : "service 00001102-0000-1000-8000-00805f9b34fd",
+      "deviceIDs" : [
+        257,
+        14336
+      ],
+      "eligible" : true,
+      "features" : [
+
+      ],
+      "framing" : "legacy",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental",
+      "modelCode" : "SM-R170",
+      "name" : "Galaxy Buds",
+      "notes" : [
+        "Firmware version is not decoded: the only known decoder uses a debug request this extension never sends.",
+        "Legacy framing; battery and wear are read-only, no writes are offered."
+      ],
+      "profileID" : "samsung.galaxy-buds",
+      "revisionRules" : [
+
+      ],
+      "scope" : "mainline",
+      "serviceUUID" : "00001102-0000-1000-8000-00805f9b34fd"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "autoMatch" : "none: the standard SPP UUID is not Samsung-specific",
+      "deviceIDs" : [
+        258,
+        259,
+        260,
+        261,
+        262,
+        263,
+        264,
+        265,
+        266
+      ],
+      "eligible" : true,
+      "features" : [
+        {
+          "evidence" : [
+            "upstream-source: GalaxyBudsClient 754b6fd (GPL-3.0; facts only, see PROTOCOL_FACTS.md)",
+            "synthetic-vectors: unit tests built from our own frames, not captures"
+          ],
+          "id" : "common.noiseControl",
+          "implementation" : "experimental",
+          "notes" : "SET_AMBIENT_MODE boolean; ambient or off only"
+        },
+        {
+          "evidence" : [
+            "upstream-source: GalaxyBudsClient 754b6fd (GPL-3.0; facts only, see PROTOCOL_FACTS.md)",
+            "synthetic-vectors: unit tests built from our own frames, not captures"
+          ],
+          "id" : "com.kshmlg.extension.galaxy-buds.ambientLevel",
+          "implementation" : "experimental",
+          "notes" : "AMBIENT_VOLUME byte; acknowledgement echoes the value"
+        },
+        {
+          "evidence" : [
+            "upstream-source: GalaxyBudsClient 754b6fd (GPL-3.0; facts only, see PROTOCOL_FACTS.md)",
+            "synthetic-vectors: unit tests built from our own frames, not captures"
+          ],
+          "id" : "common.equalizer",
+          "implementation" : "experimental",
+          "notes" : "EQUALIZER preset + 1, 0 for off; the custom table is display-only"
+        },
+        {
+          "evidence" : [
+            "upstream-source: GalaxyBudsClient 754b6fd (GPL-3.0; facts only, see PROTOCOL_FACTS.md)",
+            "synthetic-vectors: unit tests built from our own frames, not captures"
+          ],
+          "id" : "common.touchControls",
+          "implementation" : "experimental",
+          "notes" : "LOCK_TOUCHPAD; advanced payload preserves reported per-gesture bits"
+        },
+        {
+          "evidence" : [
+            "upstream-source: GalaxyBudsClient 754b6fd (GPL-3.0; facts only, see PROTOCOL_FACTS.md)",
+            "synthetic-vectors: unit tests built from our own frames, not captures"
+          ],
+          "id" : "common.find",
+          "implementation" : "experimental",
+          "notes" : "FIND_MY_EARBUDS_START/STOP; never replayed, ringing is not confirmable"
+        }
+      ],
+      "framing" : "standard",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental",
+      "modelCode" : "SM-R175",
+      "name" : "Galaxy Buds+",
+      "notes" : [
+        "Firmware version is not decoded: the only known decoder uses a debug request this extension never sends."
+      ],
+      "profileID" : "samsung.galaxy-buds-plus",
+      "revisionRules" : [
+
+      ],
+      "scope" : "mainline",
+      "serviceUUID" : "00001101-0000-1000-8000-00805f9b34fb"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "autoMatch" : "none: the standard SPP UUID is not Samsung-specific",
+      "deviceIDs" : [
+        278,
+        279,
+        280,
+        281,
+        282,
+        283,
+        284
+      ],
+      "eligible" : true,
+      "features" : [
+        {
+          "evidence" : [
+            "upstream-source: GalaxyBudsClient 754b6fd (GPL-3.0; facts only, see PROTOCOL_FACTS.md)",
+            "synthetic-vectors: unit tests built from our own frames, not captures"
+          ],
+          "id" : "common.noiseControl",
+          "implementation" : "experimental",
+          "notes" : "SET_NOISE_REDUCTION boolean; ANC or off only"
+        },
+        {
+          "evidence" : [
+            "upstream-source: GalaxyBudsClient 754b6fd (GPL-3.0; facts only, see PROTOCOL_FACTS.md)",
+            "synthetic-vectors: unit tests built from our own frames, not captures"
+          ],
+          "id" : "common.equalizer",
+          "implementation" : "experimental",
+          "notes" : "EQUALIZER preset + 1, 0 for off; the custom table is display-only"
+        },
+        {
+          "evidence" : [
+            "upstream-source: GalaxyBudsClient 754b6fd (GPL-3.0; facts only, see PROTOCOL_FACTS.md)",
+            "synthetic-vectors: unit tests built from our own frames, not captures"
+          ],
+          "id" : "common.touchControls",
+          "implementation" : "experimental",
+          "notes" : "LOCK_TOUCHPAD; advanced payload preserves reported per-gesture bits"
+        },
+        {
+          "evidence" : [
+            "upstream-source: GalaxyBudsClient 754b6fd (GPL-3.0; facts only, see PROTOCOL_FACTS.md)",
+            "synthetic-vectors: unit tests built from our own frames, not captures"
+          ],
+          "id" : "common.find",
+          "implementation" : "experimental",
+          "notes" : "FIND_MY_EARBUDS_START/STOP; never replayed, ringing is not confirmable"
+        }
+      ],
+      "framing" : "standard",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental",
+      "modelCode" : "SM-R180",
+      "name" : "Galaxy Buds Live",
+      "notes" : [
+        "Firmware version is not decoded: the only known decoder uses a debug request this extension never sends."
+      ],
+      "profileID" : "samsung.galaxy-buds-live",
+      "revisionRules" : [
+
+      ],
+      "scope" : "mainline",
+      "serviceUUID" : "00001101-0000-1000-8000-00805f9b34fb"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "autoMatch" : "none: the standard SPP UUID is not Samsung-specific",
+      "deviceIDs" : [
+        298,
+        299,
+        300,
+        301
+      ],
+      "eligible" : true,
+      "features" : [
+        {
+          "evidence" : [
+            "upstream-source: GalaxyBudsClient 754b6fd (GPL-3.0; facts only, see PROTOCOL_FACTS.md)",
+            "synthetic-vectors: unit tests built from our own frames, not captures"
+          ],
+          "id" : "common.noiseControl",
+          "implementation" : "experimental",
+          "notes" : "NOISE_CONTROLS mode byte; adaptive mode is not offered (no upstream model enables it)"
+        },
+        {
+          "evidence" : [
+            "upstream-source: GalaxyBudsClient 754b6fd (GPL-3.0; facts only, see PROTOCOL_FACTS.md)",
+            "synthetic-vectors: unit tests built from our own frames, not captures"
+          ],
+          "id" : "com.kshmlg.extension.galaxy-buds.ambientLevel",
+          "implementation" : "experimental",
+          "notes" : "AMBIENT_VOLUME byte; acknowledgement echoes the value"
+        },
+        {
+          "evidence" : [
+            "upstream-source: GalaxyBudsClient 754b6fd (GPL-3.0; facts only, see PROTOCOL_FACTS.md)",
+            "synthetic-vectors: unit tests built from our own frames, not captures"
+          ],
+          "id" : "common.equalizer",
+          "implementation" : "experimental",
+          "notes" : "EQUALIZER preset + 1, 0 for off; the custom table is display-only"
+        },
+        {
+          "evidence" : [
+            "upstream-source: GalaxyBudsClient 754b6fd (GPL-3.0; facts only, see PROTOCOL_FACTS.md)",
+            "synthetic-vectors: unit tests built from our own frames, not captures"
+          ],
+          "id" : "common.touchControls",
+          "implementation" : "experimental",
+          "notes" : "LOCK_TOUCHPAD; advanced payload preserves reported per-gesture bits"
+        },
+        {
+          "evidence" : [
+            "upstream-source: GalaxyBudsClient 754b6fd (GPL-3.0; facts only, see PROTOCOL_FACTS.md)",
+            "synthetic-vectors: unit tests built from our own frames, not captures"
+          ],
+          "id" : "common.find",
+          "implementation" : "experimental",
+          "notes" : "FIND_MY_EARBUDS_START/STOP; never replayed, ringing is not confirmable"
+        }
+      ],
+      "framing" : "standard",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental",
+      "modelCode" : "SM-R190",
+      "name" : "Galaxy Buds Pro",
+      "notes" : [
+        "Firmware version is not decoded: the only known decoder uses a debug request this extension never sends."
+      ],
+      "profileID" : "samsung.galaxy-buds-pro",
+      "revisionRules" : [
+
+      ],
+      "scope" : "mainline",
+      "serviceUUID" : "00001101-0000-1000-8000-00805f9b34fb"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "autoMatch" : "via samsung.galaxy-buds.sppnew-family, refined by the device ID in EXTENDED_STATUS_UPDATED",
+      "deviceIDs" : [
+        313,
+        314,
+        315,
+        316,
+        317,
+        318,
+        319,
+        320,
+        321,
+        14337
+      ],
+      "eligible" : true,
+      "features" : [
+        {
+          "evidence" : [
+            "upstream-source: GalaxyBudsClient 754b6fd (GPL-3.0; facts only, see PROTOCOL_FACTS.md)",
+            "synthetic-vectors: unit tests built from our own frames, not captures"
+          ],
+          "id" : "common.noiseControl",
+          "implementation" : "experimental",
+          "notes" : "NOISE_CONTROLS mode byte; adaptive mode is not offered (no upstream model enables it)"
+        },
+        {
+          "evidence" : [
+            "upstream-source: GalaxyBudsClient 754b6fd (GPL-3.0; facts only, see PROTOCOL_FACTS.md)",
+            "synthetic-vectors: unit tests built from our own frames, not captures"
+          ],
+          "id" : "com.kshmlg.extension.galaxy-buds.ambientLevel",
+          "implementation" : "experimental",
+          "notes" : "AMBIENT_VOLUME byte; acknowledgement echoes the value"
+        },
+        {
+          "evidence" : [
+            "upstream-source: GalaxyBudsClient 754b6fd (GPL-3.0; facts only, see PROTOCOL_FACTS.md)",
+            "synthetic-vectors: unit tests built from our own frames, not captures"
+          ],
+          "id" : "common.equalizer",
+          "implementation" : "experimental",
+          "notes" : "EQUALIZER preset + 1, 0 for off; the custom table is display-only"
+        },
+        {
+          "evidence" : [
+            "upstream-source: GalaxyBudsClient 754b6fd (GPL-3.0; facts only, see PROTOCOL_FACTS.md)",
+            "synthetic-vectors: unit tests built from our own frames, not captures"
+          ],
+          "id" : "common.touchControls",
+          "implementation" : "experimental",
+          "notes" : "LOCK_TOUCHPAD; advanced payload preserves reported per-gesture bits"
+        },
+        {
+          "evidence" : [
+            "upstream-source: GalaxyBudsClient 754b6fd (GPL-3.0; facts only, see PROTOCOL_FACTS.md)",
+            "synthetic-vectors: unit tests built from our own frames, not captures"
+          ],
+          "id" : "common.find",
+          "implementation" : "experimental",
+          "notes" : "FIND_MY_EARBUDS_START/STOP; never replayed, ringing is not confirmable"
+        }
+      ],
+      "framing" : "standard",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental",
+      "modelCode" : "SM-R177",
+      "name" : "Galaxy Buds2",
+      "notes" : [
+        "Firmware version is not decoded: the only known decoder uses a debug request this extension never sends."
+      ],
+      "profileID" : "samsung.galaxy-buds2",
+      "revisionRules" : [
+        "advanced touch lock payload from revision 4",
+        "touch lock call bits from revision 7",
+        "charging bits in STATUS_UPDATED from revision 10"
+      ],
+      "scope" : "mainline",
+      "serviceUUID" : "2e73a4ad-332d-41fc-90e2-16bef06523f2"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "autoMatch" : "via samsung.galaxy-buds.sppnew-family, refined by the device ID in EXTENDED_STATUS_UPDATED",
+      "deviceIDs" : [
+        325,
+        326,
+        327,
+        328
+      ],
+      "eligible" : true,
+      "features" : [
+        {
+          "evidence" : [
+            "upstream-source: GalaxyBudsClient 754b6fd (GPL-3.0; facts only, see PROTOCOL_FACTS.md)",
+            "synthetic-vectors: unit tests built from our own frames, not captures"
+          ],
+          "id" : "common.noiseControl",
+          "implementation" : "experimental",
+          "notes" : "NOISE_CONTROLS mode byte; adaptive mode is not offered (no upstream model enables it)"
+        },
+        {
+          "evidence" : [
+            "upstream-source: GalaxyBudsClient 754b6fd (GPL-3.0; facts only, see PROTOCOL_FACTS.md)",
+            "synthetic-vectors: unit tests built from our own frames, not captures"
+          ],
+          "id" : "common.equalizer",
+          "implementation" : "experimental",
+          "notes" : "EQUALIZER preset + 1, 0 for off; the custom table is display-only"
+        },
+        {
+          "evidence" : [
+            "upstream-source: GalaxyBudsClient 754b6fd (GPL-3.0; facts only, see PROTOCOL_FACTS.md)",
+            "synthetic-vectors: unit tests built from our own frames, not captures"
+          ],
+          "id" : "common.touchControls",
+          "implementation" : "experimental",
+          "notes" : "LOCK_TOUCHPAD; advanced payload preserves reported per-gesture bits"
+        },
+        {
+          "evidence" : [
+            "upstream-source: GalaxyBudsClient 754b6fd (GPL-3.0; facts only, see PROTOCOL_FACTS.md)",
+            "synthetic-vectors: unit tests built from our own frames, not captures"
+          ],
+          "id" : "common.find",
+          "implementation" : "experimental",
+          "notes" : "FIND_MY_EARBUDS_START/STOP; never replayed, ringing is not confirmable"
+        }
+      ],
+      "framing" : "standard",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental",
+      "modelCode" : "SM-R510",
+      "name" : "Galaxy Buds2 Pro",
+      "notes" : [
+        "Firmware version is not decoded: the only known decoder uses a debug request this extension never sends."
+      ],
+      "profileID" : "samsung.galaxy-buds2-pro",
+      "revisionRules" : [
+
+      ],
+      "scope" : "mainline",
+      "serviceUUID" : "2e73a4ad-332d-41fc-90e2-16bef06523f2"
+    },
+    {
+      "artwork" : "none",
+      "autoMatch" : "none",
+      "deviceIDs" : [
+        330,
+        331
+      ],
+      "eligible" : false,
+      "features" : [
+
+      ],
+      "framing" : "standard",
+      "hardwareVerification" : "none",
+      "implementation" : "none",
+      "modelCode" : "SM-R400N",
+      "name" : "Galaxy Buds FE",
+      "notes" : [
+        "Firmware version is not decoded: the only known decoder uses a debug request this extension never sends."
+      ],
+      "profileID" : "samsung.galaxy-buds-fe",
+      "revisionRules" : [
+
+      ],
+      "scope" : "excluded: Fan Edition",
+      "serviceUUID" : "2e73a4ad-332d-41fc-90e2-16bef06523f2"
+    },
+    {
+      "artwork" : "none",
+      "autoMatch" : "none",
+      "deviceIDs" : [
+        322,
+        323
+      ],
+      "features" : [
+
+      ],
+      "framing" : "standard",
+      "hardwareVerification" : "none",
+      "implementation" : "none",
+      "modelCode" : "SM-R410",
+      "name" : "Galaxy Buds Core",
+      "notes" : [
+        "Firmware version is not decoded: the only known decoder uses a debug request this extension never sends."
+      ],
+      "profileID" : "samsung.galaxy-buds-core",
+      "revisionRules" : [
+
+      ],
+      "scope" : "excluded pending product decision: budget line, not FE",
+      "serviceUUID" : "2e73a4ad-332d-41fc-90e2-16bef06523f2"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "autoMatch" : "via samsung.galaxy-buds.sppnew-family, refined by the device ID in EXTENDED_STATUS_UPDATED",
+      "deviceIDs" : [
+        333,
+        334
+      ],
+      "eligible" : true,
+      "features" : [
+        {
+          "evidence" : [
+            "upstream-source: GalaxyBudsClient 754b6fd (GPL-3.0; facts only, see PROTOCOL_FACTS.md)",
+            "synthetic-vectors: unit tests built from our own frames, not captures"
+          ],
+          "id" : "common.noiseControl",
+          "implementation" : "experimental",
+          "notes" : "NOISE_CONTROLS mode byte; adaptive mode is not offered (no upstream model enables it)"
+        },
+        {
+          "evidence" : [
+            "upstream-source: GalaxyBudsClient 754b6fd (GPL-3.0; facts only, see PROTOCOL_FACTS.md)",
+            "synthetic-vectors: unit tests built from our own frames, not captures"
+          ],
+          "id" : "com.kshmlg.extension.galaxy-buds.ambientLevel",
+          "implementation" : "experimental",
+          "notes" : "AMBIENT_VOLUME byte; acknowledgement echoes the value"
+        },
+        {
+          "evidence" : [
+            "upstream-source: GalaxyBudsClient 754b6fd (GPL-3.0; facts only, see PROTOCOL_FACTS.md)",
+            "synthetic-vectors: unit tests built from our own frames, not captures"
+          ],
+          "id" : "common.equalizer",
+          "implementation" : "experimental",
+          "notes" : "EQUALIZER preset + 1, 0 for off; the custom table is display-only"
+        },
+        {
+          "evidence" : [
+            "upstream-source: GalaxyBudsClient 754b6fd (GPL-3.0; facts only, see PROTOCOL_FACTS.md)",
+            "synthetic-vectors: unit tests built from our own frames, not captures"
+          ],
+          "id" : "common.touchControls",
+          "implementation" : "experimental",
+          "notes" : "LOCK_TOUCHPAD; advanced payload preserves reported per-gesture bits"
+        },
+        {
+          "evidence" : [
+            "upstream-source: GalaxyBudsClient 754b6fd (GPL-3.0; facts only, see PROTOCOL_FACTS.md)",
+            "synthetic-vectors: unit tests built from our own frames, not captures"
+          ],
+          "id" : "common.find",
+          "implementation" : "experimental",
+          "notes" : "FIND_MY_EARBUDS_START/STOP; never replayed, ringing is not confirmable"
+        }
+      ],
+      "framing" : "standard",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental",
+      "modelCode" : "SM-R530",
+      "name" : "Galaxy Buds3",
+      "notes" : [
+        "Firmware version is not decoded: the only known decoder uses a debug request this extension never sends."
+      ],
+      "profileID" : "samsung.galaxy-buds3",
+      "revisionRules" : [
+
+      ],
+      "scope" : "mainline",
+      "serviceUUID" : "2e73a4ad-332d-41fc-90e2-16bef06523f2"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "autoMatch" : "via samsung.galaxy-buds.sppnew-family, refined by the device ID in EXTENDED_STATUS_UPDATED",
+      "deviceIDs" : [
+        340,
+        341
+      ],
+      "eligible" : true,
+      "features" : [
+        {
+          "evidence" : [
+            "upstream-source: GalaxyBudsClient 754b6fd (GPL-3.0; facts only, see PROTOCOL_FACTS.md)",
+            "synthetic-vectors: unit tests built from our own frames, not captures"
+          ],
+          "id" : "common.noiseControl",
+          "implementation" : "experimental",
+          "notes" : "NOISE_CONTROLS mode byte; adaptive mode is not offered (no upstream model enables it)"
+        },
+        {
+          "evidence" : [
+            "upstream-source: GalaxyBudsClient 754b6fd (GPL-3.0; facts only, see PROTOCOL_FACTS.md)",
+            "synthetic-vectors: unit tests built from our own frames, not captures"
+          ],
+          "id" : "common.equalizer",
+          "implementation" : "experimental",
+          "notes" : "EQUALIZER preset + 1, 0 for off; the custom table is display-only"
+        },
+        {
+          "evidence" : [
+            "upstream-source: GalaxyBudsClient 754b6fd (GPL-3.0; facts only, see PROTOCOL_FACTS.md)",
+            "synthetic-vectors: unit tests built from our own frames, not captures"
+          ],
+          "id" : "common.touchControls",
+          "implementation" : "experimental",
+          "notes" : "LOCK_TOUCHPAD; advanced payload preserves reported per-gesture bits"
+        },
+        {
+          "evidence" : [
+            "upstream-source: GalaxyBudsClient 754b6fd (GPL-3.0; facts only, see PROTOCOL_FACTS.md)",
+            "synthetic-vectors: unit tests built from our own frames, not captures"
+          ],
+          "id" : "common.find",
+          "implementation" : "experimental",
+          "notes" : "FIND_MY_EARBUDS_START/STOP; never replayed, ringing is not confirmable"
+        }
+      ],
+      "framing" : "standard",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental",
+      "modelCode" : "SM-R630",
+      "name" : "Galaxy Buds3 Pro",
+      "notes" : [
+        "Firmware version is not decoded: the only known decoder uses a debug request this extension never sends."
+      ],
+      "profileID" : "samsung.galaxy-buds3-pro",
+      "revisionRules" : [
+
+      ],
+      "scope" : "mainline",
+      "serviceUUID" : "2e73a4ad-332d-41fc-90e2-16bef06523f2"
+    },
+    {
+      "artwork" : "none",
+      "autoMatch" : "none",
+      "deviceIDs" : [
+        347,
+        348
+      ],
+      "eligible" : false,
+      "features" : [
+
+      ],
+      "framing" : "standard",
+      "hardwareVerification" : "none",
+      "implementation" : "none",
+      "modelCode" : "SM-R420",
+      "name" : "Galaxy Buds3 FE",
+      "notes" : [
+        "Firmware version is not decoded: the only known decoder uses a debug request this extension never sends."
+      ],
+      "profileID" : "samsung.galaxy-buds3-fe",
+      "revisionRules" : [
+
+      ],
+      "scope" : "excluded: Fan Edition",
+      "serviceUUID" : "2e73a4ad-332d-41fc-90e2-16bef06523f2"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "autoMatch" : "via samsung.galaxy-buds.sppnew-family, refined by the device ID in EXTENDED_STATUS_UPDATED",
+      "deviceIDs" : [
+        355,
+        356
+      ],
+      "eligible" : true,
+      "features" : [
+        {
+          "evidence" : [
+            "upstream-source: GalaxyBudsClient 754b6fd (GPL-3.0; facts only, see PROTOCOL_FACTS.md)",
+            "synthetic-vectors: unit tests built from our own frames, not captures"
+          ],
+          "id" : "common.noiseControl",
+          "implementation" : "experimental",
+          "notes" : "NOISE_CONTROLS mode byte; adaptive mode is not offered (no upstream model enables it)"
+        },
+        {
+          "evidence" : [
+            "upstream-source: GalaxyBudsClient 754b6fd (GPL-3.0; facts only, see PROTOCOL_FACTS.md)",
+            "synthetic-vectors: unit tests built from our own frames, not captures"
+          ],
+          "id" : "com.kshmlg.extension.galaxy-buds.ambientLevel",
+          "implementation" : "experimental",
+          "notes" : "AMBIENT_VOLUME byte; acknowledgement echoes the value"
+        },
+        {
+          "evidence" : [
+            "upstream-source: GalaxyBudsClient 754b6fd (GPL-3.0; facts only, see PROTOCOL_FACTS.md)",
+            "synthetic-vectors: unit tests built from our own frames, not captures"
+          ],
+          "id" : "common.equalizer",
+          "implementation" : "experimental",
+          "notes" : "EQUALIZER preset + 1, 0 for off; the custom table is display-only"
+        },
+        {
+          "evidence" : [
+            "upstream-source: GalaxyBudsClient 754b6fd (GPL-3.0; facts only, see PROTOCOL_FACTS.md)",
+            "synthetic-vectors: unit tests built from our own frames, not captures"
+          ],
+          "id" : "common.touchControls",
+          "implementation" : "experimental",
+          "notes" : "LOCK_TOUCHPAD; advanced payload preserves reported per-gesture bits"
+        },
+        {
+          "evidence" : [
+            "upstream-source: GalaxyBudsClient 754b6fd (GPL-3.0; facts only, see PROTOCOL_FACTS.md)",
+            "synthetic-vectors: unit tests built from our own frames, not captures"
+          ],
+          "id" : "common.find",
+          "implementation" : "experimental",
+          "notes" : "FIND_MY_EARBUDS_START/STOP; never replayed, ringing is not confirmable"
+        }
+      ],
+      "framing" : "standard",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental",
+      "modelCode" : "SM-R540",
+      "name" : "Galaxy Buds4",
+      "notes" : [
+        "Firmware version is not decoded: the only known decoder uses a debug request this extension never sends."
+      ],
+      "profileID" : "samsung.galaxy-buds4",
+      "revisionRules" : [
+
+      ],
+      "scope" : "mainline",
+      "serviceUUID" : "2e73a4ad-332d-41fc-90e2-16bef06523f2"
+    },
+    {
+      "artwork" : "generic role placeholder, no official artwork sourced",
+      "autoMatch" : "via samsung.galaxy-buds.sppnew-family, refined by the device ID in EXTENDED_STATUS_UPDATED",
+      "deviceIDs" : [
+        359,
+        360,
+        361
+      ],
+      "eligible" : true,
+      "features" : [
+        {
+          "evidence" : [
+            "upstream-source: GalaxyBudsClient 754b6fd (GPL-3.0; facts only, see PROTOCOL_FACTS.md)",
+            "synthetic-vectors: unit tests built from our own frames, not captures"
+          ],
+          "id" : "common.noiseControl",
+          "implementation" : "experimental",
+          "notes" : "NOISE_CONTROLS mode byte; adaptive mode is not offered (no upstream model enables it)"
+        },
+        {
+          "evidence" : [
+            "upstream-source: GalaxyBudsClient 754b6fd (GPL-3.0; facts only, see PROTOCOL_FACTS.md)",
+            "synthetic-vectors: unit tests built from our own frames, not captures"
+          ],
+          "id" : "com.kshmlg.extension.galaxy-buds.ambientLevel",
+          "implementation" : "experimental",
+          "notes" : "AMBIENT_VOLUME byte; acknowledgement echoes the value"
+        },
+        {
+          "evidence" : [
+            "upstream-source: GalaxyBudsClient 754b6fd (GPL-3.0; facts only, see PROTOCOL_FACTS.md)",
+            "synthetic-vectors: unit tests built from our own frames, not captures"
+          ],
+          "id" : "common.equalizer",
+          "implementation" : "experimental",
+          "notes" : "EQUALIZER preset + 1, 0 for off; the custom table is display-only"
+        },
+        {
+          "evidence" : [
+            "upstream-source: GalaxyBudsClient 754b6fd (GPL-3.0; facts only, see PROTOCOL_FACTS.md)",
+            "synthetic-vectors: unit tests built from our own frames, not captures"
+          ],
+          "id" : "common.touchControls",
+          "implementation" : "experimental",
+          "notes" : "LOCK_TOUCHPAD; advanced payload preserves reported per-gesture bits"
+        },
+        {
+          "evidence" : [
+            "upstream-source: GalaxyBudsClient 754b6fd (GPL-3.0; facts only, see PROTOCOL_FACTS.md)",
+            "synthetic-vectors: unit tests built from our own frames, not captures"
+          ],
+          "id" : "common.find",
+          "implementation" : "experimental",
+          "notes" : "FIND_MY_EARBUDS_START/STOP; never replayed, ringing is not confirmable"
+        }
+      ],
+      "framing" : "standard",
+      "hardwareVerification" : "none",
+      "implementation" : "experimental",
+      "modelCode" : "SM-R640",
+      "name" : "Galaxy Buds4 Pro",
+      "notes" : [
+        "Firmware version is not decoded: the only known decoder uses a debug request this extension never sends."
+      ],
+      "profileID" : "samsung.galaxy-buds4-pro",
+      "revisionRules" : [
+
+      ],
+      "scope" : "mainline",
+      "serviceUUID" : "2e73a4ad-332d-41fc-90e2-16bef06523f2"
+    }
+  ],
+  "schema" : "provider-support-matrix/1",
+  "sources" : [
+    "Reference/MANUFACTURER_SUPPORT.md",
+    "Providers/Samsung/PROTOCOL_FACTS.md"
+  ],
+  "version" : "0.1.0"
+}
