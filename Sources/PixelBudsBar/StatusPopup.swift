@@ -40,6 +40,8 @@ final class StatusPopup: NSObject, NSWindowDelegate {
 
     func show(relativeTo button: NSView) {
         anchor = button
+        _ = contentViewController?.view
+        contentViewController?.view.layoutSubtreeIfNeeded()
         guard positionPanel() else { return }
         (button as? NSButton)?.highlight(true)
         panel.makeKeyAndOrderFront(nil)
@@ -60,8 +62,6 @@ final class StatusPopup: NSObject, NSWindowDelegate {
         guard let screen = NSScreen.screens.first(where: {
             $0.frame.intersects(rect) && rect.maxY >= $0.frame.maxY - NSStatusBar.system.thickness
         }) else { return false }
-        _ = contentViewController.view
-        contentViewController.view.layoutSubtreeIfNeeded()
         let preferred = contentViewController.preferredContentSize
         let size = preferred.width > 0 && preferred.height > 0 ? preferred : contentViewController.view.fittingSize
         // visibleFrame keeps the panel below the menu bar even when the button is inset.
