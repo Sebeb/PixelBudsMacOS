@@ -373,29 +373,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             let controller = NSHostingController(
                 rootView: SettingsView(model: model, loginItem: loginItem)
             )
-            // The resizable split view takes its size from the window, avoiding
-            // a preferred-size feedback loop between AppKit and SwiftUI.
+            // Keep window geometry independent of SwiftUI fitting-size updates.
             controller.sizingOptions = []
 
-            // Build the window explicitly so size + style mask are guaranteed,
-            // rather than relying on NSWindow(contentViewController:) defaults.
-            // The sidebar layout asks for ~720×780 via its idealWidth/idealHeight;
-            // matching the initial rect avoids a visible reflow on first open.
+            // Use native window chrome with a fixed settings layout.
             let window = NSWindow(
-                contentRect: NSRect(x: 0, y: 0, width: 720, height: 780),
-                styleMask: [.titled, .closable, .resizable],
+                contentRect: NSRect(x: 0, y: 0, width: 720, height: 580),
+                styleMask: [.titled, .closable],
                 backing: .buffered,
                 defer: false
             )
             window.contentViewController = controller
             // Attaching the hosting controller can replace the initial rect
             // with its unconstrained fitting size before the split view lays out.
-            window.contentMinSize = NSSize(width: 680, height: 580)
-            window.setContentSize(NSSize(width: 720, height: 780))
+            let contentSize = NSSize(width: 720, height: 580)
+            window.contentMinSize = contentSize
+            window.contentMaxSize = contentSize
+            window.setContentSize(contentSize)
+            window.collectionBehavior = .fullScreenNone
             window.title = "Pixel Buds Settings"
             window.isReleasedWhenClosed = false
             window.delegate = self
-            window.center()
             settingsWindow = window
         }
         // Acquire BEFORE popover closes so we don't drop count to 0 in the
@@ -410,6 +408,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // as a real app window. We flip back to .accessory on close.
         NSApp.setActivationPolicy(.regular)
         NSApp.activate(ignoringOtherApps: true)
+        settingsWindow?.center()
         settingsWindow?.makeKeyAndOrderFront(nil)
     }
 

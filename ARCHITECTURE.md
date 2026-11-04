@@ -358,11 +358,15 @@ application menu's Command-comma shortcut and the popover's settings action open
 that same window. The File menu routes Command-W through the responder chain's
 `performClose:` action. Popover requests defer to the main actor so the SwiftUI button
 action can finish before AppKit switches surfaces. The settings connection ticket
-is acquired before closing the popover. The split view takes its size from the
-resizable window rather than driving window size through preferredContentSize.
-After attaching the hosting controller, AppKit reapplies a 720 by 780 content
-size and a 680 by 580 minimum: attachment can replace the constructor's initial
-rectangle with an unconstrained fitting size before the split view lays out.
+is acquired before closing the popover.
+
+The settings content is fixed at 720 by 580 points with native title and close
+controls. Resizing and full screen are disabled, and the window centers on every
+presentation. Each tab's Form scrolls within the fixed content area. After
+attaching the hosting controller, AppKit reapplies the fixed content size with
+matching minimum and maximum sizes: attachment can replace the constructor's
+initial rectangle with an unconstrained fitting size before the split view lays
+out. Preferred-content-size updates are disabled to keep the geometry stable.
 
 `StatusDisplay` renders native monochrome template symbols in left-bud, case,
 right-bud order. Each component appears only when the current connected session

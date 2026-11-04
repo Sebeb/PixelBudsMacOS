@@ -58,7 +58,7 @@ struct SettingsView: View {
                 .frame(minWidth: 480, minHeight: 480)
         }
         .navigationSplitViewStyle(.balanced)
-        .frame(minWidth: 680, idealWidth: 720, minHeight: 580, idealHeight: 780)
+        .frame(width: 720, height: 580)
         .onAppear { loginItem.refresh() }
     }
 
