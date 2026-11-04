@@ -28,7 +28,6 @@ struct SettingsView: View {
     @ObservedObject var model: BudsViewModel
     @ObservedObject var loginItem: LoginItemManager
 
-    @AppStorage(AppDelegate.autoOpenOnLaunchKey) private var autoOpenOnLaunch = true
     @AppStorage(StatusDisplay.batteryKey) private var batteryMode = StatusDisplay.defaultBatteryMode.rawValue
     @AppStorage(StatusDisplay.noiseKey) private var noiseSymbols = true
     @AppStorage(StatusDisplay.autohideKey) private var autohideMode = StatusAutohideMode.off.rawValue
@@ -119,12 +118,6 @@ struct SettingsView: View {
                     set: { loginItem.setEnabled($0) }
                 )) {
                     labeledRow(String(localized: "Launch at login"), loginItemSubtitle)
-                }
-                Toggle(isOn: $autoOpenOnLaunch) {
-                    labeledRow(
-                        String(localized: "Open popover at launch"),
-                        String(localized: "Pops the menu-bar popover every time the app starts so battery and connection are visible at a glance. Turn off for a quiet launch.")
-                    )
                 }
                 HStack(alignment: .top) {
                     labeledRow(

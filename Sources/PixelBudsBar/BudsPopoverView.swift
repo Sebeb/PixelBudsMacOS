@@ -3,6 +3,7 @@ import MaestroIOBluetooth
 
 struct BudsPopoverView: View {
     @ObservedObject var model: BudsViewModel
+    var checkForUpdates: () -> Void = {}
 
     var body: some View {
         PopupContentView(
@@ -19,7 +20,9 @@ struct BudsPopoverView: View {
             selectedDeviceID: model.selectedDeviceID,
             selectDevice: model.selectDevice,
             refreshDevices: model.refreshPairedDevices,
-            connect: model.connectSelectedDevice
+            connect: model.connectSelectedDevice,
+            reconnect: model.forceReconnect,
+            checkForUpdates: checkForUpdates
         )
         .onAppear {
             model.refreshPairedDevices()
@@ -46,6 +49,8 @@ struct PopupContentView: View {
     var selectDevice: (String) -> Void = { _ in }
     var refreshDevices: () -> Void = {}
     var connect: () -> Void = {}
+    var reconnect: () -> Void = {}
+    var checkForUpdates: () -> Void = {}
     @State private var showingDevices = false
     @State private var connectSlotHeight: CGFloat = 0
 
@@ -145,6 +150,17 @@ struct PopupContentView: View {
                 .background(.orange.opacity(0.1), in: RoundedRectangle(cornerRadius: 6))
             }
             HStack(spacing: 12) {
+                Menu {
+                    Button("Reconnect", action: reconnect)
+                    Button("Check for Updates…", action: checkForUpdates)
+                    Divider()
+                    Button("Quit Pixel Buds Bar") { NSApp.terminate(nil) }
+                        .keyboardShortcut("q")
+                } label: { Image(systemName: "ellipsis") }
+                .menuStyle(.borderlessButton)
+                .fixedSize()
+                .accessibilityLabel("More")
+                .help("More")
                 Spacer()
                 if presentation.canRing {
                     RingControl(isRinging: presentation.isRinging, ring: ring)

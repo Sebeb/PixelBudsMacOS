@@ -8,7 +8,7 @@ different language.
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
 │  PixelBudsBar (SwiftUI / AppKit menu-bar app)                       │
-│  ├── AppDelegate         NSStatusItem, popover, settings window     │
+│  ├── AppDelegate         Monitoring, status artwork, settings      │
 │  ├── BudsViewModel       @Published state, reconnect loop, setters  │
 │  ├── BudsConnection      one session: Maestro + (optional) GFPS     │
 │  ├── BudsPopoverView     batteries, ANC picker, Find menu           │
@@ -112,9 +112,8 @@ failure, GFPS closure, and session teardown clear current ring knowledge;
 old-session observers cannot modify a replacement connection. Ring failures
 use the shared write-error banner, not Maestro connection state.
 
-The popup and right-click menus offer both buds together or either bud individually. Confirmed
-ringing replaces the right-click submenu with Stop ringing and the popup menu
-with a direct Stop button. The active bell glows blue and wiggles, with motion
+The popup ring menu offers both buds together or either bud individually. Confirmed
+ringing replaces the popup menu with a direct Stop button. The active bell glows blue and wiggles, with motion
 suppressed for Reduce Motion; hover displays a red slashed bell. The global
 shortcut and Raycast ring-both API remain available.
 
@@ -266,8 +265,8 @@ both the Mac and a phone, and focus moves between them):
   exit, closes the connection, then starts a fresh live task. Teardown is
   chained through `pendingClose` (which the new `runLiveSession` awaits
   before reopening) so the old RFCOMM channel's release can't race the new
-  open on the same channel ID. Exposed in the status item’s right-click
-  menu. Background monitoring always holds a connection ticket.
+  open on the same channel ID. Exposed in the popup's More menu.
+  Background monitoring always holds a connection ticket.
 
 - **Automatic reconnect on baseband re-connect.** `AppDelegate` registers
   `IOBluetoothDevice.register(forConnectNotifications:)`. When the buds
@@ -575,16 +574,24 @@ photo loading, current-versus-retained popup state, and selected disabled noise
 controls. Stateless popup fixtures exercise charging, disconnected, unknown, and
 partially available states without opening Bluetooth channels.
 
-The status popup uses `StatusPopup`, a borderless nonactivating `NSPanel`, with
-popover vibrancy, rounded corners and a shadow. It appears immediately four
-points below the status button/menu bar, without an arrow or transition. Its
-frame clamps to the button's screen horizontally. Outside clicks, Escape, loss
-of key status and Space changes dismiss it; clicking the status item toggles it.
-Child windows, including the device dropdown, belong to the popup for click and
-key-focus handling. Escape in a child dismisses that child first.
-SwiftUI preferred-size changes resize and reanchor the visible panel without
-animation. Only current noise state appears in the menu bar; retained selection
-continues to appear disabled in the popup.
+`PixelBudsBarApp` uses SwiftUI `MenuBarExtra` with the `.window` style to host
+the existing `BudsPopoverView`. SwiftUI owns the status button, popup placement,
+resizing, dismissal and selected highlight. No application code paints a status
+button background, so macOS supplies the native highlight and its appearance.
+`AppDelegate` publishes the composite status image, accessibility description and
+insertion state. The label's color scheme selects the drawing appearance for
+images with red low-battery indicators; ordinary images remain templates.
+The existing battery visibility timer drives scene insertion and artwork updates.
+Only current noise state appears in the menu bar; retained selection continues
+to appear disabled in the popup.
+
+The popup's More menu exposes Reconnect, Check for Updates and Quit in place of
+the former right-click menu. Ring and Settings remain in the footer. The
+SwiftUI dismiss action closes the popup before the settings window is shown.
+Connection tickets still follow popup appearance and disappearance, while
+background monitoring holds its permanent ticket. Automatic popup opening on
+launch and its preference were removed because `MenuBarExtra` has no public
+presentation binding; `isInserted` controls icon presence, not popup visibility.
 
 Preference menus use `SettingsPicker`: a leading row label and a trailing,
 content-sized native borderless menu, rather than a stretched popup-button well.

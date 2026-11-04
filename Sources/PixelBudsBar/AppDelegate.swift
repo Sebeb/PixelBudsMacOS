@@ -15,23 +15,20 @@ extension Notification.Name {
     static let openPixelBudsSettings = Notification.Name("openPixelBudsSettings")
 }
 
-/// Owns the menu-bar UI: NSStatusItem with our custom icon + battery %,
-/// plus an arrowless panel that hosts BudsPopoverView. The model state is observed
-/// via Combine so the status item label tracks @Published changes.
-///
-/// We use NSStatusItem instead of SwiftUI's MenuBarExtra because MenuBarExtra
-/// doesn't expose programmatic control over its popover — we need that to
-/// auto-open on first launch so the user discovers the icon.
+/// Owns device monitoring, status artwork, and the settings window.
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, ObservableObject {
     let model = BudsViewModel()
     let loginItem = LoginItemManager()
     private let lowBatteryNotifier = LowBatteryNotifier()
     private let updater = UpdaterController()
     private var raycastBridge: RaycastBridge?
 
-    private var statusItem: NSStatusItem!
-    private let popover = StatusPopup()
+    @Published var statusImage = NSImage(size: NSSize(width: 18, height: 22))
+    @Published var statusDescription = "Pixel Buds"
+    @Published var statusIsInserted = true
+    var dismissPopup: (() -> Void)?
+    private var statusAppearance = NSAppearance(named: .aqua)!
     private var cancellables: Set<AnyCancellable> = []
     private var batteryVisibility = StatusBatteryVisibility()
     private var batteryHideTask: Task<Void, Never>?
@@ -45,16 +42,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     /// Settings window is created lazily on first open and reused afterwards.
     private var settingsWindow: NSWindow?
-    private weak var contextRingItem: NSMenuItem?
     /// True while the settings window has acquired the model's connection.
     /// Prevents double-acquire on re-open and double-release on close.
     private var settingsHoldsConnection = false
-
-    /// Toggleable from Settings → Application. When true (the default) we
-    /// pop the popover every time the app launches, so the latest battery
-    /// and connection state are visible without clicking. False starts the
-    /// app silent — the icon is there, but nothing pops.
-    static let autoOpenOnLaunchKey = "pixelBudsBar.autoOpenOnLaunch"
 
     func applicationWillTerminate(_ notification: Notification) {
         raycastBridge?.stop()
@@ -81,8 +71,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         menu.addItem(fileItem)
         NSApp.mainMenu = menu
 
-        configureStatusItem()
-        configurePopover()
+        refreshStatusItem()
         observeModel()
 
         // A permanent ticket keeps battery alerts and device state current
@@ -132,17 +121,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             .sink { [weak self] _ in self?.refreshStatusItem() }
             .store(in: &cancellables)
 
-        // The status item needs its first layout before its screen position
-        // can anchor the launch popup.
-        let defaults = UserDefaults.standard
-        let autoOpenAllowed = defaults.object(forKey: Self.autoOpenOnLaunchKey) as? Bool ?? true
-        if autoOpenAllowed {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
-                guard let self else { return }
-                NSApp.activate(ignoringOtherApps: true)
-                self.showPopover()
-            }
-        }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
@@ -152,28 +130,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     // MARK: - Setup
 
-    private func configureStatusItem() {
-        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        guard let button = statusItem.button else { return }
-        button.action = #selector(handleStatusItemClick(_:))
-        button.target = self
-        // Left = popover, right = NSMenu. We intentionally don't set
-        // `statusItem.menu` directly because that hijacks the left-click too;
-        // dispatching on both events and branching on `currentEvent.type`
-        // keeps left-click behavior unchanged.
-        button.sendAction(on: [.leftMouseUp, .rightMouseUp])
-        button.publisher(for: \.effectiveAppearance)
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in self?.refreshStatusItem() }
-            .store(in: &cancellables)
+    func setStatusAppearance(_ colorScheme: ColorScheme) {
+        statusAppearance = NSAppearance(named: colorScheme == .dark ? .darkAqua : .aqua)!
         refreshStatusItem()
-    }
-
-    private func configurePopover() {
-        let hosting = NSHostingController(rootView: BudsPopoverView(model: model))
-        // Error banners can change the panel's height while it is open.
-        hosting.sizingOptions = .preferredContentSize
-        popover.contentViewController = hosting
     }
 
     private func observeModel() {
@@ -237,16 +196,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     // MARK: - Status item rendering
 
     private func refreshStatusItem() {
-        if let item = contextRingItem {
-            let updated = makeRingMenuItem()
-            if item.title != updated.title || item.isEnabled != updated.isEnabled {
-                item.title = updated.title
-                item.action = updated.action
-                item.submenu = updated.submenu
-                item.isEnabled = updated.isEnabled
-            }
-        }
-        guard let button = statusItem?.button else { return }
         let connected = model.connectionState == .connected
         let display = model.lastKnown
         let artwork = DeviceArtwork.resolved(reported: display?.reportedModelID,
@@ -274,18 +223,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         scheduleBatteryHide(at: needsHideTimer ? batteryVisibility.revealUntil : nil, now: now)
         let symbols = UserDefaults.standard.object(forKey: StatusDisplay.noiseKey) as? Bool ?? true
         let noiseIsCurrent = connected && NoiseControlIcon.assetName(for: model.snapshot?.anc) != nil
-        statusItem.isVisible = !StatusDisplay.shouldHide(
+        statusIsInserted = !StatusDisplay.shouldHide(
             enabled: UserDefaults.standard.bool(forKey: StatusDisplay.hideDisconnectedKey), connection: model.connectionState)
             && (showDeviceIcons || (symbols && noiseIsCurrent))
-        if !statusItem.isVisible { popover.performClose(nil) }
-        button.effectiveAppearance.performAsCurrentDrawingAppearance {
-            button.image = statusItem.isVisible
-                ? StatusDisplay.image(components: components, mode: mode,
+        if !statusIsInserted { dismissPopup?() }
+        statusAppearance.performAsCurrentDrawingAppearance {
+            statusImage = StatusDisplay.image(components: components, mode: mode,
                                       noiseState: display?.anc, showNoiseIcon: symbols,
                                       noiseIsCurrent: noiseIsCurrent, showDeviceIcons: showDeviceIcons)
-                : nil
         }
-        button.title = ""
         var description = "Pixel Buds"
         switch model.connectionState {
         case .idle: description += ", disconnected"
@@ -294,10 +240,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         case .connected: break
         }
         description += components.map { ", \($0.label) \($0.level)%" }.joined()
-        button.toolTip = description
-        button.setAccessibilityLabel(description)
-        // AppKit lays out variable-length status items after their image changes.
-        DispatchQueue.main.async { [weak self] in self?.popover.updatePosition() }
+        statusDescription = description
     }
 
     private func scheduleBatteryHide(at deadline: TimeInterval?, now: TimeInterval) {
@@ -317,137 +260,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
     }
 
-    // MARK: - Popover lifecycle
-
-    @objc private func handleStatusItemClick(_ sender: Any?) {
-        // `currentEvent` is set by AppKit to the event that fired the action,
-        // so we can tell apart left vs. right click without subclassing the
-        // status bar button.
-        if NSApp.currentEvent?.type == .rightMouseUp {
-            popover.performClose(nil)
-            showContextMenu()
-            return
-        }
-        if popover.isShown {
-            popover.performClose(sender)
-        } else {
-            showPopover()
-        }
-    }
-
-    private func showPopover() {
-        guard statusItem?.isVisible == true, let button = statusItem?.button else { return }
-        model.refreshWhenPopoverOpens()
-        popover.show(relativeTo: button)
-    }
-
-    /// Builds and displays the right-click NSMenu next to the status item.
-    /// We construct it fresh each time so item enablement (Ring) reflects the
-    /// current snapshot without needing a validator selector.
-    private func showContextMenu() {
-        guard let statusItem else { return }
-        let menu = NSMenu()
-        menu.autoenablesItems = false
-
-        let ringItem = makeRingMenuItem()
-        contextRingItem = ringItem
-        menu.addItem(ringItem)
-
-        let reconnectItem = NSMenuItem(
-            title: "Reconnect",
-            action: #selector(menuReconnect),
-            keyEquivalent: ""
-        )
-        reconnectItem.target = self
-        menu.addItem(reconnectItem)
-
-        menu.addItem(.separator())
-
-        let checkUpdatesItem = NSMenuItem(
-            title: "Check for Updates…",
-            action: #selector(menuCheckForUpdates),
-            keyEquivalent: ""
-        )
-        checkUpdatesItem.target = self
-        menu.addItem(checkUpdatesItem)
-
-        menu.addItem(.separator())
-
-        let settingsItem = NSMenuItem(
-            title: "Settings…",
-            action: #selector(menuOpenSettings),
-            keyEquivalent: ","
-        )
-        settingsItem.target = self
-        menu.addItem(settingsItem)
-
-        menu.addItem(.separator())
-
-        let quitItem = NSMenuItem(
-            title: "Quit Pixel Buds Bar",
-            action: #selector(menuQuit),
-            keyEquivalent: "q"
-        )
-        quitItem.target = self
-        menu.addItem(quitItem)
-
-        // Attach + pop + detach: setting `statusItem.menu = nil` after the
-        // user dismisses the menu means the next left-click still opens the
-        // popover (otherwise AppKit would re-show this menu).
-        statusItem.menu = menu
-        statusItem.button?.performClick(nil)
-        statusItem.menu = nil
-        contextRingItem = nil
-    }
-
-    @objc private func menuCheckForUpdates() {
+    func checkForUpdates() {
         updater.checkForUpdates()
-    }
-
-    func makeRingMenuItem() -> NSMenuItem {
-        Self.makeRingMenuItem(canRing: model.snapshot?.canRingBuds == true,
-                              components: model.snapshot?.ringingComponents, target: self)
-    }
-
-    static func makeRingMenuItem(canRing: Bool, components: UInt8?, target: AnyObject?) -> NSMenuItem {
-        let ringing = canRing && (components ?? 0) != 0
-        let item = NSMenuItem(title: ringing ? "Stop ringing" : "Ring", action: ringing ? #selector(menuStopRinging) : nil, keyEquivalent: "")
-        item.target = target
-        item.isEnabled = canRing
-        if !ringing {
-            let submenu = NSMenu()
-            submenu.autoenablesItems = false
-            for (title, ringTarget) in [("Ring both", GFPSChannel.RingTarget.both), ("Ring left", .left), ("Ring right", .right)] {
-                let choice = NSMenuItem(title: title, action: #selector(menuRingDevice(_:)), keyEquivalent: "")
-                choice.target = target
-                choice.tag = Int(ringTarget.rawValue)
-                choice.isEnabled = item.isEnabled
-                submenu.addItem(choice)
-            }
-            item.submenu = submenu
-        }
-        return item
-    }
-
-    @objc private func menuRingDevice(_ sender: NSMenuItem) {
-        guard model.snapshot?.canRingBuds == true, let target = GFPSChannel.RingTarget(rawValue: UInt8(sender.tag)) else { return }
-        model.ringBuds(target)
-    }
-
-    @objc private func menuStopRinging() {
-        model.ringBuds(.stop)
-    }
-
-    @objc private func menuReconnect() {
-        model.forceReconnect()
     }
 
     @objc private func menuOpenSettings() {
         openSettings()
-    }
-
-    @objc private func menuQuit() {
-        NSApp.terminate(nil)
     }
 
     // MARK: - Settings window
@@ -498,7 +316,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             model.acquireConnection()
             settingsHoldsConnection = true
         }
-        popover.performClose(nil)
+        dismissPopup?()
         // Accessory apps don't bring windows to front via .activate alone;
         // temporarily switch to .regular so the OS treats the settings window
         // as a real app window. We flip back to .accessory on close.

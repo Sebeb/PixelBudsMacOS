@@ -1,11 +1,48 @@
-import AppKit
+import SwiftUI
 
 @main
-enum PixelBudsBarApp {
-    static func main() {
-        let app = NSApplication.shared
-        let delegate = AppDelegate()
-        app.delegate = delegate
-        withExtendedLifetime(delegate) { app.run() }
+struct PixelBudsBarApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
+
+    var body: some Scene {
+        PixelBudsMenuBar(delegate: delegate)
+    }
+}
+
+private struct PixelBudsMenuBar: Scene {
+    @ObservedObject var delegate: AppDelegate
+
+    var body: some Scene {
+        MenuBarExtra(isInserted: $delegate.statusIsInserted) {
+            MenuBarPopup(delegate: delegate)
+        } label: {
+            StatusItemLabel(delegate: delegate)
+        }
+        .menuBarExtraStyle(.window)
+    }
+}
+
+private struct StatusItemLabel: View {
+    @ObservedObject var delegate: AppDelegate
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        Image(nsImage: delegate.statusImage)
+            .accessibilityLabel(delegate.statusDescription)
+            .help(delegate.statusDescription)
+            .onChange(of: colorScheme, initial: true) {
+                delegate.setStatusAppearance(colorScheme)
+            }
+    }
+}
+
+private struct MenuBarPopup: View {
+    let delegate: AppDelegate
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        BudsPopoverView(model: delegate.model, checkForUpdates: delegate.checkForUpdates)
+            .onAppear { delegate.dismissPopup = { dismiss() } }
+            .onDisappear { delegate.dismissPopup = nil }
     }
 }

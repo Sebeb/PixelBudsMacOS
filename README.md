@@ -72,8 +72,8 @@ The app now recovers on its own:
   sitting on a stale "Connected") and reconnects.
 - **Automatic reconnect** when the buds re-establish their Bluetooth link to the Mac (e.g.
   your phone hands focus back).
-- **Manual Reconnect button** in the popover (and the right-click menu) for the rare case
-  you want to force it immediately — no more quit-and-relaunch.
+- **Manual Reconnect action** in the popup's More menu for the rare case
+  you want to force it immediately without quitting and relaunching.
 
 Under the hood the transport now bounds a stuck Bluetooth write (5s) and recovers instead of
 hanging. See [`ARCHITECTURE.md`](ARCHITECTURE.md#connection-lifecycle) for the full design.
