@@ -29,7 +29,7 @@ struct PopupPresentation {
     private var live: BudsViewModel.BudsSnapshot? { connected ? snapshot : nil }
     var deviceName: String { live?.deviceName ?? retained?.deviceName ?? "Pixel Buds" }
     var deviceModel: BudsConnection.Model {
-        if let id = live?.reportedModelID ?? retained?.reportedModelID { return DeviceArtwork.find(id)?.model ?? .unknown }
+        if let id = live?.reportedModelID ?? retained?.reportedModelID, let artwork = DeviceArtwork.find(id) { return artwork.model }
         if let model = live?.model, model != .unknown { return model }
         return retained?.model ?? .unknown
     }

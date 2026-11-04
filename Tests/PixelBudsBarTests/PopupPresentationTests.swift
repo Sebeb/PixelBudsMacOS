@@ -75,8 +75,12 @@ final class PopupPresentationTests: XCTestCase {
             retained.reportedModelID = artwork.id
             let value = PopupPresentation(snapshot: nil, retained: retained, connection: .idle)
             for component in value.components {
-                XCTAssertEqual(component.image.representations.first?.pixelsWide, 512)
-                XCTAssertEqual(component.image.representations.first?.pixelsHigh, 512)
+                if component.assetName.hasPrefix("Unknown-") {
+                    XCTAssertTrue(component.image.isValid)
+                } else {
+                    XCTAssertEqual(component.image.representations.first?.pixelsWide, 512)
+                    XCTAssertEqual(component.image.representations.first?.pixelsHigh, 512)
+                }
             }
         }
     }
@@ -98,7 +102,12 @@ final class PopupPresentationTests: XCTestCase {
             retained.model = artwork.model
             retained.reportedModelID = artwork.id
             retained.deviceName = artwork.label
-            fixtures.append(("artwork-\(artwork.id)", PopupPresentation(snapshot: nil, retained: retained, connection: .idle)))
+            var live = snapshot()
+            live.model = artwork.model
+            live.reportedModelID = artwork.id
+            live.deviceName = artwork.label
+            live.supportsAdaptiveAnc = artwork.model.supportsAdaptiveAnc
+            fixtures.append(("artwork-\(artwork.id)", PopupPresentation(snapshot: live, retained: retained, connection: .connected)))
         }
         for (name, presentation) in fixtures {
             for dark in [false, true] {

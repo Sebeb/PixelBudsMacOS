@@ -83,8 +83,8 @@ hanging. See [`ARCHITECTURE.md`](ARCHITECTURE.md#connection-lifecycle) for the f
 - macOS 14 (Sonoma) or newer.
 - Pixel Buds Pro **paired** with the Mac via System Settings → Bluetooth (pairing is not
   handled by the app).
-- Pixel Buds Pro Gen 1 *or* Gen 2. Both models use CoD `0x240404`; Gen 2 is identified by
-  its Bluetooth name starting with "Pixel Buds Pro 2". Adaptive ANC and a few other Gen-2
+- Pixel Buds Pro Gen 1 *or* Gen 2. Both models use CoD `0x240404`; their cached Bluetooth Device ID
+  records distinguish Pro (`0x3004`) from Pro 2 (`0x3005`) under Google vendor `0x00E0`. Adaptive ANC and a few other Gen-2
   features are hidden automatically on Gen 1.
 
 > **Bluetooth permission.** On first launch macOS may ask for Bluetooth access. If the
@@ -182,3 +182,13 @@ RFCOMM channel.
 MIT — see [`LICENSE`](LICENSE).
 
 Files under `Reference/` retain their original (Apache-2.0 / MIT) licensing from upstream.
+
+### Multiple paired sets
+
+When more than one Pixel Buds set is paired, click the current name or its arrow
+in the popup to choose a set. Each row shows its left bud, personal name, actual
+model, and connection status. The choice is remembered across launches and is
+shared by the popup, menu-bar status, Settings, and Raycast commands. Without a
+saved choice, the app prefers a connected set. Connecting another set does not
+change an explicit selection. A pending Raycast command fails if the target
+changes, so run it again for the newly selected set.

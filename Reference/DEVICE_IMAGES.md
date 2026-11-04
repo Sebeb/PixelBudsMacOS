@@ -69,10 +69,10 @@ All six PNGs were decoded and visually inspected individually. Alpha extrema and
 
 ## Exact model and color catalog
 
-`DeviceArtwork.json` now supplies 24 verified image sets by Fast Pair ID. The
+`DeviceArtwork.json` now supplies 24 verified device entries by Fast Pair ID. The
 tracked [source manifest](DEVICE_ARTWORK_SOURCES.json) records each decimal ID,
 Google's metadata name and `displayName` variant, original component URLs, and
-SHA-256 hashes. All downloaded bytes are unchanged. Repeated URLs share one
+SHA-256 hashes. All downloaded bytes are unchanged. Identical image bytes share one
 bundled file. The original six filenames remain for compatibility with existing
 consumers; they must not be used as a default for an unidentified device.
 
@@ -92,7 +92,13 @@ Visual inspection found five released records whose images do not match the
 claimed generation: `5912229`, `14187070`, `13165096` show older winged buds
 under the Pro name; `381966` and `12686327` show first-generation Pro images
 under Pro 2. They are excluded rather than misrepresented. The remaining 24
-sets were inspected on a contact sheet and decoded at 512 x 512 in unit tests.
+entries were inspected on contact sheets for each component and decoded at
+512 x 512 in unit tests. A second case-specific inspection found that Moonstone
+ID `14298545` supplies an original Pro case (identical bytes to the Pro case),
+despite genuine Pro 2 Moonstone buds. That entry retains both authentic bud
+images but sets the case to `Unknown-Case`, a neutral system symbol. The source
+manifest records the rejected case asset under `componentExclusions`; it remains
+bundled for the original Pro entries where it is correct.
 
 The public catalog does not establish an ID/image mapping for every newer
 variant (for example Olive Pro 2 or Buds 2a). These remain neutral when reported

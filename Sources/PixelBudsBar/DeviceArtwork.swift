@@ -64,6 +64,10 @@ struct DeviceArtwork: Decodable, Identifiable, Equatable {
             ?? Bundle.module.url(forResource: name, withExtension: ext)
     }
 
+    static func functionalModel(reported: UInt32, fallback: BudsConnection.Model) -> BudsConnection.Model {
+        find(reported)?.model ?? fallback
+    }
+
     static func resolved(reported: UInt32?, selected: UInt32?, model: BudsConnection.Model) -> DeviceArtwork? {
         // An unknown reported ID is evidence of an unsupported variant, not
         // permission to borrow a previously selected color from another model.

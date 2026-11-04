@@ -211,9 +211,9 @@ final class DeviceDisplayStateTests: XCTestCase {
     }
 
     func testModelDetectionAndDistinctGenerationAssets() {
-        XCTAssertEqual(BudsConnection.Model.from(name: "Pixel Buds Pro 2 personal"), .gen2)
-        XCTAssertEqual(BudsConnection.Model.from(name: "Pixel Buds Pro"), .gen1)
-        XCTAssertEqual(BudsConnection.Model.from(name: "Personal buds"), .unknown)
+        XCTAssertEqual(BudsConnection.Model.from(productID: 0x3005), .gen2)
+        XCTAssertEqual(BudsConnection.Model.from(productID: 0x3004), .gen1)
+        XCTAssertEqual(BudsConnection.Model.from(productID: nil), .unknown)
         let components = StatusDisplay.components(left: 40, leftKnown: true, right: 50, rightKnown: true, caseLevel: nil, caseKnown: false, model: .gen1)
         XCTAssertEqual(components.map(\.assetName), ["PixelBudGen1Left", "PixelBudGen1Right"])
         for component in components {

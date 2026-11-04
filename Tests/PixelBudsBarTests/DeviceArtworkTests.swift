@@ -55,8 +55,11 @@ final class DeviceArtworkTests: XCTestCase {
         retained.reportedModelID = 0xffffff
         retained.selectedArtworkID = 195735
         let presentation = PopupPresentation(snapshot: nil, retained: retained, connection: .idle)
-        XCTAssertEqual(presentation.deviceModel, .unknown)
-        XCTAssertFalse(presentation.modes.contains(.adaptive))
+        XCTAssertEqual(presentation.deviceModel, .gen2)
+        XCTAssertTrue(presentation.modes.contains(.adaptive))
+        XCTAssertEqual(DeviceArtwork.functionalModel(reported: 0xffffff, fallback: .gen2), .gen2)
+        XCTAssertEqual(DeviceArtwork.functionalModel(reported: 195735, fallback: .gen1), .gen2)
+        XCTAssertEqual(DeviceArtwork.functionalModel(reported: 9135787, fallback: .gen2), .unknown)
         XCTAssertTrue(presentation.components.allSatisfy { $0.assetName.hasPrefix("Unknown-") })
         XCTAssertTrue(presentation.components.allSatisfy { $0.image.isValid })
     }
@@ -85,12 +88,70 @@ final class DeviceArtworkTests: XCTestCase {
         XCTAssertNil(decoded.selectedArtworkID)
     }
 
+    func testPickerAndManualSelectionFollowDeviceSwitchAndRelaunch() {
+        let suite = "DeviceArtworkPickerTests.\(UUID())"
+        let store = UserDefaults(suiteName: suite)!
+        defer { store.removePersistentDomain(forName: suite) }
+        let devices = [PairedBuds(id: "A", name: "Same name", model: .gen1, connected: false),
+                       PairedBuds(id: "B", name: "Same name", model: .gen2, connected: false)]
+        let model = BudsViewModel(defaults: store, discoverDevices: { devices })
+        model.selectArtwork(567679)
+        XCTAssertEqual(model.deviceArtworks["A"]?.id, 567679)
+        XCTAssertNil(model.deviceArtworks["B"])
+        model.selectDevice("B")
+        model.selectArtwork(12934265)
+        XCTAssertEqual(model.deviceArtworks["A"]?.id, 567679)
+        XCTAssertEqual(model.deviceArtworks["B"]?.id, 12934265)
+        model.selectDevice("A")
+        XCTAssertEqual(model.lastKnown?.selectedArtworkID, 567679)
+        let restored = BudsViewModel(defaults: store, discoverDevices: { devices })
+        XCTAssertEqual(restored.selectedDeviceID, "A")
+        XCTAssertEqual(restored.deviceArtworks["A"]?.id, 567679)
+        restored.selectArtwork(nil)
+        XCTAssertNil(restored.deviceArtworks["A"])
+        XCTAssertEqual(restored.deviceArtworks["B"]?.id, 12934265)
+        XCTAssertTrue(restored.appearanceChoices.allSatisfy { $0.model == .gen1 })
+    }
+
+    func testMoonstoneUsesAuthenticBudsAndNeutralCase() throws {
+        let artwork = try XCTUnwrap(DeviceArtwork.find(14298545))
+        XCTAssertEqual(artwork.retailColor, "Moonstone")
+        XCTAssertTrue(artwork.left.hasPrefix("FastPair-"))
+        XCTAssertTrue(artwork.right.hasPrefix("FastPair-"))
+        XCTAssertEqual(artwork.caseUnit, "Unknown-Case")
+        let component = PopupComponent(kind: .caseUnit, percent: nil, status: .disconnected,
+                                       assetName: artwork.caseUnit)
+        XCTAssertTrue(component.image.isValid)
+    }
+
+    func testIncompatibleSavedChoiceHasAutomaticPickerSelection() {
+        let suite = "DeviceArtworkSelectionTests.\(UUID())"
+        let store = UserDefaults(suiteName: suite)!
+        defer { store.removePersistentDomain(forName: suite) }
+        var old = BudsDisplayState(deviceID: "A", deviceName: "Buds", model: .unknown)
+        old.selectedArtworkID = 195735
+        old.save(defaults: store)
+        let devices = [PairedBuds(id: "A", name: "Buds", model: .gen1, connected: false)]
+        let model = BudsViewModel(defaults: store, discoverDevices: { devices })
+        XCTAssertNil(model.effectiveArtworkSelection)
+        XCTAssertNil(model.deviceArtworks["A"])
+        model.selectArtwork(567679)
+        XCTAssertEqual(model.effectiveArtworkSelection, 567679)
+        XCTAssertTrue(model.appearanceChoices.contains { $0.id == model.effectiveArtworkSelection })
+    }
+
     func testCatalogHasUniqueIDsAndEveryBundledAssetDecodes() throws {
         XCTAssertEqual(Set(DeviceArtwork.catalog.map(\.id)).count, DeviceArtwork.catalog.count)
         XCTAssertEqual(DeviceArtwork.catalog.count, 24)
         for artwork in DeviceArtwork.catalog {
             for kind in PopupComponent.Kind.allCases {
-                let url = try XCTUnwrap(DeviceArtwork.resourceURL(artwork.asset(for: kind), extension: "png"))
+                let asset = artwork.asset(for: kind)
+                if asset == "Unknown-Case" {
+                    XCTAssertEqual(artwork.id, 14298545)
+                    XCTAssertEqual(kind, .caseUnit)
+                    continue
+                }
+                let url = try XCTUnwrap(DeviceArtwork.resourceURL(asset, extension: "png"))
                 let image = try XCTUnwrap(NSImage(contentsOf: url))
                 XCTAssertEqual(image.representations.first?.pixelsWide, 512)
                 XCTAssertEqual(image.representations.first?.pixelsHigh, 512)
