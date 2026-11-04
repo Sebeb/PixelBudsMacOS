@@ -77,7 +77,7 @@ struct SettingsView: View {
     private var generalTab: some View {
         SettingsPage {
             SettingsSection("Menu Bar") {
-                Picker("Battery", selection: $batteryMode) {
+                SettingsPicker("Battery", selection: $batteryMode) {
                     ForEach(StatusBatteryMode.allCases, id: \.rawValue) { mode in
                         Text(mode.label).tag(mode.rawValue)
                     }
@@ -176,16 +176,14 @@ struct SettingsView: View {
                 )
                 if GesturePreferences.showsHoldActions(touchControls: model.snapshot?.touchControls) {
                     if let gc = model.snapshot?.gestureControl {
-                        Picker(String(localized: "Left earbud hold"), selection: gestureBinding(side: \.left, current: gc.left.type.value)) {
+                        SettingsPicker("Left earbud hold", selection: gestureBinding(side: \.left, current: gc.left.type.value)) {
                             Text("Noise control", comment: "Hold gesture option").tag(MaestroPw_RegularActionTarget.actionTargetAncControl)
                             Text("Digital assistant", comment: "Hold gesture option").tag(MaestroPw_RegularActionTarget.actionTargetAssistantQuery)
                         }
-                        .pickerStyle(.menu)
-                        Picker(String(localized: "Right earbud hold"), selection: gestureBinding(side: \.right, current: gc.right.type.value)) {
+                        SettingsPicker("Right earbud hold", selection: gestureBinding(side: \.right, current: gc.right.type.value)) {
                             Text("Noise control", comment: "Hold gesture option").tag(MaestroPw_RegularActionTarget.actionTargetAncControl)
                             Text("Digital assistant", comment: "Hold gesture option").tag(MaestroPw_RegularActionTarget.actionTargetAssistantQuery)
                         }
-                        .pickerStyle(.menu)
                     } else {
                         placeholder(String(localized: "Loading hold gesture…", comment: "Loading placeholder"))
                     }
@@ -473,7 +471,7 @@ private struct EqualizerSection: View {
     @ViewBuilder
     private var presetPicker: some View {
         let selectedID = inProgress != nil ? "custom" : (model.snapshot?.eqPreset?.id ?? "custom")
-        Picker("Preset", selection: Binding<String>(
+        SettingsPicker("Preset", selection: Binding<String>(
             get: { selectedID },
             set: { id in
                 inProgress = nil
@@ -488,7 +486,6 @@ private struct EqualizerSection: View {
             Divider()
             Text("Custom").tag("custom")
         }
-        .pickerStyle(.menu)
         .disabled(model.snapshot?.eq == nil || model.connectionState != .connected)
     }
 

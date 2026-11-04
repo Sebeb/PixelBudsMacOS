@@ -457,3 +457,11 @@ of key status and Space changes dismiss it; clicking the status item toggles it.
 SwiftUI preferred-size changes resize and reanchor the visible panel without
 animation. Only current noise state appears in the menu bar; retained selection
 continues to appear disabled in the popup.
+
+Preference menus use `SettingsPicker`: a leading row label and a trailing,
+content-sized native borderless menu, rather than a stretched popup-button well.
+Battery style, both hold actions and EQ presets share this presentation. Native
+menu selection, keyboard handling and disabled state still come from `Picker`.
+The popup noise selector shares one matched-geometry capsule between selected
+buttons. Canonical model selection changes animate over 220 ms; Reduce Motion
+disables this animation. There is no separate optimistic selection state.
