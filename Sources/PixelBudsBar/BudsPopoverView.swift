@@ -221,6 +221,7 @@ struct ConnectionPill: View {
 
 private struct PopupBatteryCard: View {
     let component: PopupComponent
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(spacing: 6) {
@@ -237,28 +238,55 @@ private struct PopupBatteryCard: View {
                 .minimumScaleFactor(0.9)
             GeometryReader { geometry in
                 let fillWidth = geometry.size.width * (component.percent.map { StatusDisplay.batteryFillFraction(level: $0) } ?? 0)
+                let labelWidth = ceil((component.batteryLabel as NSString).size(withAttributes: [.font: batteryFont]).width)
+                    + (isCharging ? 11 : 0)
+                let fitsInside = fillWidth >= labelWidth + 14
                 ZStack(alignment: .leading) {
                     Capsule().fill(Color.primary.opacity(0.08))
-                    Text(component.batteryLabel)
-                        .font(.system(size: 11, weight: .semibold, design: .rounded))
-                        .foregroundStyle(labelColor)
-                        .fixedSize()
-                        .padding(.horizontal, 7)
-                        .frame(minWidth: fillWidth, maxHeight: .infinity, alignment: .trailing)
-                        // The label's intrinsic width sets the minimum fill, including padding.
-                        .fixedSize(horizontal: true, vertical: false)
-                        .background {
-                            if component.percent != nil {
-                                Capsule().fill(barColor)
-                            }
+                    Capsule().fill(barColor)
+                        .overlay { chargingHighlight(width: fillWidth) }
+                        .clipShape(Capsule())
+                        .frame(width: fillWidth)
+                    HStack(spacing: 3) {
+                        Text(component.batteryLabel)
+                        if isCharging {
+                            Image(systemName: "bolt.fill")
+                                .frame(width: 8)
                         }
+                    }
+                    .font(Font(batteryFont))
+                    .foregroundStyle(component.percent == nil ? Color.primary : fitsInside ? labelColor : barColor)
+                    .fixedSize()
+                    .position(x: fitsInside ? fillWidth - 7 - labelWidth / 2 : fillWidth + 5 + labelWidth / 2,
+                              y: geometry.size.height / 2)
                 }
-                .clipShape(Capsule())
             }
             .frame(height: 18)
             .accessibilityLabel("\(component.kind.rawValue) battery \(component.batteryLabel)")
+            .accessibilityValue(isCharging ? "Charging" : "")
         }
         .frame(maxWidth: .infinity)
+    }
+
+    private var batteryFont: NSFont { .monospacedDigitSystemFont(ofSize: 11, weight: .semibold) }
+
+    private var isCharging: Bool {
+        component.status == .charging || component.status == .chargingInCase
+    }
+
+    @ViewBuilder
+    private func chargingHighlight(width: CGFloat) -> some View {
+        if isCharging && !reduceMotion {
+            TimelineView(.animation(minimumInterval: 1.0 / 30)) { context in
+                let highlightWidth = max(18, width * 0.5)
+                let phase = context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1.8) / 1.8
+                LinearGradient(colors: [.clear, .white.opacity(0.7), .clear], startPoint: .leading, endPoint: .trailing)
+                    .frame(width: highlightWidth)
+                    .offset(x: -width / 2 - highlightWidth / 2 + (width + highlightWidth) * phase)
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
     }
 
     private var barColor: Color {
