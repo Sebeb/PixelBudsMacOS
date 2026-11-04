@@ -30,10 +30,27 @@ final class GoogleProcessTests: XCTestCase {
                 if await broker.counts().speechReads == 1 { break }
                 try await Task.sleep(for: .milliseconds(5))
             }
+            let hydrationTimeout = Task {
+                do { try await Task.sleep(for: .seconds(5)) } catch { return }
+                await process.stop()
+            }
+            for try await event in process.peer.events where event.method == WireMethod.snapshot {
+                let state = try event.decode(DeviceSnapshot.self)
+                if state.features.first(where: { $0.id == CommonFeature.gestures })?.availability == .ready { break }
+            }
+            hydrationTimeout.cancel()
+            let singleSide: CommandResult = try await process.peer.request(WireMethod.command,
+                payload: DeviceOperation.set(featureID: CommonFeature.gestures, value: .assignments(["left": "assistant", "right": "firmware:999"])),
+                context: context, timeout: 5, response: CommandResult.self)
+            XCTAssertEqual(singleSide.status, .confirmed)
+            let blockedCycle: CommandResult = try await process.peer.request(WireMethod.command,
+                payload: DeviceOperation.set(featureID: CommonFeature.noiseCycle, value: .choices(["cancellation", "off"])),
+                context: context, response: CommandResult.self)
+            XCTAssertEqual(blockedCycle.status, .rejected)
             let operations: [DeviceOperation] = [
                 .set(featureID: CommonFeature.noiseControl, value: .choice("adaptive")),
-                .set(featureID: CommonFeature.noiseCycle, value: .choices(["cancellation", "transparency"])),
                 .set(featureID: CommonFeature.gestures, value: .assignments(["left": "assistant", "right": "noiseControl"])),
+                .set(featureID: CommonFeature.noiseCycle, value: .choices(["cancellation", "transparency"])),
                 .set(featureID: CommonFeature.equalizer, value: .equalizer(["lowBass": -6, "bass": -3, "mid": 0, "treble": 3, "upperTreble": 6])),
                 .set(featureID: CommonFeature.equalizer, value: .choice("bassBoost")),
                 .set(featureID: CommonFeature.balance, value: .number(-25)),
@@ -50,6 +67,7 @@ final class GoogleProcessTests: XCTestCase {
             let wireValues = await broker.writtenValues
             XCTAssertTrue(wireValues.contains { $0.currentAncrState == .adaptive })
             XCTAssertTrue(wireValues.contains { $0.gestureControl.left.type.value == .actionTargetAssistantQuery && $0.gestureControl.right.type.value == .actionTargetAncControl })
+            XCTAssertTrue(wireValues.contains { $0.gestureControl.left.type.value == .actionTargetAssistantQuery && $0.gestureControl.right.type.value == .UNRECOGNIZED(999) })
             XCTAssertTrue(wireValues.contains { $0.ancrGestureLoop.active && $0.ancrGestureLoop.aware && !$0.ancrGestureLoop.off })
             XCTAssertTrue(wireValues.contains { $0.volumeAsymmetry == 50 })
             XCTAssertTrue(wireValues.contains { $0.volumeAsymmetry == 49 })
@@ -134,6 +152,10 @@ private actor GoogleFixtureBroker: HostTransportBroker {
                 let read = try MaestroPw_ReadSettingMsg(serializedBytes: packet.payload)
                 var result = MaestroPw_SettingsRsp()
                 if read.settingsID == .allegroGestureEnable { result.value.gestureEnable = true }
+                else if read.settingsID == .allegroGestureControl {
+                    result.value.gestureControl.left.type.value = .actionTargetAncControl
+                    result.value.gestureControl.right.type.value = .UNRECOGNIZED(999)
+                }
                 else if read.settingsID == .allegroSpeechDetection {
                     speechReads += 1
                     for _ in 0..<100 where settings == nil { try await Task.sleep(for: .milliseconds(5)) }

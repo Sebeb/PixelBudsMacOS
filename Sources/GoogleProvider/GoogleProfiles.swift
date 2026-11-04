@@ -7,7 +7,6 @@ public enum GoogleProfiles {
     public static let gfpsService = "df21fe2c-2515-4fdb-8886-f12c4d67927c"
     public static let otts = id + ".ottsMode"
     public static let identity = id + ".artworkID"
-    public static let ringing = id + ".ringingComponents"
     public static let bandIDs = ["lowBass", "bass", "mid", "treble", "upperTreble"]
     public static let presets: [(String, String, [Double])] = [
         ("default", "Default", [0,0,0,0,0]), ("bassBoost", "Bass Boost", [4,3,1,0,0]),
@@ -27,10 +26,10 @@ public enum GoogleProfiles {
         var features = [FeatureDescriptor(id: CommonFeature.noiseControl, name: "Noise Control", verification: .verified, access: .readWrite, editor: .choice,
                                          choices: modes.map { .init(id: $0.id, name: $0.name) }, noiseModes: modes),
             .init(id: CommonFeature.noiseCycle, name: "Hold cycle", verification: .verified, access: .readWrite, editor: .multipleChoice,
-                  choices: modes.map { .init(id: $0.id, name: $0.name) }, minimumSelections: 2),
+                  choices: modes.map { .init(id: $0.id, name: $0.name) }, minimumSelections: 2, requiresFeatures: [CommonFeature.touchControls, CommonFeature.gestures]),
             .init(id: CommonFeature.gestures, name: "Hold gesture", verification: .verified, access: .readWrite, editor: .assignments,
                   gestures: ["left", "right"].map { .init(id: $0, name: $0.capitalized, componentID: $0,
-                      actions: [.init(id: "noiseControl", name: "Noise Control"), .init(id: "assistant", name: "Assistant")]) }),
+                      actions: [.init(id: "noiseControl", name: "Noise Control"), .init(id: "assistant", name: "Assistant")]) }, requiresFeatures: [CommonFeature.touchControls]),
             .init(id: CommonFeature.equalizer, name: "Equalizer", verification: .verified, access: .readWrite, editor: .equalizer,
                   choices: presets.map { .init(id: $0.0, name: $0.1) },
                   eqBands: zip(bandIDs, ["Low Bass", "Bass", "Mid", "Treble", "Upper Treble"]).map {
@@ -39,8 +38,7 @@ public enum GoogleProfiles {
                   range: .init(minimum: -100, maximum: 100, step: 1)),
             .init(id: CommonFeature.find, name: "Find", verification: .verified, access: .writeOnly, editor: .action, componentIDs: ["left", "right"]),
             .init(id: otts, name: "Touch sensitivity", verification: .experimental, access: .readOnly, editor: .toggle),
-            .init(id: identity, name: "Artwork identity", verification: .verified, access: .readOnly, editor: .text),
-            .init(id: ringing, name: "Ringing", verification: .verified, access: .readOnly, editor: .multipleChoice)]
+            .init(id: identity, name: "Artwork identity", verification: .verified, access: .readOnly, editor: .text)]
         for (id, name) in [(CommonFeature.conversationDetection, "Conversation Detection"), (CommonFeature.wearingDetection, "In-ear Detection"),
             (CommonFeature.multipoint, "Multipoint"), (CommonFeature.touchControls, "Touch Controls"), (CommonFeature.mono, "Mono Audio"),
             (CommonFeature.volumeEQ, "Volume EQ"), (CommonFeature.hearingNotifications, "Hearing Notifications")] {
@@ -53,7 +51,7 @@ public enum GoogleProfiles {
             popupArtwork: components[1].popupArtwork,
             artworkVariants: GoogleArtwork.records.filter { $0.modelID == id + (secondGeneration ? ".pro2" : ".pro") }.map(\.variant))
     }
-    public static let manifest = ExtensionManifest(id: id, publisherID: "com.pixelbuds", name: "Google", version: .init(1,0,0),
+    public static let manifest = ExtensionManifest(id: id, publisherID: "com.kshmlg", name: "Google", version: .init(1,0,0),
         transportServices: [maestroService, gfpsService], executable: "GoogleExtension",
         models: [profile(secondGeneration: false), profile(secondGeneration: true)],
         matchingRules: [.init(modelID: id + ".pro", manufacturerID: "00e0", productID: "3004"),

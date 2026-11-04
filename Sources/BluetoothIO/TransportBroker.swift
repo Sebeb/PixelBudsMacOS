@@ -1,4 +1,5 @@
 import Foundation
+import IOKit
 import HeadphoneCore
 import ExtensionProtocol
 @preconcurrency import IOBluetooth
@@ -76,7 +77,14 @@ public actor BluetoothTransportBroker: HostTransportBroker {
     }
     public func write(_ request: TransportBytes, context: SessionContext) async throws {
         guard self.context == context, let channel = channels[request.channelID] else { throw IPCError.staleSession }
-        try await channel.write(request.bytes)
+        do { try await channel.write(request.bytes) }
+        catch {
+            let platformError = error as NSError
+            if platformError.domain == "RFCOMMTransport", platformError.code == Int(kIOReturnUnderrun) {
+                throw IPCError.transportUnderrun
+            }
+            throw error
+        }
         guard self.context == context else { throw IPCError.staleSession }
     }
     public func close(_ channel: TransportChannel, context: SessionContext) async {

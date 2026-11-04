@@ -118,7 +118,7 @@ public struct WireEnvelope: Codable, Sendable {
 }
 
 public enum IPCError: Error, Equatable {
-    case closed, malformedFrame, oversizedFrame, overloaded, timedOut, staleSession, incompatible, remote(String)
+    case closed, malformedFrame, oversizedFrame, overloaded, timedOut, staleSession, incompatible, transportUnderrun, remote(String)
 }
 
 public struct FrameDecoder {

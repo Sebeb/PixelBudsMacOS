@@ -63,7 +63,7 @@ final class BudsConnection: @unchecked Sendable {
     }
 }
 
-private actor BrokerEventForwarder {
+actor BrokerEventForwarder {
     let peer: PipePeer
     var revision: UInt64 = 0
     init(peer: PipePeer) { self.peer = peer }

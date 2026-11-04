@@ -159,6 +159,7 @@ public actor PipePeer {
             if let error = message.error {
                 let failure: Error
                 switch message.errorCode {
+                case "transportUnderrun": failure = IPCError.transportUnderrun
                 case "timedOut": failure = IPCError.timedOut
                 case "staleSession": failure = IPCError.staleSession
                 case "cancelled": failure = CancellationError()
@@ -173,8 +174,12 @@ public actor PipePeer {
             incomingDeadlines.removeValue(forKey: message.id)?.cancel()
         case .event:
             guard let revision = message.revision, message.context != nil else { close(IPCError.malformedFrame); return }
-            if let previous = revisions[message.method], revision <= previous { return }
-            revisions[message.method] = revision
+            // Byte chunks are an ordered stream per channel, not replaceable state.
+            // Concurrent channels can arrive with interleaved global revisions.
+            if message.method != WireMethod.transportBytes && message.method != WireMethod.transportLost {
+                if let previous = revisions[message.method], revision <= previous { return }
+                revisions[message.method] = revision
+            }
             if case .dropped = eventSink.yield(message) { close(IPCError.overloaded) }
         case .request:
             guard incoming.count < 128, incoming[message.id] == nil else { close(IPCError.overloaded); return }
@@ -217,6 +222,7 @@ public actor PipePeer {
             if error is CancellationError { message.errorCode = "cancelled" }
             else if let error = error as? IPCError {
                 switch error {
+                case .transportUnderrun: message.errorCode = "transportUnderrun"
                 case .timedOut: message.errorCode = "timedOut"
                 case .staleSession: message.errorCode = "staleSession"
                 case .incompatible: message.errorCode = "incompatible"

@@ -1,9 +1,32 @@
 import XCTest
+import IOKit
 import HeadphoneCore
 import ExtensionProtocol
 @testable import BluetoothIO
 
 final class BrokerTests: XCTestCase {
+    func testPlatformUnderrunSurvivesBrokerAndPipeRoundTrip() async throws {
+        let context = SessionContext(instanceID: UUID(), sessionID: UUID(), deviceID: "fixture")
+        let broker = BluetoothTransportBroker { _, _, _ in UnderrunChannel() }
+        await broker.authorize(context, services: ["service"], explicitlyConnect: false) { _, _, _ in }
+        let channel = try await broker.open(.init(serviceID: "service"), context: context)
+        let toHost = Pipe(), toHelper = Pipe()
+        let host = PipePeer(input: toHost.fileHandleForReading, output: toHelper.fileHandleForWriting, instanceID: context.instanceID)
+        let helper = PipePeer(input: toHelper.fileHandleForReading, output: toHost.fileHandleForWriting, instanceID: context.instanceID)
+        await host.setSession(context); await helper.setSession(context)
+        await host.start { envelope in
+            try await broker.write(envelope.decode(TransportBytes.self), context: context)
+            return Data()
+        }
+        await helper.start()
+        do {
+            let _: TransportChannel = try await helper.request(WireMethod.transportWrite,
+                payload: TransportBytes(channelID: channel.id, bytes: Data([1])), context: context,
+                timeout: 2, response: TransportChannel.self)
+            XCTFail("Expected typed underrun")
+        } catch { XCTAssertEqual(error as? IPCError, .transportUnderrun) }
+        await broker.closeSession(context); await host.close(); await helper.close()
+    }
     func testDeclaredServicesAndSingleExplicitPermissionAndSessionFence() async throws {
         let calls = Calls()
         let broker = BluetoothTransportBroker { device, service, proactive in
@@ -77,4 +100,14 @@ private final class FakeChannel: BrokerChannel, @unchecked Sendable {
     func write(_ data: Data) async throws {}
     func close() async { markClosed(); continuation.finish() }
     private func markClosed() { lock.lock(); closed = true; lock.unlock() }
+}
+
+private final class UnderrunChannel: BrokerChannel, @unchecked Sendable {
+    let inbound: AsyncStream<Data>
+    private let continuation: AsyncStream<Data>.Continuation
+    init() { let pair = AsyncStream<Data>.makeStream(); inbound = pair.stream; continuation = pair.continuation }
+    func write(_ data: Data) async throws {
+        throw NSError(domain: "RFCOMMTransport", code: Int(kIOReturnUnderrun))
+    }
+    func close() async { continuation.finish() }
 }

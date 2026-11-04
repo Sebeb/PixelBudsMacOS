@@ -179,7 +179,8 @@ struct SettingsView: View {
                 SettingsSection(LocalizedStringKey(descriptor.name)) {
                     NativeFeatureEditor(descriptor: descriptor,
                         state: snapshot.features.first { $0.id == descriptor.id },
-                        connected: model.connectionState == .connected) {
+                        connected: model.connectionState == .connected,
+                        dependencyBlock: NativeFeatureDependencies.blockingReason(for: descriptor, snapshot: snapshot)) {
                             model.setFeature(descriptor, value: $0)
                         }
                 }

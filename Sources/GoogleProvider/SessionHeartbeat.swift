@@ -1,5 +1,5 @@
 import Foundation
-import IOKit
+import ExtensionProtocol
 
 /// A brief radio hiccup should not discard healthy firmware subscriptions.
 struct SessionHeartbeat {
@@ -11,9 +11,7 @@ struct SessionHeartbeat {
             try await probe()
             consecutiveFailures = 0
         } catch {
-            let transportError = error as NSError
-            guard transportError.domain == "RFCOMMTransport",
-                  transportError.code == Int(kIOReturnUnderrun) else { throw error }
+            guard error as? IPCError == .transportUnderrun else { throw error }
             consecutiveFailures += 1
             guard consecutiveFailures < Self.transientFailureLimit else { throw error }
         }

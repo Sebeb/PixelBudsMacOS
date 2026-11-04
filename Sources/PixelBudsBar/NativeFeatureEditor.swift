@@ -5,16 +5,18 @@ struct NativeFeatureEditor: View {
     let descriptor: FeatureDescriptor
     let state: FeatureState?
     var connected: Bool
+    var dependencyBlock: String? = nil
     var write: (FeatureValue) -> Void
     @State private var number: Double?
     @State private var bands: [String: Double]?
 
-    private var enabled: Bool { connected && descriptor.verification != .unsupported && descriptor.access != .readOnly && state?.availability == .ready }
+    private var enabled: Bool { dependencyBlock == nil && connected && descriptor.verification != .unsupported && descriptor.access != .readOnly && state?.availability == .ready }
     private var value: FeatureValue? { state?.value }
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             editor
-            if case .blocked(let reason) = state?.availability { Text(reason).font(.caption).foregroundStyle(.secondary) }
+            if let dependencyBlock { Text(dependencyBlock).font(.caption).foregroundStyle(.secondary) }
+            else if case .blocked(let reason) = state?.availability { Text(reason).font(.caption).foregroundStyle(.secondary) }
             else if case .failed(let reason) = state?.availability { Text(reason).font(.caption).foregroundStyle(.orange) }
             else if state == nil || state?.availability == .loading {
                 HStack { ProgressView().controlSize(.small); Text("Loading…").foregroundStyle(.secondary) }
@@ -86,7 +88,9 @@ struct NativeFeatureEditor: View {
                 Picker(gesture.name, selection: Binding(get: { assignments[gesture.id] ?? "" }, set: { action in
                     var next = assignments; next[gesture.id] = action; write(.assignments(next))
                 })) {
-                    if assignments[gesture.id] == nil { Text("Unknown").tag("") }
+                    if let current = assignments[gesture.id], !gesture.actions.contains(where: { $0.id == current }) {
+                        Text("Current firmware action").tag(current).disabled(true)
+                    } else if assignments[gesture.id] == nil { Text("Unknown").tag("") }
                     ForEach(gesture.actions, id: \.id) { Text($0.name).tag($0.id) }
                 }
             }
@@ -100,4 +104,19 @@ struct NativeFeatureEditor: View {
     private var numericValue: Double { if case .number(let n) = value { return n }; return descriptor.range?.minimum ?? 0 }
     private var equalizerValue: [String: Double] { if case .equalizer(let gains) = value { return gains }; return [:] }
     private var assignments: [String: String] { if case .assignments(let assignments) = value { return assignments }; return [:] }
+}
+
+/// Dependencies use only neutral capabilities and live state, including provider-specific IDs.
+enum NativeFeatureDependencies {
+    static func blockingReason(for descriptor: FeatureDescriptor, snapshot: DeviceSnapshot) -> String? {
+        for id in descriptor.requiresFeatures {
+            guard let dependency = snapshot.profile.features.first(where: { $0.id == id }), dependency.verification != .unsupported,
+                  let state = snapshot.features.first(where: { $0.id == id }), state.availability == .ready,
+                  state.value != nil, state.value != .boolean(false) else {
+                let name = snapshot.profile.features.first(where: { $0.id == id })?.name ?? id
+                return "Requires \(name)."
+            }
+        }
+        return nil
+    }
 }
