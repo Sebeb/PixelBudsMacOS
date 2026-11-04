@@ -57,7 +57,8 @@ struct ProviderExtensionsView: View {
                             }
                         }
                         Text(row.modelNames)
-                            .font(.callout).foregroundStyle(.secondary).textSelection(.enabled)
+                            .font(.callout).foregroundStyle(.secondary).lineLimit(2)
+                            .help(row.modelNames).textSelection(.enabled)
                     }.padding(.vertical, 8).disabled(model.isBusy)
                 }
                 if model.rows.filter({ !installedOnly || $0.isInstalled }).isEmpty {
@@ -84,7 +85,7 @@ struct ProviderExtensionsView: View {
                 }
                 Button("Cancel", role: .cancel) { removing = nil }
             } message: {
-                Text("Removes support for \(removing?.modelNames ?? ""). Device history and preferences are retained.")
+                Text("Device history and preferences are retained.")
             }
     }
 }

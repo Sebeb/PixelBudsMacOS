@@ -113,7 +113,10 @@ final class DeveloperDeviceCatalogWindowController: NSWindowController {
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1320, height: 680),
                               styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
         window.title = "Device Catalog"
-        window.contentView = NSHostingView(rootView: DeveloperDeviceCatalogView(model: model))
+        let hosting = NSHostingView(rootView: DeveloperDeviceCatalogView(model: model))
+        hosting.sizingOptions = []
+        window.contentView = hosting
+        window.setContentSize(NSSize(width: 1320, height: 680))
         window.minSize = NSSize(width: 1000, height: 480)
         window.isReleasedWhenClosed = false
         super.init(window: window)

@@ -138,6 +138,6 @@ struct ExtensionSettingsPage: View {
             } else if host.startupError == nil {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else { Spacer() }
-        }.frame(width: 600, height: 520)
+        }.frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

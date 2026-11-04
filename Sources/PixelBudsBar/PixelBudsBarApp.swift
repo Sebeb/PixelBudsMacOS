@@ -20,6 +20,11 @@ private struct PixelBudsMenuBar: Scene {
             StatusItemLabel(delegate: delegate)
         }
         .menuBarExtraStyle(.window)
+        .commands {
+            CommandMenu("Developer") {
+                Button("Device Catalog…") { delegate.extensionHost.showCatalog() }
+            }
+        }
     }
 }
 
