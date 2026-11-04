@@ -17,7 +17,8 @@ struct BudsPopoverView: View {
             deviceArtworks: model.deviceArtworks,
             selectedDeviceID: model.selectedDeviceID,
             selectDevice: model.selectDevice,
-            refreshDevices: model.refreshPairedDevices
+            refreshDevices: model.refreshPairedDevices,
+            connect: model.connectSelectedDevice
         )
         .onAppear {
             model.refreshPairedDevices()
@@ -43,6 +44,7 @@ struct PopupContentView: View {
     var selectedDeviceID: String? = nil
     var selectDevice: (String) -> Void = { _ in }
     var refreshDevices: () -> Void = {}
+    var connect: () -> Void = {}
     @State private var showingDevices = false
 
     var body: some View {
@@ -97,6 +99,14 @@ struct PopupContentView: View {
                     .padding(6).frame(width: 390)
                 }
                 ConnectionPill(label: presentation.statusLabel, connected: presentation.connected, codec: presentation.codec)
+            }
+            if selectedDeviceID != nil && !presentation.connected && presentation.connection != .connecting {
+                Button(action: connect) {
+                    Text("Connect").font(.headline).frame(maxWidth: .infinity).padding(.vertical, 8)
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .buttonBorderShape(.capsule)
             }
             HStack(alignment: .top, spacing: 10) {
                 ForEach(presentation.components) { component in
