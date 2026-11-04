@@ -216,10 +216,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         _ notification: IOBluetoothUserNotification,
         device: IOBluetoothDevice
     ) {
-        let cod = UInt32(device.classOfDevice)
-        let isBuds = (device.name ?? "").lowercased().contains("pixel buds")
-            && (cod == 0x240404 || cod == 0x244404)
-        guard isBuds else { return }
+        model.refreshPairedDevices()
+        guard device.addressString == model.selectedDeviceID else { return }
         // Only intervene when we're idle or wedged in an error. We must NOT
         // interrupt an in-progress connect (`.connecting`) — that includes the
         // very first connect at launch, which races this notification — nor a

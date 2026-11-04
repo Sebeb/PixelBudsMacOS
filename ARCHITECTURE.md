@@ -384,6 +384,24 @@ telemetry does not replace a remembered percentage with zero. The live snapshot
 is cleared when a session becomes unavailable; cached charging flags, codecs,
 settings values, and ring capability never authorize actions.
 
+`DeviceSelection` owns the shared Bluetooth address for the popup, status item,
+settings, and Raycast. A valid saved `pixelBudsBar.selectedDeviceAddress` wins at
+launch, even when disconnected; otherwise a connected paired set is preferred.
+With multiple pairs, the popup name opens a custom SwiftUI popover with left-bud
+images, personal names, model names, and the same connection-pill component as
+the header. Unselected rows report native Bluetooth connectivity; the selected
+row reports the app's control-session state. Discovery uses cached SDP identity
+or the existing name/class fallback and does not open channels for unselected pairs.
+
+Switching immediately clears the live snapshot and loads only that address's
+history. The selected address is passed explicitly to every connection attempt;
+baseband notifications for other pairs cannot change the target. Teardown remains
+serialized through `pendingClose`. Selection generations invalidate pending
+Raycast commands even for A/B/A switches, while connection-identity checks prevent
+old reads, streams, codec probes, GFPS observers, and setting writes from updating
+a replacement session. A command already sent over Bluetooth cannot be recalled;
+its completion cannot patch the newly selected pair or retry against that pair.
+
 `PopupPresentation` combines that history with the current snapshot. The popup
 always shows left, case, and right cards, using the official Android Fast Pair
 component PNGs documented in `Reference/DEVICE_IMAGES.md`. Each card puts the
@@ -401,9 +419,10 @@ Find and Settings remain available as appropriate; ring requires current GFPS
 availability. The contextual menu retains Quit and manual Reconnect.
 
 `StatusDisplay` uses distinct SVG silhouettes for original Pixel Buds Pro and
-Pixel Buds Pro 2. Both model names are recognized in Bluetooth names; a fully
-personalized name cannot reliably identify the generation with the decoded
-metadata available, so it remains unknown. Each component retains its own cached
+Pixel Buds Pro 2. Cached SDP Device ID records identify Google vendor `0x00E0`
+with product `0x3004` (Pro) or `0x3005` (Pro 2), including while disconnected.
+Missing or unrecognized product IDs keep the model explicitly unknown; personal
+names and class of device do not establish generation. Each component retains its own cached
 reading, but unavailable parts are dimmed and described as last known in the
 tooltip. A known zero is a real reading, not an absence sentinel.
 
