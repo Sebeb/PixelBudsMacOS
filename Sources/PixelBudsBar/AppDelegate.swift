@@ -281,6 +281,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         batteryHideTask = Task { [weak self] in
             do { try await Task.sleep(for: .seconds(upcoming - now)) }
             catch { return }
+            guard !Task.isCancelled else { return }
             self?.batteryHideScheduledAt = nil
             self?.batteryHideTask = nil
             self?.refreshStatusItem()
