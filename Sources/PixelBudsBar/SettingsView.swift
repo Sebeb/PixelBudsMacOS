@@ -235,7 +235,7 @@ struct SettingsView: View {
                 case .connected:
                     HStack(spacing: 6) {
                         Circle().fill(.green).frame(width: 6, height: 6)
-                        Text(model.snapshot?.deviceName ?? String(localized: "Pixel Buds"))
+                        Text(model.snapshot?.deviceName ?? model.lastKnown?.deviceName ?? String(localized: "Pixel Buds"))
                     }
                 case .error(let message):
                     Label(message, systemImage: "exclamationmark.triangle")
@@ -284,7 +284,7 @@ struct SettingsView: View {
             case .connected:
                 HStack(spacing: 6) {
                     Circle().fill(.green).frame(width: 6, height: 6)
-                    Text(model.snapshot?.deviceName ?? String(localized: "Pixel Buds"))
+                    Text(model.snapshot?.deviceName ?? model.lastKnown?.deviceName ?? String(localized: "Pixel Buds"))
                 }
             case .error(let message):
                 Label(message, systemImage: "exclamationmark.triangle")

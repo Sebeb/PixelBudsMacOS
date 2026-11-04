@@ -122,7 +122,11 @@ final class BudsViewModel: ObservableObject {
     private static let backgroundMonitoringKey = "pixelBudsBar.backgroundMonitoring"
 
     private var liveTask: Task<Void, Never>?
-    private var connection: BudsConnection?
+    private var connection: BudsConnection? {
+        didSet {
+            if oldValue !== connection { popoverRefresh.reset() }
+        }
+    }
     /// Tracks the previous session's teardown so a fast reopen waits for the
     /// old RFCOMM channel to actually release before trying to open a new one.
     private var pendingClose: Task<Void, Never>?
@@ -146,17 +150,71 @@ final class BudsViewModel: ObservableObject {
     /// Prevents acquiring the permanent monitoring ticket more than once.
     private var backgroundConsumerActive: Bool = false
 
-    init() {
-        UserDefaults.standard.removeObject(forKey: Self.backgroundMonitoringKey)
-        if let device = MaestroChannelOpener.findFirstPairedBuds(), let id = device.addressString {
-            lastKnown = BudsDisplayState.load(deviceID: id)
+    @Published private(set) var pairedDevices: [PairedBuds] = []
+    @Published private(set) var selection: DeviceSelection
+    private let defaults: UserDefaults
+    private let discoverDevices: @MainActor () -> [PairedBuds]
+
+    static func discoverPairedDevices() -> [PairedBuds] {
+        MaestroChannelOpener.pairedBuds().compactMap { device in
+            guard let id = device.addressString else { return nil }
+            return PairedBuds(id: id, name: device.name ?? "Pixel Buds",
+                              model: BudsConnection.Model.from(device: device), connected: device.isConnected())
         }
+    }
+
+    init(defaults: UserDefaults = .standard,
+         discoverDevices: @escaping @MainActor () -> [PairedBuds] = BudsViewModel.discoverPairedDevices) {
+        self.defaults = defaults
+        self.discoverDevices = discoverDevices
+        let devices = discoverDevices()
+        pairedDevices = devices
+        selection = DeviceSelection(devices: devices, savedID: defaults.string(forKey: DeviceSelection.defaultsKey))
+        defaults.removeObject(forKey: Self.backgroundMonitoringKey)
+        loadSelectedDisplay()
+    }
+
+    var selectedDeviceID: String? { selection.deviceID }
+
+    func refreshPairedDevices() {
+        pairedDevices = discoverDevices()
+        guard !pairedDevices.contains(where: { $0.id == selectedDeviceID }) else { return }
+        changeTarget(DeviceSelection(devices: pairedDevices, savedID: nil).deviceID)
+    }
+
+    func selectDevice(_ id: String) {
+        guard pairedDevices.contains(where: { $0.id == id }) else { return }
+        changeTarget(id)
+    }
+
+    private func changeTarget(_ id: String?) {
+        defaults.set(id, forKey: DeviceSelection.defaultsKey)
+        guard id != selectedDeviceID else { return }
+        selection.select(id)
+        snapshot = nil
+        loadSelectedDisplay()
+        lastWriteError = nil
+        popoverRefresh.reset()
+        forceReconnect()
+        if consumerCount == 0 { connectionState = .idle }
+    }
+
+    private func loadSelectedDisplay() {
+        guard let id = selectedDeviceID else { lastKnown = nil; return }
+        let device = pairedDevices.first { $0.id == id }
+        var display = BudsDisplayState.load(deviceID: id, defaults: defaults)
+            ?? BudsDisplayState(deviceID: id, deviceName: device?.name ?? "Pixel Buds", model: device?.model ?? .unknown)
+        if let device {
+            display.deviceName = device.name
+            display.model = device.model
+        }
+        lastKnown = display
     }
 
     private func retainDisplayState() {
         guard let s = snapshot, let id = connection?.device.addressString else { return }
         var display = lastKnown?.deviceID == id ? lastKnown! :
-            (BudsDisplayState.load(deviceID: id) ?? BudsDisplayState(deviceID: id, deviceName: s.deviceName, model: s.model))
+            (BudsDisplayState.load(deviceID: id, defaults: defaults) ?? BudsDisplayState(deviceID: id, deviceName: s.deviceName, model: s.model))
         display.deviceName = s.deviceName
         if s.model != .unknown { display.model = s.model }
         display.update(left: s.leftBatteryKnown ? s.leftBattery : nil,
@@ -164,18 +222,18 @@ final class BudsViewModel: ObservableObject {
                        caseLevel: s.caseChargingKnown ? s.caseBattery : nil, anc: s.anc)
         if display != lastKnown {
             lastKnown = display
-            display.save()
+            display.save(defaults: defaults)
         }
     }
 
-    private var refreshingPopover = false
+    private var popoverRefresh = PopoverRefreshOwnership()
     /// Runtime subscription is canonical. A second subscription would kill it.
     func refreshWhenPopoverOpens() {
-        guard connectionState == .connected, let conn = connection, !refreshingPopover else { return }
-        refreshingPopover = true
+        guard connectionState == .connected, let conn = connection,
+              let refreshToken = popoverRefresh.begin() else { return }
         Task { [weak self] in
             guard let self else { return }
-            defer { self.refreshingPopover = false }
+            defer { self.popoverRefresh.finish(refreshToken) }
             if let anc = try? await conn.service.getAncState(),
                NoiseControlIcon.assetName(for: anc) != nil, self.connection === conn {
                 self.patchSnapshot { $0.anc = anc }
@@ -202,10 +260,11 @@ final class BudsViewModel: ObservableObject {
     /// further acquires just bump the count. Pair with `releaseConnection()`.
     func acquireConnection() {
         consumerCount += 1
-        guard consumerCount == 1, liveTask == nil else { return }
+        guard consumerCount == 1, liveTask == nil, selectedDeviceID != nil else { return }
         connectionState = .connecting
+        let generation = selection.generation
         liveTask = Task { [weak self] in
-            await self?.runLiveSession()
+            await self?.runLiveSession(generation: generation)
         }
     }
 
@@ -218,18 +277,19 @@ final class BudsViewModel: ObservableObject {
         // its full exit. Without this, the cancelled task's openImpl() cleanup
         // (adapter.close → CBMsgIdPeerCloseRFCOMM) races with the NEW session's
         // RFCOMM open on the same channelID, silently killing channel resolution.
+        selection.invalidate()
         let oldTask = liveTask
         liveTask?.cancel()
         liveTask = nil
         let conn = connection
         connection = nil
+        let priorClose = pendingClose
         pendingClose = Task {
+            await priorClose?.value
             _ = await oldTask?.value   // wait for old task to fully exit + clean up its adapter
             await conn?.close()
         }
-        if case .connected = connectionState {
-            connectionState = .idle
-        }
+        connectionState = .idle
     }
 
     /// Hard reconnect — reproduces quit+relaunch in-process.
@@ -257,6 +317,7 @@ final class BudsViewModel: ObservableObject {
 
         // Capture the live task and connection BEFORE cancelling, so the new
         // session waits for the old one to fully exit and clean up its adapter.
+        selection.invalidate()
         let oldTask = liveTask
         liveTask?.cancel()
         liveTask = nil
@@ -266,7 +327,7 @@ final class BudsViewModel: ObservableObject {
         // Reset per-session error tracking; the fresh session starts clean.
         consecutiveTransportErrors = 0
         clearWriteErrorOnReconnect = true
-        connectionState = .connecting
+        connectionState = selectedDeviceID == nil ? .idle : .connecting
 
         // Chain onto any teardown already in flight so we never orphan a
         // half-finished close (which would leak an RFCOMM channel).
@@ -277,8 +338,10 @@ final class BudsViewModel: ObservableObject {
             await conn?.close()
         }
 
+        guard selectedDeviceID != nil else { return }
+        let generation = selection.generation
         liveTask = Task { [weak self] in
-            await self?.runLiveSession()
+            await self?.runLiveSession(generation: generation)
         }
     }
 
@@ -288,10 +351,11 @@ final class BudsViewModel: ObservableObject {
         Task { [weak self] in
             do {
                 try await Self.writeWithTransientRetry(label: "Noise Control", skipRetry: skipRetry) {
+                    guard self?.connection === connection else { throw CancellationError() }
                     try await connection.service.setAncState(state)
                 }
                 await MainActor.run {
-                    guard var s = self?.snapshot else { return }
+                    guard self?.connection === connection, var s = self?.snapshot else { return }
                     s.anc = state
                     s.updatedAt = Date()
                     self?.snapshot = s
@@ -300,6 +364,7 @@ final class BudsViewModel: ObservableObject {
                 }
             } catch {
                 await MainActor.run {
+                    guard self?.connection === connection else { return }
                     self?.handleWriteError(error, label: "Noise Control")
                 }
             }
@@ -308,17 +373,20 @@ final class BudsViewModel: ObservableObject {
 
     /// External commands await their own result instead of watching the shared UI banner.
     func performRaycastCommand(_ command: RaycastCommand, deadline: Date) async throws {
+        let choiceToken = selection.choiceToken
         if command.isRing, connectionState != .connected {
             throw RaycastCommandError(message: "Pixel Buds are not connected. Ringing was not queued.")
         }
         acquireConnection()
         defer { releaseConnection() }
         while connectionState != .connected {
+            try requireSelection(choiceToken)
             guard Date() < deadline else {
                 throw RaycastCommandError(message: "Pixel Buds did not connect in time. Try again when connected.")
             }
             try await Task.sleep(for: .milliseconds(100))
         }
+        try requireSelection(choiceToken)
         guard Date() < deadline, let connection else {
             throw RaycastCommandError(message: "Command expired before the buds were ready.")
         }
@@ -335,7 +403,9 @@ final class BudsViewModel: ObservableObject {
             }
             do {
                 try await gfps.ring(target)
+                try requireSelection(choiceToken, connection: connection)
             } catch {
+                try requireSelection(choiceToken, connection: connection)
                 markRingUnavailable()
                 throw error
             }
@@ -353,15 +423,23 @@ final class BudsViewModel: ObservableObject {
             }
             do {
                 try await connection.service.setAncState(state)
+                try requireSelection(choiceToken, connection: connection)
                 if var current = snapshot {
                     current.anc = state
                     current.updatedAt = Date()
                     snapshot = current
                 }
             } catch {
+                try requireSelection(choiceToken, connection: connection)
                 handleWriteError(error, label: "Noise Control")
                 throw RaycastCommandError(message: Self.friendlyWriteError(label: "Noise Control", error: error))
             }
+        }
+    }
+
+    private func requireSelection(_ choiceToken: UUID, connection expected: BudsConnection? = nil) throws {
+        guard selection.acceptsChoice(choiceToken), expected == nil || connection === expected else {
+            throw RaycastCommandError(message: "The selected Pixel Buds changed. Run the command again.")
         }
     }
 
@@ -489,13 +567,15 @@ final class BudsViewModel: ObservableObject {
     /// be dead (the peer closed it silently), we also hide the bell button
     /// so the user doesn't keep hitting a broken control.
     func ringBuds(_ target: GFPSChannel.RingTarget) {
-        guard let gfps = connection?.gfps else { return }
+        guard let connection, let gfps = connection.gfps else { return }
         Task { [weak self] in
             do {
+                guard self?.connection === connection else { return }
                 try await gfps.ring(target)
-                await MainActor.run { self?.lastWriteError = nil }
+                await MainActor.run { if self?.connection === connection { self?.lastWriteError = nil } }
             } catch {
                 await MainActor.run {
+                    guard self?.connection === connection else { return }
                     self?.lastWriteError = String(localized: "Could not ring buds: \(String(describing: error))")
                     self?.markRingUnavailable()
                 }
@@ -520,17 +600,17 @@ final class BudsViewModel: ObservableObject {
         write: @escaping (MaestroService) async throws -> Void,
         update: @escaping (inout BudsSnapshot) -> Void
     ) {
-        guard connection != nil else { return }
+        guard let connection else { return }
         let skipRetry = snapshot?.bothInCase ?? false
         Task { [weak self] in
             do {
                 do {
                     try await Self.writeWithTransientRetry(label: label, skipRetry: skipRetry) {
-                        guard let currentService = self?.connection?.service else { return }
-                        try await write(currentService)
+                        guard self?.connection === connection else { throw CancellationError() }
+                        try await write(connection.service)
                     }
                 } catch {
-                    guard let conn = self?.connection,
+                    guard self?.connection === connection, let conn = self?.connection,
                           let altChannel = MaestroChannel.alternativeBudChannel(for: conn.service.channel) else {
                         throw error
                     }
@@ -543,17 +623,19 @@ final class BudsViewModel: ObservableObject {
                     _ = try? await altService.getSoftwareInfo()
                     
                     try await Self.writeWithTransientRetry(label: label, skipRetry: skipRetry) {
+                        guard self?.connection === connection else { throw CancellationError() }
                         try await write(altService)
                     }
                     
                     await MainActor.run {
-                        self?.connection?.updateService(channel: altChannel)
+                        guard self?.connection === connection else { return }
+                        connection.updateService(channel: altChannel)
                         log.info("Successfully switched active channel to \(altChannel)")
                     }
                 }
                 
                 await MainActor.run {
-                    guard var s = self?.snapshot else { return }
+                    guard self?.connection === connection, var s = self?.snapshot else { return }
                     update(&s)
                     s.updatedAt = Date()
                     self?.snapshot = s
@@ -562,6 +644,7 @@ final class BudsViewModel: ObservableObject {
                 }
             } catch {
                 await MainActor.run {
+                    guard self?.connection === connection else { return }
                     self?.handleWriteError(error, label: label)
                 }
             }
@@ -654,9 +737,11 @@ final class BudsViewModel: ObservableObject {
     /// open → fetch initial snapshot → subscribe → if the stream drops, retry
     /// with exponential backoff. Cancellation (popoverClosed) breaks out
     /// immediately at any await point.
-    private func runLiveSession() async {
+    private func runLiveSession(generation: UUID) async {
+        guard selection.accepts(generation), !Task.isCancelled else { return }
         if let pending = pendingClose {
             await pending.value
+            guard selection.accepts(generation), !Task.isCancelled else { return }
             pendingClose = nil
         }
 
@@ -671,14 +756,16 @@ final class BudsViewModel: ObservableObject {
         // leave the error state visible while slow-retrying in the background.
         var suppressConnectingState = false
 
-        while !Task.isCancelled {
+        while !Task.isCancelled && selection.accepts(generation) {
             if !suppressConnectingState {
                 connectionState = .connecting
             }
             log.info("session: attempt \(consecutiveFailures + 1) (failures so far: \(consecutiveFailures))")
 
             let (gotSnapshot, err) = await runOneSession()
+            guard selection.accepts(generation), !Task.isCancelled else { return }
             await teardownConnection()
+            guard selection.accepts(generation), !Task.isCancelled else { return }
             snapshot = nil
             if connectionState == .connected { connectionState = .connecting }
             if Task.isCancelled { return }
@@ -725,14 +812,17 @@ final class BudsViewModel: ObservableObject {
     private func runOneSession() async -> (Bool, Error?) {
         let conn: BudsConnection
         do {
-            conn = try await BudsConnection.open()
+            guard let device = MaestroChannelOpener.pairedBuds().first(where: { $0.addressString == selectedDeviceID }) else {
+                throw BudsConnection.ConnectError.noPairedBuds
+            }
+            conn = try await BudsConnection.open(device: device)
         } catch {
             return (false, error)
         }
-        if Task.isCancelled { return (false, nil) }
+        if Task.isCancelled { await conn.close(); return (false, nil) }
         self.connection = conn
         if let id = conn.device.addressString, lastKnown?.deviceID != id {
-            lastKnown = BudsDisplayState.load(deviceID: id)
+            lastKnown = BudsDisplayState.load(deviceID: id, defaults: defaults)
         }
 
         // Channel resolution serializes RPCs internally; we await sequentially
@@ -768,6 +858,7 @@ final class BudsViewModel: ObservableObject {
             )
         }()
 
+        guard !Task.isCancelled, self.connection === conn else { return (false, nil) }
         guard let rt = initialRuntime else {
             return (false, LiveSessionError.noRuntime)
         }
@@ -829,7 +920,7 @@ final class BudsViewModel: ObservableObject {
         Task { [weak self] in
             let codec = CodecProbe.label(forDeviceNamed: deviceName)
             await MainActor.run {
-                guard var s = self?.snapshot else { return }
+                guard self?.connection === conn, var s = self?.snapshot else { return }
                 s.activeCodec = codec
                 self?.snapshot = s
             }
@@ -843,7 +934,7 @@ final class BudsViewModel: ObservableObject {
         if let gfps = conn.gfps {
             Task { [weak self] in
                 await gfps.whenClosed()
-                await MainActor.run { self?.markRingUnavailable() }
+                await MainActor.run { if self?.connection === conn { self?.markRingUnavailable() } }
             }
         }
 
@@ -867,14 +958,14 @@ final class BudsViewModel: ObservableObject {
                     let stream = try await conn.service.subscribeRuntimeInfo()
                     for try await update in stream {
                         if Task.isCancelled { return }
-                        await MainActor.run { self.applyRuntimeUpdate(update) }
+                        await MainActor.run { if self.connection === conn { self.applyRuntimeUpdate(update) } }
                     }
                 }
                 group.addTask { [conn] in
                     let stream = try await conn.service.subscribeToSettingsChanges()
                     for try await update in stream {
                         if Task.isCancelled { return }
-                        await MainActor.run { self.applySettingsUpdate(update) }
+                        await MainActor.run { if self.connection === conn { self.applySettingsUpdate(update) } }
                     }
                 }
                 group.addTask { [conn] in
