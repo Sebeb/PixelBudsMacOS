@@ -50,6 +50,11 @@ let package = Package(
             dependencies: ["Maestro"],
             path: "Tests/MaestroTests"
         ),
+        .testTarget(
+            name: "PixelBudsBarTests",
+            dependencies: ["PixelBudsBar"],
+            path: "Tests/PixelBudsBarTests"
+        ),
         .executableTarget(
             name: "BudsSpike",
             path: "Sources/BudsSpike",

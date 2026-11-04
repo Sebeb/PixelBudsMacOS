@@ -44,20 +44,17 @@ mkdir -p "$APP_DIR/Contents/Frameworks"
 
 cp "$BIN_PATH" "$APP_DIR/Contents/MacOS/PixelBudsBar"
 
-# Copy the SPM resource bundle (holds localisation strings and other target
-# resources). SPM places it next to the binary in the build output directory;
-# Bundle.main looks for it inside Contents/Resources/ at runtime.
+# SwiftPM accessors search Contents/Resources, including dependencies such
+# as KeyboardShortcuts' recorder localization. Keep every generated bundle.
 BIN_DIR="$(dirname "$BIN_PATH")"
-RESOURCE_BUNDLE="$BIN_DIR/PixelBudsMacOS_PixelBudsBar.bundle"
-if [[ -d "$RESOURCE_BUNDLE" ]]; then
-    echo "→ Copying SPM resource bundle…"
-    # The generated resource_bundle_accessor.swift resolves the bundle as:
-    #   Bundle.main.bundleURL + "PixelBudsMacOS_PixelBudsBar.bundle"
-    # That resolves to the .app root, NOT Contents/Resources/ — so copy it there.
-    cp -R "$RESOURCE_BUNDLE" "$APP_DIR/"
-else
-    echo "  ⚠ SPM resource bundle not found at $RESOURCE_BUNDLE — localisations may be missing"
-fi
+for resource_bundle in "$BIN_DIR"/*.bundle; do
+    [[ -d "$resource_bundle" ]] || continue
+    cp -R "$resource_bundle" "$APP_DIR/Contents/Resources/"
+done
+[[ -d "$APP_DIR/Contents/Resources/KeyboardShortcuts_KeyboardShortcuts.bundle" ]] || {
+    echo "Missing KeyboardShortcuts resources"
+    exit 1
+}
 # SwiftPM doesn't add the @executable_path/../Frameworks rpath that an embedded
 # Sparkle.framework needs. Patch it into the binary now, before signing.
 install_name_tool -add_rpath "@executable_path/../Frameworks" \
@@ -77,14 +74,15 @@ done
 ICON_SRC="$ROOT/Resources/PixelBudsBar/icon-source.png"
 if [[ -f "$ICON_SRC" ]]; then
     echo "→ Building AppIcon.icns…"
-    ICONSET_DIR="$(mktemp -d)/AppIcon.iconset"
+    ICON_TEMP_DIR="$(mktemp -d)"
+    ICONSET_DIR="$ICON_TEMP_DIR/AppIcon.iconset"
     mkdir -p "$ICONSET_DIR"
     for size in 16 32 128 256 512; do
         sips -z "$size" "$size"         "$ICON_SRC" --out "$ICONSET_DIR/icon_${size}x${size}.png"    >/dev/null
         sips -z $((size*2)) $((size*2)) "$ICON_SRC" --out "$ICONSET_DIR/icon_${size}x${size}@2x.png" >/dev/null
     done
     iconutil -c icns "$ICONSET_DIR" -o "$APP_DIR/Contents/Resources/AppIcon.icns"
-    rm -rf "$ICONSET_DIR"
+    rm -rf "$ICON_TEMP_DIR"
 fi
 
 # ── 4. Embed Sparkle.framework ────────────────────────────────────────────────
@@ -135,6 +133,8 @@ else
     echo "→ Ad-hoc signing (local use only; set CODESIGN_IDENTITY for a release build)…"
     codesign --force --deep --sign - "$APP_DIR"
 fi
+
+codesign --verify --deep --strict "$APP_DIR"
 
 echo "✓ Built $APP_DIR"
 

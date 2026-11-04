@@ -38,6 +38,8 @@ struct SettingsView: View {
     @ObservedObject var loginItem: LoginItemManager
 
     @AppStorage(AppDelegate.autoOpenOnLaunchKey) private var autoOpenOnLaunch = true
+    @AppStorage(StatusDisplay.batteryKey) private var batteryMode = StatusBatteryMode.percentage.rawValue
+    @AppStorage(StatusDisplay.noiseKey) private var noiseSymbols = true
     @State private var selectedTab: SettingsTab? = .general
 
     var body: some View {
@@ -56,7 +58,7 @@ struct SettingsView: View {
                 .frame(minWidth: 480, minHeight: 480)
         }
         .navigationSplitViewStyle(.balanced)
-        .frame(minWidth: 680, idealWidth: 720, minHeight: 580, idealHeight: 780)
+        .frame(width: 720, height: 580)
         .onAppear { loginItem.refresh() }
     }
 
@@ -104,6 +106,14 @@ struct SettingsView: View {
 
     private var generalTab: some View {
         Form {
+            Section("Menu Bar") {
+                Picker("Battery", selection: $batteryMode) {
+                    ForEach(StatusBatteryMode.allCases, id: \.rawValue) { mode in
+                        Text(mode.label).tag(mode.rawValue)
+                    }
+                }
+                Toggle("Use noise-control icon", isOn: $noiseSymbols)
+            }
             Section("Application") {
                 Toggle(isOn: Binding(
                     get: { model.backgroundMonitoringEnabled },
