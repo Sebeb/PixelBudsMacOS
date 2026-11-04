@@ -1,0 +1,623 @@
+{
+  "schema": "manufacturer-coverage/1",
+  "checked": "2026-11-04",
+  "doc": "MANUFACTURER_SUPPORT.md",
+  "note": "Eligibility and upstream evidence only. implementation/verification are this repo's status; none are implemented.",
+  "samsung": {
+    "source": "GalaxyBudsClient 754b6fd (GPL-3.0, facts only)",
+    "framing": {
+      "S1": {
+        "som": "0xFE",
+        "eom": "0xEE"
+      },
+      "S2": {
+        "som": "0xFD",
+        "eom": "0xDD",
+        "crc": "CRC16-CCITT"
+      }
+    },
+    "deviceIdServiceUuidPrefix": "d908aab5-7a90-4cbe-8641-86a553db",
+    "models": [
+      {
+        "profileId": "samsung.galaxy-buds",
+        "name": "Galaxy Buds",
+        "modelCode": "SM-R170",
+        "deviceIds": [
+          257,
+          14336
+        ],
+        "serviceUuid": "00001102-0000-1000-8000-00805f9b34fd",
+        "family": "S1",
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "samsung.galaxy-buds-plus",
+        "name": "Galaxy Buds+",
+        "modelCode": "SM-R175",
+        "deviceIds": [
+          258,
+          259,
+          260,
+          261,
+          262,
+          263,
+          264,
+          265,
+          266
+        ],
+        "serviceUuid": "00001101-0000-1000-8000-00805f9b34fb",
+        "family": "S2",
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "samsung.galaxy-buds-live",
+        "name": "Galaxy Buds Live",
+        "modelCode": "SM-R180",
+        "deviceIds": [
+          278,
+          279,
+          280,
+          281,
+          282,
+          283,
+          284
+        ],
+        "serviceUuid": "00001101-0000-1000-8000-00805f9b34fb",
+        "family": "S2",
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "samsung.galaxy-buds-pro",
+        "name": "Galaxy Buds Pro",
+        "modelCode": "SM-R190",
+        "deviceIds": [
+          298,
+          299,
+          300,
+          301
+        ],
+        "serviceUuid": "00001101-0000-1000-8000-00805f9b34fb",
+        "family": "S2",
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "samsung.galaxy-buds2",
+        "name": "Galaxy Buds2",
+        "modelCode": "SM-R177",
+        "deviceIds": [
+          313,
+          314,
+          315,
+          316,
+          317,
+          318,
+          319,
+          320,
+          321,
+          14337
+        ],
+        "serviceUuid": "2e73a4ad-332d-41fc-90e2-16bef06523f2",
+        "family": "S2",
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "samsung.galaxy-buds2-pro",
+        "name": "Galaxy Buds2 Pro",
+        "modelCode": "SM-R510",
+        "deviceIds": [
+          325,
+          326,
+          327,
+          328
+        ],
+        "serviceUuid": "2e73a4ad-332d-41fc-90e2-16bef06523f2",
+        "family": "S2",
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "samsung.galaxy-buds3",
+        "name": "Galaxy Buds3",
+        "modelCode": "SM-R530",
+        "deviceIds": [
+          333,
+          334
+        ],
+        "serviceUuid": "2e73a4ad-332d-41fc-90e2-16bef06523f2",
+        "family": "S2",
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "samsung.galaxy-buds3-pro",
+        "name": "Galaxy Buds3 Pro",
+        "modelCode": "SM-R630",
+        "deviceIds": [
+          340,
+          341
+        ],
+        "serviceUuid": "2e73a4ad-332d-41fc-90e2-16bef06523f2",
+        "family": "S2",
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "samsung.galaxy-buds4",
+        "name": "Galaxy Buds4",
+        "modelCode": "SM-R540",
+        "deviceIds": [
+          355,
+          356
+        ],
+        "serviceUuid": "2e73a4ad-332d-41fc-90e2-16bef06523f2",
+        "family": "S2",
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "samsung.galaxy-buds4-pro",
+        "name": "Galaxy Buds4 Pro",
+        "modelCode": "SM-R640",
+        "deviceIds": [
+          359,
+          360,
+          361
+        ],
+        "serviceUuid": "2e73a4ad-332d-41fc-90e2-16bef06523f2",
+        "family": "S2",
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "samsung.galaxy-buds-core",
+        "name": "Galaxy Buds Core",
+        "modelCode": "SM-R410",
+        "deviceIds": [
+          322,
+          323
+        ],
+        "serviceUuid": "2e73a4ad-332d-41fc-90e2-16bef06523f2",
+        "family": "S2",
+        "eligible": null,
+        "implementation": "none",
+        "verification": "none",
+        "note": "Scope needs a product decision: not FE, budget line."
+      }
+    ]
+  },
+  "sony": {
+    "source": "Sony Sound Connect compatible models (sony.ca 00346846, as of Sep 2026); families from SonyHeadphonesClient fd8e790 (MIT)",
+    "serviceUuids": {
+      "V1": "96cc203e-5068-46ad-b32d-e316f5e069ba",
+      "V2": "956c7b26-d49a-4ba8-b03f-b17d393cb6e2",
+      "V2-BLE": "5b833e20-6bc7-4802-8e9a-723ceca4bd8f"
+    },
+    "models": [
+      {
+        "profileId": "sony.wh-1000xm2",
+        "name": "WH-1000XM2",
+        "group": "1000X",
+        "family": "unknown",
+        "reportedProtocol": null,
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "sony.wh-1000xm3",
+        "name": "WH-1000XM3",
+        "group": "1000X",
+        "family": "V1",
+        "reportedProtocol": "0x4010",
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "sony.wh-1000xm4",
+        "name": "WH-1000XM4",
+        "group": "1000X",
+        "family": "unknown",
+        "reportedProtocol": null,
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "sony.wh-1000xm4c",
+        "name": "WH-1000XM4C",
+        "group": "1000X",
+        "family": "unknown",
+        "reportedProtocol": null,
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "sony.wh-1000xm5",
+        "name": "WH-1000XM5",
+        "group": "1000X",
+        "family": "unknown",
+        "reportedProtocol": null,
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "sony.wh-1000xm6",
+        "name": "WH-1000XM6",
+        "group": "1000X",
+        "family": "unknown",
+        "reportedProtocol": null,
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "sony.wh-1000xx",
+        "name": "WH-1000XX",
+        "group": "1000X",
+        "family": "unknown",
+        "reportedProtocol": null,
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "sony.wf-1000x",
+        "name": "WF-1000X",
+        "group": "1000X",
+        "family": "unknown",
+        "reportedProtocol": null,
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "sony.wf-1000xm3",
+        "name": "WF-1000XM3",
+        "group": "1000X",
+        "family": "unknown",
+        "reportedProtocol": null,
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "sony.wf-1000xm4",
+        "name": "WF-1000XM4",
+        "group": "1000X",
+        "family": "unknown",
+        "reportedProtocol": null,
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "sony.wf-1000xm5",
+        "name": "WF-1000XM5",
+        "group": "1000X",
+        "family": "V2",
+        "reportedProtocol": null,
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "sony.wf-1000xm6",
+        "name": "WF-1000XM6",
+        "group": "1000X",
+        "family": "unknown",
+        "reportedProtocol": null,
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "sony.wf-l900",
+        "name": "WF-L900",
+        "group": "LinkBuds",
+        "family": "unknown",
+        "reportedProtocol": null,
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "sony.wf-l900uc",
+        "name": "WF-L900UC",
+        "group": "LinkBuds",
+        "family": "unknown",
+        "reportedProtocol": null,
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "sony.wf-l910",
+        "name": "WF-L910",
+        "group": "LinkBuds",
+        "family": "unknown",
+        "reportedProtocol": null,
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "sony.wf-lc900",
+        "name": "WF-LC900",
+        "group": "LinkBuds",
+        "family": "V2",
+        "reportedProtocol": "0x03003015",
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "sony.wf-ls900n",
+        "name": "WF-LS900N",
+        "group": "LinkBuds",
+        "family": "unknown",
+        "reportedProtocol": null,
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "sony.wf-ls910n",
+        "name": "WF-LS910N",
+        "group": "LinkBuds",
+        "family": "unknown",
+        "reportedProtocol": null,
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "sony.wf-c500",
+        "name": "WF-C500",
+        "group": "Everyday",
+        "family": "unknown",
+        "reportedProtocol": null,
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "sony.wf-c510",
+        "name": "WF-C510",
+        "group": "Everyday",
+        "family": "unknown",
+        "reportedProtocol": null,
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "sony.wf-c700n",
+        "name": "WF-C700N",
+        "group": "Everyday",
+        "family": "V2",
+        "reportedProtocol": "0x03000015",
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "sony.wf-c710n",
+        "name": "WF-C710N",
+        "group": "Everyday",
+        "family": "unknown",
+        "reportedProtocol": null,
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "sony.wh-ch520",
+        "name": "WH-CH520",
+        "group": "Everyday",
+        "family": "unknown",
+        "reportedProtocol": null,
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "sony.wh-ch530",
+        "name": "WH-CH530",
+        "group": "Everyday",
+        "family": "unknown",
+        "reportedProtocol": null,
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "sony.wh-ch700n",
+        "name": "WH-CH700N",
+        "group": "Everyday",
+        "family": "unknown",
+        "reportedProtocol": null,
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "sony.wh-ch720n",
+        "name": "WH-CH720N",
+        "group": "Everyday",
+        "family": "unknown",
+        "reportedProtocol": null,
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "sony.wh-ch730n",
+        "name": "WH-CH730N",
+        "group": "Everyday",
+        "family": "unknown",
+        "reportedProtocol": null,
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "sony.wf-h800",
+        "name": "WF-H800",
+        "group": "h.ear",
+        "family": "unknown",
+        "reportedProtocol": null,
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "sony.wh-h800",
+        "name": "WH-H800",
+        "group": "h.ear",
+        "family": "unknown",
+        "reportedProtocol": null,
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "sony.wh-h810",
+        "name": "WH-H810",
+        "group": "h.ear",
+        "family": "unknown",
+        "reportedProtocol": null,
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "sony.wh-h900n",
+        "name": "WH-H900N",
+        "group": "h.ear",
+        "family": "unknown",
+        "reportedProtocol": null,
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "sony.wh-h910n",
+        "name": "WH-H910N",
+        "group": "h.ear",
+        "family": "unknown",
+        "reportedProtocol": null,
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "sony.wf-sp700n",
+        "name": "WF-SP700N",
+        "group": "Sports/ExtraBass/ULT",
+        "family": "unknown",
+        "reportedProtocol": null,
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "sony.wf-sp800n",
+        "name": "WF-SP800N",
+        "group": "Sports/ExtraBass/ULT",
+        "family": "unknown",
+        "reportedProtocol": null,
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "sony.wf-sp900",
+        "name": "WF-SP900",
+        "group": "Sports/ExtraBass/ULT",
+        "family": "unknown",
+        "reportedProtocol": null,
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "sony.wh-xb700",
+        "name": "WH-XB700",
+        "group": "Sports/ExtraBass/ULT",
+        "family": "unknown",
+        "reportedProtocol": null,
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "sony.wh-xb900n",
+        "name": "WH-XB900N",
+        "group": "Sports/ExtraBass/ULT",
+        "family": "unknown",
+        "reportedProtocol": null,
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "sony.wh-xb910n",
+        "name": "WH-XB910N",
+        "group": "Sports/ExtraBass/ULT",
+        "family": "unknown",
+        "reportedProtocol": null,
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "sony.wh-ult900n",
+        "name": "WH-ULT900N",
+        "group": "Sports/ExtraBass/ULT",
+        "family": "unknown",
+        "reportedProtocol": null,
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "sony.wf-g700n",
+        "name": "WF-G700N",
+        "group": "INZONE",
+        "family": "unknown",
+        "reportedProtocol": null,
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      },
+      {
+        "profileId": "sony.wh-g910n",
+        "name": "WH-G910N",
+        "group": "INZONE",
+        "family": "unknown",
+        "reportedProtocol": null,
+        "eligible": true,
+        "implementation": "none",
+        "verification": "none"
+      }
+    ]
+  }
+}
