@@ -90,6 +90,10 @@ struct DeveloperDeviceCatalogView: View {
                         ForEach(row.profile.inputs, id: \.id) { input in
                             Text("\(input.name) · \(input.verification.displayName) · \(input.prerequisites.joined(separator: ", "))").font(.caption)
                         }
+                        HStack {
+                            Text("Assistant remapping").frame(width: 180, alignment: .leading)
+                            Text("Not implemented").foregroundStyle(.secondary)
+                        }.font(.caption).accessibilityElement(children: .combine)
                     }.frame(maxWidth: .infinity, alignment: .leading).padding(16).textSelection(.enabled)
                 }.frame(height: 170)
             }
