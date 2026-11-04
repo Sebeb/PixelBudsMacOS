@@ -260,7 +260,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         description += components.map { ", \($0.label) \($0.level)%" }.joined()
         button.toolTip = description
         button.setAccessibilityLabel(description)
-        popover.updatePosition()
+        // AppKit lays out variable-length status items after their image changes.
+        DispatchQueue.main.async { [weak self] in self?.popover.updatePosition() }
     }
 
     // MARK: - Popover lifecycle
@@ -285,8 +286,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         guard statusItem?.isVisible == true, let button = statusItem?.button else { return }
         model.refreshWhenPopoverOpens()
         popover.show(relativeTo: button)
-        // Bring the popover's window to front so it doesn't render behind other apps.
-        popover.contentViewController?.view.window?.makeKey()
     }
 
     /// Builds and displays the right-click NSMenu next to the status item.
