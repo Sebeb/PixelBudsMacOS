@@ -199,6 +199,29 @@ public struct FeatureDescriptor: Codable, Equatable, Sendable {
     }
 }
 
+public struct ComponentArtwork: Codable, Equatable, Sendable {
+    public var id: String
+    public var menuBarArtwork: ArtworkReference?
+    public var popupArtwork: ArtworkReference?
+    public init(id: String, menuBarArtwork: ArtworkReference? = nil, popupArtwork: ArtworkReference? = nil) {
+        self.id = id; self.menuBarArtwork = menuBarArtwork; self.popupArtwork = popupArtwork
+    }
+}
+
+/// Visual alternatives cannot change topology, identity, or feature support.
+public struct ArtworkVariant: Codable, Equatable, Sendable {
+    public var id: String
+    public var name: String
+    public var menuBarArtwork: ArtworkReference?
+    public var popupArtwork: ArtworkReference?
+    public var components: [ComponentArtwork]
+    public init(id: String, name: String, menuBarArtwork: ArtworkReference? = nil,
+                popupArtwork: ArtworkReference? = nil, components: [ComponentArtwork] = []) {
+        self.id = id; self.name = name; self.menuBarArtwork = menuBarArtwork
+        self.popupArtwork = popupArtwork; self.components = components
+    }
+}
+
 public struct ModelProfile: Codable, Equatable, Sendable {
     public var id: String
     public var manufacturer: String
@@ -210,7 +233,8 @@ public struct ModelProfile: Codable, Equatable, Sendable {
     public var inputs: [InputDescriptor]
     public var menuBarArtwork: ArtworkReference?
     public var popupArtwork: ArtworkReference?
-    public init(id: String, manufacturer: String, name: String, firmwareRange: String? = nil, verification: Verification, components: [ComponentDescriptor], features: [FeatureDescriptor], inputs: [InputDescriptor] = [], menuBarArtwork: ArtworkReference? = nil, popupArtwork: ArtworkReference? = nil) {
+    public var artworkVariants: [ArtworkVariant]
+    public init(id: String, manufacturer: String, name: String, firmwareRange: String? = nil, verification: Verification, components: [ComponentDescriptor], features: [FeatureDescriptor], inputs: [InputDescriptor] = [], menuBarArtwork: ArtworkReference? = nil, popupArtwork: ArtworkReference? = nil, artworkVariants: [ArtworkVariant] = []) {
         self.id = id
         self.manufacturer = manufacturer
         self.name = name
@@ -221,6 +245,22 @@ public struct ModelProfile: Codable, Equatable, Sendable {
         self.inputs = inputs
         self.menuBarArtwork = menuBarArtwork
         self.popupArtwork = popupArtwork
+        self.artworkVariants = artworkVariants
+    }
+    private enum CodingKeys: String, CodingKey { case id, manufacturer, name, firmwareRange, verification, components, features, inputs, menuBarArtwork, popupArtwork, artworkVariants }
+    public init(from decoder: Decoder) throws {
+        let fields = try decoder.container(keyedBy: CodingKeys.self)
+        id = try fields.decode(String.self, forKey: .id)
+        manufacturer = try fields.decode(String.self, forKey: .manufacturer)
+        name = try fields.decode(String.self, forKey: .name)
+        firmwareRange = try fields.decodeIfPresent(String.self, forKey: .firmwareRange)
+        verification = try fields.decode(Verification.self, forKey: .verification)
+        components = try fields.decode([ComponentDescriptor].self, forKey: .components)
+        features = try fields.decode([FeatureDescriptor].self, forKey: .features)
+        inputs = try fields.decode([InputDescriptor].self, forKey: .inputs)
+        menuBarArtwork = try fields.decodeIfPresent(ArtworkReference.self, forKey: .menuBarArtwork)
+        popupArtwork = try fields.decodeIfPresent(ArtworkReference.self, forKey: .popupArtwork)
+        artworkVariants = try fields.decodeIfPresent([ArtworkVariant].self, forKey: .artworkVariants) ?? []
     }
 }
 
@@ -283,13 +323,15 @@ public struct DeviceSnapshot: Codable, Equatable, Sendable {
     public var profile: ModelProfile
     public var revision: UInt64
     public var components: [ComponentState]
+    public var artworkVariantID: String?
     public var features: [FeatureState]
-    public init(context: SessionContext, profile: ModelProfile, revision: UInt64, components: [ComponentState] = [], features: [FeatureState] = []) {
+    public init(context: SessionContext, profile: ModelProfile, revision: UInt64, components: [ComponentState] = [], features: [FeatureState] = [], artworkVariantID: String? = nil) {
         self.context = context
         self.profile = profile
         self.revision = revision
         self.components = components
         self.features = features
+        self.artworkVariantID = artworkVariantID
     }
 }
 
