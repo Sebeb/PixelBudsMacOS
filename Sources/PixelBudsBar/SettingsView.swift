@@ -56,34 +56,25 @@ struct SettingsView: View {
         }
     }
 
-    /// Shows a non-scrolling Form section at the top of the detail pane when
-    /// there is something worth surfacing: we're not yet connected (so the user
-    /// knows why controls are greyed), there's an active write error, or the
-    /// buds are in the case. While fully connected and error-free the header is
-    /// hidden entirely — letting the tab content breathe.
     @ViewBuilder
     private var statusAndBanners: some View {
         let showConnection = model.connectionState != .connected
-        let showError      = model.lastWriteError != nil
-        let showInCase     = model.snapshot?.bothInCase == true
-
-        if showConnection || showError || showInCase {
-            Form {
+        let showError = model.lastWriteError != nil
+        if showConnection || showError {
+            VStack(spacing: 10) {
                 if showConnection { connectionSection }
-                if showError      { writeErrorBanner }
-                if showInCase     { inCaseBanner }
+                if showError { writeErrorBanner }
             }
-            .formStyle(.grouped)
-            .scrollDisabled(true)
-            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 20)
+            .padding(.top, 16)
         }
     }
 
     // MARK: - General tab
 
     private var generalTab: some View {
-        Form {
-            Section("Menu Bar") {
+        SettingsPage {
+            SettingsSection("Menu Bar") {
                 Picker("Battery", selection: $batteryMode) {
                     ForEach(StatusBatteryMode.allCases, id: \.rawValue) { mode in
                         Text(mode.label).tag(mode.rawValue)
@@ -91,16 +82,7 @@ struct SettingsView: View {
                 }
                 Toggle("Show noise-control icon", isOn: $noiseSymbols)
             }
-            Section("Application") {
-                Toggle(isOn: Binding(
-                    get: { model.backgroundMonitoringEnabled },
-                    set: { model.setBackgroundMonitoring($0) }
-                )) {
-                    labeledRow(
-                        String(localized: "Background battery monitoring"),
-                        String(localized: "Keeps the connection alive between popover sessions so the app can notify you when a bud or the case drops below 15%.")
-                    )
-                }
+            SettingsSection("Application") {
                 Toggle(isOn: Binding(
                     get: { loginItem.state == .enabled || loginItem.state == .requiresApproval },
                     set: { loginItem.setEnabled($0) }
@@ -139,14 +121,13 @@ struct SettingsView: View {
                 }
             }
         }
-        .formStyle(.grouped)
     }
 
     // MARK: - Controls tab
 
     private var controlsTab: some View {
-        Form {
-            Section("Controls") {
+        SettingsPage {
+            SettingsSection("Controls") {
                 toggleRow(
                     title: String(localized: "Conversation detection"),
                     subtitle: String(localized: "Switches to Transparency mode and pauses media when you start talking."),
@@ -166,66 +147,60 @@ struct SettingsView: View {
                     onChange: model.setMultipoint
                 )
                 toggleRow(
-                    title: String(localized: "Touch controls"),
-                    subtitle: String(localized: "Tap, swipe and hold gestures on the earbud stem."),
-                    value: model.snapshot?.touchControls,
-                    onChange: model.setTouchControls
-                )
-                toggleRow(
                     title: String(localized: "Mono audio"),
                     subtitle: String(localized: "Send the same mix to both earbuds so a single bud carries everything."),
                     value: model.snapshot?.monoAudio,
                     onChange: model.setMonoAudio
                 )
             }
-            Section("Hold Gesture") {
-                if let gc = model.snapshot?.gestureControl {
-                    Picker(String(localized: "Left earbud"), selection: gestureBinding(side: \.left, current: gc.left.type.value)) {
-                        Text("Noise control", comment: "Hold gesture option").tag(MaestroPw_RegularActionTarget.actionTargetAncControl)
-                        Text("Digital assistant", comment: "Hold gesture option").tag(MaestroPw_RegularActionTarget.actionTargetAssistantQuery)
+            SettingsSection("Gestures") {
+                toggleRow(
+                    title: String(localized: "Touch controls"),
+                    subtitle: String(localized: "Tap, swipe and hold gestures on the earbuds."),
+                    value: model.snapshot?.touchControls,
+                    onChange: model.setTouchControls
+                )
+                if GesturePreferences.showsHoldActions(touchControls: model.snapshot?.touchControls) {
+                    if let gc = model.snapshot?.gestureControl {
+                        Picker(String(localized: "Left earbud hold"), selection: gestureBinding(side: \.left, current: gc.left.type.value)) {
+                            Text("Noise control", comment: "Hold gesture option").tag(MaestroPw_RegularActionTarget.actionTargetAncControl)
+                            Text("Digital assistant", comment: "Hold gesture option").tag(MaestroPw_RegularActionTarget.actionTargetAssistantQuery)
+                        }
+                        .pickerStyle(.menu)
+                        Picker(String(localized: "Right earbud hold"), selection: gestureBinding(side: \.right, current: gc.right.type.value)) {
+                            Text("Noise control", comment: "Hold gesture option").tag(MaestroPw_RegularActionTarget.actionTargetAncControl)
+                            Text("Digital assistant", comment: "Hold gesture option").tag(MaestroPw_RegularActionTarget.actionTargetAssistantQuery)
+                        }
+                        .pickerStyle(.menu)
+                    } else {
+                        placeholder(String(localized: "Loading hold gesture…", comment: "Loading placeholder"))
                     }
-                    .pickerStyle(.menu)
-                    Picker(String(localized: "Right earbud"), selection: gestureBinding(side: \.right, current: gc.right.type.value)) {
-                        Text("Noise control", comment: "Hold gesture option").tag(MaestroPw_RegularActionTarget.actionTargetAncControl)
-                        Text("Digital assistant", comment: "Hold gesture option").tag(MaestroPw_RegularActionTarget.actionTargetAssistantQuery)
+                }
+                if GesturePreferences.showsNoiseCycle(touchControls: model.snapshot?.touchControls,
+                                                       gestures: model.snapshot?.gestureControl) {
+                    Text("Noise Control Cycle").font(.subheadline.weight(.medium))
+                    if let loop = model.snapshot?.ancGestureLoop {
+                        for mode in GesturePreferences.supportedModes(adaptive: model.snapshot?.supportsAdaptiveAnc == true) {
+                            noiseCycleToggle(mode, loop: loop)
+                        }
+                    } else {
+                        placeholder(String(localized: "Loading ANC cycle…", comment: "Loading placeholder"))
                     }
-                    .pickerStyle(.menu)
-                    Text("Long-press an earbud to trigger this action.", comment: "Hold gesture caption")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                } else {
-                    placeholder(String(localized: "Loading hold gesture…", comment: "Loading placeholder"))
                 }
             }
-            Section("Noise Control Cycle") {
-                if let loop = model.snapshot?.ancGestureLoop {
-                    Toggle(String(localized: "Cancellation", comment: "ANC loop mode"), isOn: ancLoopBinding(\.active, current: loop))
-                    Toggle(String(localized: "Off", comment: "ANC loop mode"), isOn: ancLoopBinding(\.off, current: loop))
-                    Toggle(String(localized: "Transparency", comment: "ANC loop mode"), isOn: ancLoopBinding(\.aware, current: loop))
-                    if model.snapshot?.supportsAdaptiveAnc == true {
-                        Toggle(String(localized: "Adaptive", comment: "ANC loop mode"), isOn: ancLoopBinding(\.adaptive, current: loop))
-                    }
-                    Text("Modes the long-press cycles through when hold gesture is set to Noise control.", comment: "ANC cycle caption")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                } else {
-                    placeholder(String(localized: "Loading ANC cycle…", comment: "Loading placeholder"))
-                }
-            }
+
         }
-        .formStyle(.grouped)
         .disabled(model.connectionState != .connected)
     }
 
     // MARK: - Audio tab
 
     private var audioTab: some View {
-        Form {
+        SettingsPage {
             EqualizerSection(model: model)
             BalanceSection(model: model)
             HearingHealthSection(model: model)
         }
-        .formStyle(.grouped)
     }
 
     // MARK: - About tab
@@ -234,8 +209,8 @@ struct SettingsView: View {
     /// always has somewhere to check "am I connected?" even when the status
     /// strip at the top of other tabs is hidden.
     private var aboutTab: some View {
-        Form {
-            Section("Connection") {
+        SettingsPage {
+            SettingsSection("Connection") {
                 switch model.connectionState {
                 case .idle:
                     Label("Not connected", systemImage: "circle.dotted")
@@ -260,14 +235,14 @@ struct SettingsView: View {
             }
 
             if let info = model.snapshot?.deviceInfo {
-                Section("Firmware") {
+                SettingsSection("Firmware") {
                     infoRow(String(localized: "Left", comment: "Firmware side label"),  info.firmwareLeft)
                     infoRow(String(localized: "Right", comment: "Firmware side label"), info.firmwareRight)
                     if !info.firmwareCase.isEmpty {
                         infoRow(String(localized: "Case", comment: "Case firmware label"), info.firmwareCase)
                     }
                 }
-                Section("Serials") {
+                SettingsSection("Serials") {
                     infoRow(String(localized: "Left", comment: "Serial side label"),  info.serialLeft,  monospaced: true)
                     infoRow(String(localized: "Right", comment: "Serial side label"), info.serialRight, monospaced: true)
                     if !info.serialCase.isEmpty {
@@ -275,17 +250,16 @@ struct SettingsView: View {
                     }
                 }
             } else {
-                Section("Firmware") { placeholder(String(localized: "Loading device info…", comment: "Loading placeholder")) }
+                SettingsSection("Firmware") { placeholder(String(localized: "Loading device info…", comment: "Loading placeholder")) }
             }
         }
-        .formStyle(.grouped)
     }
 
     // MARK: - Shared section views
 
     @ViewBuilder
     private var connectionSection: some View {
-        Section {
+        SettingsSection {
             switch model.connectionState {
             case .idle:
                 Label("Not connected", systemImage: "circle.dotted")
@@ -308,24 +282,9 @@ struct SettingsView: View {
     }
 
     @ViewBuilder
-    private var inCaseBanner: some View {
-        Section {
-            HStack(alignment: .top, spacing: 8) {
-                Image(systemName: "info.circle")
-                    .foregroundStyle(.secondary)
-                Text("Buds are in the case. Take one out and wear it to change settings.", comment: "In-case banner")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer()
-            }
-        }
-    }
-
-    @ViewBuilder
     private var writeErrorBanner: some View {
         if let message = model.lastWriteError {
-            Section {
+            SettingsSection {
                 HStack(alignment: .top, spacing: 8) {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .foregroundStyle(.orange)
@@ -363,8 +322,8 @@ struct SettingsView: View {
         switch loginItem.state {
         case .enabled:          return String(localized: "Will start automatically when you log in.", comment: "Login item subtitle")
         case .requiresApproval: return String(localized: "Registered, but macOS needs you to approve it.", comment: "Login item subtitle")
-        case .notRegistered:    return String(localized: "Off — start the app manually.", comment: "Login item subtitle")
-        case .notFound:         return String(localized: "App bundle not found by macOS — try moving it to /Applications.", comment: "Login item subtitle")
+        case .notRegistered:    return String(localized: "Off - start the app manually.", comment: "Login item subtitle")
+        case .notFound:         return String(localized: "App bundle not found by macOS - try moving it to /Applications.", comment: "Login item subtitle")
         }
     }
 
@@ -372,7 +331,7 @@ struct SettingsView: View {
         HStack {
             Text(label)
             Spacer()
-            Text(value.isEmpty ? "—" : value)
+            Text(value.isEmpty ? "-" : value)
                 .font(monospaced ? .system(.body, design: .monospaced) : .body)
                 .foregroundStyle(.secondary)
                 .textSelection(.enabled)
@@ -421,19 +380,32 @@ struct SettingsView: View {
         )
     }
 
-    private func ancLoopBinding(
-        _ keyPath: WritableKeyPath<MaestroPw_AncrGestureLoop, Bool>,
-        current loop: MaestroPw_AncrGestureLoop
-    ) -> Binding<Bool> {
-        Binding(
-            get: { loop[keyPath: keyPath] },
-            set: { newValue in
-                var newLoop = loop
-                newLoop[keyPath: keyPath] = newValue
-                model.setAncGestureLoop(newLoop)
+    private func noiseCycleToggle(_ mode: MaestroPw_AncState, loop: MaestroPw_AncrGestureLoop) -> some View {
+        let adaptive = model.snapshot?.supportsAdaptiveAnc == true
+        let title: LocalizedStringKey = switch mode {
+        case .active: "Cancellation"
+        case .off: "Off"
+        case .aware: "Transparency"
+        case .adaptive: "Adaptive"
+        default: ""
+        }
+        return Toggle(isOn: Binding(
+            get: { loop[keyPath: GesturePreferences.keyPath(for: mode)] },
+            set: { enabled in
+                guard let current = model.snapshot?.ancGestureLoop,
+                      let updated = GesturePreferences.updating(current, mode: mode, enabled: enabled,
+                                                               adaptive: adaptive) else { return }
+                model.setAncGestureLoop(updated)
             }
-        )
+        )) {
+            HStack(spacing: 8) {
+                Image(nsImage: NoiseControlIcon.image(for: mode)!)
+                Text(title)
+            }
+        }
+        .disabled(!GesturePreferences.canDeselect(mode, in: loop, adaptive: adaptive))
     }
+
 }
 
 // MARK: - Equalizer
@@ -446,13 +418,12 @@ private struct EqualizerSection: View {
     @State private var inProgress: MaestroPw_EqBands?
 
     var body: some View {
-        Section("Equalizer") {
+        SettingsSection("Equalizer") {
             presetPicker
             volumeEqToggle
             if let bands = effectiveBands {
-                // Mini bar chart — gives immediate visual feedback as you drag.
+                // Mini bar chart - gives immediate visual feedback as you drag.
                 EqVisual(bands: bands)
-                    .listRowSeparator(.hidden)
                 slider(label: String(localized: "Low bass", comment: "EQ band label"),    keyPath: \.lowBass,    current: bands.lowBass)
                 slider(label: String(localized: "Bass", comment: "EQ band label"),        keyPath: \.bass,       current: bands.bass)
                 slider(label: String(localized: "Mid", comment: "EQ band label"),         keyPath: \.mid,        current: bands.mid)
@@ -607,7 +578,7 @@ private struct EqBarView: View {
     var body: some View {
         VStack(spacing: 4) {
             VStack(spacing: 0) {
-                // Positive zone — bar anchored at its bottom (the centre line)
+                // Positive zone - bar anchored at its bottom (the centre line)
                 ZStack(alignment: .bottom) {
                     Color.clear.frame(height: halfPx)
                     if posH > 0 {
@@ -621,7 +592,7 @@ private struct EqBarView: View {
                 Color.secondary.opacity(0.25)
                     .frame(height: 1)
 
-                // Negative zone — bar anchored at its top (the centre line)
+                // Negative zone - bar anchored at its top (the centre line)
                 ZStack(alignment: .top) {
                     Color.clear.frame(height: halfPx)
                     if negH > 0 {
@@ -650,7 +621,7 @@ private struct BalanceSection: View {
     @State private var inProgress: Int?
 
     var body: some View {
-        Section("Balance") {
+        SettingsSection("Balance") {
             if let raw = model.snapshot?.volumeAsymmetry {
                 let displayed = inProgress ?? Self.userValue(fromRaw: raw)
                 HStack(spacing: 8) {
@@ -719,9 +690,10 @@ private struct HearingHealthSection: View {
     @ObservedObject var model: BudsViewModel
 
     var body: some View {
-        Section("Hearing Health") {
+        SettingsSection("Hearing Health") {
             volumeExposureToggle
         }
+        .disabled(model.connectionState != .connected)
     }
 
     @ViewBuilder
