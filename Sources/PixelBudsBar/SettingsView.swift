@@ -31,7 +31,7 @@ struct SettingsView: View {
     @AppStorage(AppDelegate.autoOpenOnLaunchKey) private var autoOpenOnLaunch = true
     @AppStorage(StatusDisplay.batteryKey) private var batteryMode = StatusDisplay.defaultBatteryMode.rawValue
     @AppStorage(StatusDisplay.noiseKey) private var noiseSymbols = true
-    @AppStorage(StatusDisplay.lowBatteryRedKey) private var lowBatteryRed = true
+    @AppStorage(StatusDisplay.autohideBatteryKey) private var autohideBattery = false
     @AppStorage(StatusDisplay.hideDisconnectedKey) private var hideDisconnected = false
     let tab: SettingsTab
 
@@ -82,8 +82,9 @@ struct SettingsView: View {
                         Text(mode.label).tag(mode.rawValue)
                     }
                 }
+                Toggle("Autohide battery", isOn: $autohideBattery)
+                    .disabled(batteryMode == StatusBatteryMode.hidden.rawValue)
                 Toggle("Show noise-control icon", isOn: $noiseSymbols)
-                Toggle("Red icons below 15%", isOn: $lowBatteryRed)
                 Toggle(isOn: $hideDisconnected) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Hide menu bar icon when disconnected")

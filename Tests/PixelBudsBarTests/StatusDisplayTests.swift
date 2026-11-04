@@ -17,7 +17,7 @@ final class StatusDisplayTests: XCTestCase {
                                            noiseState: .active, showNoiseIcon: true, noiseIsCurrent: false)
         let caseOnly = StatusDisplay.image(components: [StatusDisplay.Component(label: "Case", assetName: "PixelBudsCase", level: 50)],
                                            mode: .hidden, noiseState: nil, showNoiseIcon: false)
-        XCTAssertEqual(fallback.size, NSSize(width: 18, height: 18))
+        XCTAssertEqual(fallback.size, NSSize(width: 22, height: 22))
         XCTAssertTrue(fallback.isTemplate)
         let a = NSBitmapImageRep(cgImage: fallback.cgImage(forProposedRect: nil, context: nil, hints: nil)!)
         let b = NSBitmapImageRep(cgImage: caseOnly.cgImage(forProposedRect: nil, context: nil, hints: nil)!)
@@ -27,6 +27,34 @@ final class StatusDisplayTests: XCTestCase {
                 XCTAssertEqual(a.colorAt(x: x, y: y)!.alphaComponent,
                                b.colorAt(x: x, y: y)!.alphaComponent, accuracy: 0.01)
             }
+        }
+    }
+
+    func testRenderStatusFixturesWhenRequested() throws {
+        guard let directory = ProcessInfo.processInfo.environment["STATUS_FIXTURE_DIRECTORY"] else { return }
+        try FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)
+        var rendered: [(String, Data)] = []
+        for appearanceName in [NSAppearance.Name.aqua, .darkAqua] {
+            NSAppearance(named: appearanceName)!.performAsCurrentDrawingAppearance {
+                for mode in StatusBatteryMode.allCases {
+                    let components = StatusDisplay.components(left: 14, leftKnown: true, right: 80, rightKnown: true,
+                                                              caseLevel: 55, caseKnown: true)
+                    let image = StatusDisplay.image(components: components, mode: mode, noiseState: .active, showNoiseIcon: true)
+                    let preview = NSImage(size: NSSize(width: image.size.width * 4 + 16, height: 104))
+                    preview.lockFocus()
+                    (appearanceName == .darkAqua ? NSColor.black : NSColor.white).setFill()
+                    NSRect(origin: .zero, size: preview.size).fill()
+                    image.draw(in: NSRect(x: 8, y: 8, width: image.size.width * 4, height: image.size.height * 4))
+                    preview.unlockFocus()
+                    let bitmap = NSBitmapImageRep(cgImage: preview.cgImage(forProposedRect: nil, context: nil, hints: nil)!)
+                    let data = bitmap.representation(using: .png, properties: [:])!
+                    let name = "\(appearanceName.rawValue)-\(mode.rawValue).png"
+                    rendered.append((name, data))
+                }
+            }
+        }
+        for (name, data) in rendered {
+            try data.write(to: URL(fileURLWithPath: directory).appendingPathComponent(name))
         }
     }
 
@@ -65,7 +93,7 @@ final class StatusDisplayTests: XCTestCase {
                 XCTAssertEqual(StatusDisplay.image(components: components, mode: mode,
                                                    noiseState: state, showNoiseIcon: false).size.width, baseline)
                 XCTAssertEqual(StatusDisplay.image(components: components, mode: mode,
-                                                   noiseState: state, showNoiseIcon: true).size.width, baseline + 19)
+                                                   noiseState: state, showNoiseIcon: true).size.width, baseline + StatusDisplay.noiseWidth)
             }
             XCTAssertEqual(StatusDisplay.image(components: components, mode: mode,
                                                noiseState: nil, showNoiseIcon: true).size.width, baseline)
@@ -174,38 +202,51 @@ final class DeviceDisplayStateTests: XCTestCase {
     }
 
     func testStrictRedThresholdAndHorizontalGeometry() {
-        XCTAssertTrue(StatusDisplay.warns(level: 0, enabled: true))
-        XCTAssertTrue(StatusDisplay.warns(level: 14, enabled: true))
-        XCTAssertFalse(StatusDisplay.warns(level: 15, enabled: true))
-        XCTAssertFalse(StatusDisplay.warns(level: 0, enabled: false))
+        XCTAssertTrue(StatusDisplay.warns(level: 0))
+        XCTAssertTrue(StatusDisplay.warns(level: 14))
+        XCTAssertFalse(StatusDisplay.warns(level: 15))
         let bar = StatusDisplay.horizontalBarRect(at: 0)
         XCTAssertLessThanOrEqual(bar.maxY, 4)
-        XCTAssertLessThanOrEqual(bar.maxX, 18)
+        XCTAssertLessThanOrEqual(bar.maxX, StatusDisplay.iconWidth)
         let components = StatusDisplay.components(left: 14, leftKnown: true, right: 15, rightKnown: true, caseLevel: nil, caseKnown: false)
         XCTAssertFalse(StatusDisplay.image(components: components, mode: .horizontalBar, noiseState: .active, showNoiseIcon: true).isTemplate)
-        XCTAssertTrue(StatusDisplay.image(components: components, mode: .horizontalBar, noiseState: .active, showNoiseIcon: true, lowBatteryRed: false).isTemplate)
-        XCTAssertEqual(StatusDisplay.image(components: components, mode: .horizontalBar, noiseState: nil, showNoiseIcon: false).size, NSSize(width: 38, height: 18))
+        XCTAssertEqual(StatusDisplay.image(components: components, mode: .horizontalBar, noiseState: nil, showNoiseIcon: false).size, NSSize(width: 48, height: 22))
     }
 
-    func testWarningColorIsLimitedToAffectedIconInBothAppearances() {
+    func testRedTargetsBatteryWhenVisibleAndIconWhenHiddenWithNoiseOnLeft() {
         for appearance in [NSAppearance.Name.aqua, .darkAqua] {
             NSAppearance(named: appearance)!.performAsCurrentDrawingAppearance {
                 let components = StatusDisplay.components(left: 14, leftKnown: true, right: 80, rightKnown: true,
                                                           caseLevel: nil, caseKnown: false)
-                let image = StatusDisplay.image(components: components, mode: .horizontalBar,
-                                                noiseState: .active, showNoiseIcon: true)
-                let bitmap = NSBitmapImageRep(cgImage: image.cgImage(forProposedRect: nil, context: nil, hints: nil)!)
-                var warningPixels = 0
-                for x in 0..<bitmap.pixelsWide {
-                    for y in 0..<bitmap.pixelsHigh {
-                        let color = bitmap.colorAt(x: x, y: y)!.usingColorSpace(.deviceRGB)!
-                        if color.alphaComponent > 0.5 && color.redComponent > color.greenComponent + 0.2 {
-                            warningPixels += 1
-                            XCTAssertLessThan(CGFloat(x) / CGFloat(bitmap.pixelsWide) * image.size.width, 18)
+                for mode in StatusBatteryMode.allCases {
+                    let image = StatusDisplay.image(components: components, mode: mode,
+                                                    noiseState: .active, showNoiseIcon: true)
+                    let single = StatusDisplay.image(components: [components[0]], mode: mode,
+                                                     noiseState: .active, showNoiseIcon: true)
+                    let bitmap = NSBitmapImageRep(cgImage: image.cgImage(forProposedRect: nil, context: nil, hints: nil)!)
+                    var warningPixels = 0
+                    for x in 0..<bitmap.pixelsWide {
+                        for y in 0..<bitmap.pixelsHigh {
+                            let color = bitmap.colorAt(x: x, y: y)!.usingColorSpace(.deviceRGB)!
+                            if color.alphaComponent > 0.5 && color.redComponent > color.greenComponent + 0.2 {
+                                warningPixels += 1
+                                let imageX = CGFloat(x) / CGFloat(bitmap.pixelsWide) * image.size.width
+                                let imageY = CGFloat(bitmap.pixelsHigh - 1 - y) / CGFloat(bitmap.pixelsHigh) * image.size.height
+                                XCTAssertGreaterThanOrEqual(imageX, StatusDisplay.noiseWidth)
+                                XCTAssertLessThan(imageX, single.size.width)
+                                switch mode {
+                                case .hidden:
+                                    XCTAssertLessThan(imageX, StatusDisplay.noiseWidth + StatusDisplay.iconWidth)
+                                case .verticalBar, .percentage:
+                                    XCTAssertGreaterThanOrEqual(imageX, StatusDisplay.noiseWidth + StatusDisplay.iconWidth)
+                                case .horizontalBar:
+                                    XCTAssertLessThan(imageY, 4.5)
+                                }
+                            }
                         }
                     }
+                    XCTAssertGreaterThan(warningPixels, 5, "\(mode)")
                 }
-                XCTAssertGreaterThan(warningPixels, 10)
             }
         }
     }

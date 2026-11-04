@@ -33,6 +33,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var statusItem: NSStatusItem!
     private let popover = StatusPopup()
     private var cancellables: Set<AnyCancellable> = []
+    private var batteryVisibility = StatusBatteryVisibility()
+    private var batteryHideTask: Task<Void, Never>?
+    private var batteryHideScheduledAt: TimeInterval?
 
     /// Retains the IOBluetooth baseband-connect subscription. When the buds
     /// re-establish their ACL link (e.g. multipoint focus handed back from the
@@ -250,12 +253,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             rightAvailable: connected && model.snapshot?.rightBatteryKnown == true,
             caseAvailable: connected && model.snapshot?.caseChargingKnown == true
         )
-        let mode = StatusBatteryMode(rawValue: UserDefaults.standard.string(forKey: StatusDisplay.batteryKey) ?? "") ?? StatusDisplay.defaultBatteryMode
+        let preferredMode = StatusBatteryMode(rawValue: UserDefaults.standard.string(forKey: StatusDisplay.batteryKey) ?? "") ?? StatusDisplay.defaultBatteryMode
+        let now = ProcessInfo.processInfo.systemUptime
+        let autohide = UserDefaults.standard.bool(forKey: StatusDisplay.autohideBatteryKey)
+        batteryVisibility.update(connected: connected, deviceID: model.selectedDeviceID,
+                                 components: Set(components.map(\.label)), now: now)
+        let mode = batteryVisibility.mode(preferred: preferredMode, autohide: autohide,
+                                          hasLowBattery: components.contains { StatusDisplay.warns(level: $0.level) }, now: now)
+        scheduleBatteryHide(at: autohide && preferredMode != .hidden ? batteryVisibility.revealUntil : nil, now: now)
         let symbols = UserDefaults.standard.object(forKey: StatusDisplay.noiseKey) as? Bool ?? true
         button.effectiveAppearance.performAsCurrentDrawingAppearance {
             button.image = StatusDisplay.image(components: components, mode: mode,
                                           noiseState: display?.anc, showNoiseIcon: symbols,
-                                          lowBatteryRed: UserDefaults.standard.object(forKey: StatusDisplay.lowBatteryRedKey) as? Bool ?? true,
                                           noiseIsCurrent: connected && NoiseControlIcon.assetName(for: model.snapshot?.anc) != nil)
         }
         button.title = ""
@@ -271,6 +280,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         button.setAccessibilityLabel(description)
         // AppKit lays out variable-length status items after their image changes.
         DispatchQueue.main.async { [weak self] in self?.popover.updatePosition() }
+    }
+
+    private func scheduleBatteryHide(at deadline: TimeInterval?, now: TimeInterval) {
+        let upcoming = deadline.flatMap { $0 > now ? $0 : nil }
+        guard upcoming != batteryHideScheduledAt else { return }
+        batteryHideTask?.cancel()
+        batteryHideScheduledAt = upcoming
+        batteryHideTask = nil
+        guard let upcoming else { return }
+        batteryHideTask = Task { [weak self] in
+            do { try await Task.sleep(for: .seconds(upcoming - now)) }
+            catch { return }
+            guard !Task.isCancelled else { return }
+            self?.batteryHideScheduledAt = nil
+            self?.batteryHideTask = nil
+            self?.refreshStatusItem()
+        }
     }
 
     // MARK: - Popover lifecycle

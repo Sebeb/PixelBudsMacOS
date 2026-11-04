@@ -504,12 +504,12 @@ placeholder, including during connection. A known zero is a real reading, not an
 absence sentinel.
 
 New installations default to vertical battery bars. Stored battery choices remain
-unchanged. Horizontal bars sit under their icons within the 18-point status item;
-percentage, vertical bar, and hidden modes remain available. Low-battery tint is
-enabled by default and colors only the affected available component's icon red
-strictly below 15 percent. Bars, percentages, other components, and noise status
-retain their normal tint. Stale readings never trigger red warnings. Composites
-with a red icon explicitly tint all other glyphs for the menu-bar appearance;
+unchanged. Horizontal bars sit under their icons within the 22-point status item;
+percentage, vertical bar, and hidden modes remain available. Low-battery tint is always enabled strictly below 15 percent. It colors only
+the affected available component's battery bar or percentage when visible, or
+its device icon when battery display is hidden. Other components and noise
+status retain their normal tint. Stale readings never trigger red warnings. Composites
+with red indicators explicitly tint all other glyphs for the menu-bar appearance;
 otherwise native template rendering supplies dark/light and selection tinting.
 
 The optional disconnected-icon setting hides the status item in idle/error
@@ -563,6 +563,22 @@ The popup noise selector shares one matched-geometry capsule between selected
 buttons. Canonical model selection changes animate over 220 ms; Reduce Motion
 disables this animation. There is no separate optimistic selection state.
 
+Menu-bar battery autohide is opt-in and disabled while the battery style is
+Hidden. `StatusBatteryVisibility` tracks selected-device identity and current
+component availability using monotonic uptime. A connection, target switch or
+newly available component reveals batteries for 30 seconds; redraws and battery
+updates do not extend that window. An available component strictly below 15%
+keeps batteries visible. Expiry schedules one cancellable main-actor task so the
+battery hides even if no telemetry arrives at the deadline. Changing preferences
+or disconnecting cancels or reschedules that task. The stored battery style is
+never overwritten by the temporary visibility decision.
+
+Noise status precedes the left/case/right component slots. Status composites
+are 22 points tall with larger vector glyphs and 12-point percentage text.
+Horizontal bars remain beneath their associated icons. SVGs are tinted directly
+in isolated transparency layers in the destination drawing context, preserving
+vector sharpness at the larger size without nested image focus changes.
+
 ### Progressive session startup
 
 The first runtime read publishes battery and placement immediately and marks the
@@ -582,3 +598,4 @@ with any address-scoped cached
 levels dimmed. A natively connected selected pair shows Syncing in the header;
 that OS connection does not enable controls or establish live component state.
 Pairs without a native connection retain Disconnected component labels.
+
