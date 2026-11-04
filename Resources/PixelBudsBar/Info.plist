@@ -28,6 +28,8 @@
     <true/>
     <key>NSBluetoothAlwaysUsageDescription</key>
     <string>PixelBudsBar uses installed headphone extensions to read battery levels and control device settings over Bluetooth.</string>
+    <key>NSAudioCaptureUsageDescription</key>
+    <string>Show a live frequency spectrum of system output in the equalizer. Audio is analyzed locally and is not saved.</string>
     <key>NSHumanReadableCopyright</key>
     <string>MIT</string>
     <!-- Sparkle auto-update feed. Point to the appcast.xml uploaded to GitHub Releases. -->
