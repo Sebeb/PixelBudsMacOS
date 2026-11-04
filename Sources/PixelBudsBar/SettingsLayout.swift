@@ -84,8 +84,10 @@ struct SettingsPicker<Selection: Hashable, Content: View>: View {
                 .labelsHidden()
                 .pickerStyle(.menu)
                 .buttonStyle(.borderless)
+                .controlSize(.regular)
                 .fixedSize()
                 .accessibilityLabel(Text(title))
         }
+        .font(.body)
     }
 }
