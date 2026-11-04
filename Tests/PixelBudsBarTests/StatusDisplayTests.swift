@@ -50,20 +50,22 @@ final class StatusDisplayTests: XCTestCase {
         var rendered: [(String, Data)] = []
         for appearanceName in [NSAppearance.Name.aqua, .darkAqua] {
             NSAppearance(named: appearanceName)!.performAsCurrentDrawingAppearance {
-                for mode in StatusBatteryMode.allCases {
-                    let components = StatusDisplay.components(left: 14, leftKnown: true, right: 80, rightKnown: true,
-                                                              caseLevel: 55, caseKnown: true)
-                    let image = StatusDisplay.image(components: components, mode: mode, noiseState: .active, showNoiseIcon: true)
-                    let preview = NSImage(size: NSSize(width: image.size.width * 4 + 16, height: 104))
-                    preview.lockFocus()
-                    (appearanceName == .darkAqua ? NSColor.black : NSColor.white).setFill()
-                    NSRect(origin: .zero, size: preview.size).fill()
-                    image.draw(in: NSRect(x: 8, y: 8, width: image.size.width * 4, height: image.size.height * 4))
-                    preview.unlockFocus()
-                    let bitmap = NSBitmapImageRep(cgImage: preview.cgImage(forProposedRect: nil, context: nil, hints: nil)!)
-                    let data = bitmap.representation(using: .png, properties: [:])!
-                    let name = "\(appearanceName.rawValue)-\(mode.rawValue).png"
-                    rendered.append((name, data))
+                for model: BudsConnection.Model in [.gen1, .gen2] {
+                    for mode in StatusBatteryMode.allCases {
+                        let components = StatusDisplay.components(left: 14, leftKnown: true, right: 80, rightKnown: true,
+                                                                  caseLevel: 55, caseKnown: true, model: model)
+                        let image = StatusDisplay.image(components: components, mode: mode, noiseState: .active, showNoiseIcon: true)
+                        let preview = NSImage(size: NSSize(width: image.size.width * 4 + 16, height: 104))
+                        preview.lockFocus()
+                        (appearanceName == .darkAqua ? NSColor.black : NSColor.white).setFill()
+                        NSRect(origin: .zero, size: preview.size).fill()
+                        image.draw(in: NSRect(x: 8, y: 8, width: image.size.width * 4, height: image.size.height * 4))
+                        preview.unlockFocus()
+                        let bitmap = NSBitmapImageRep(cgImage: preview.cgImage(forProposedRect: nil, context: nil, hints: nil)!)
+                        let data = bitmap.representation(using: .png, properties: [:])!
+                        let name = "\(model == .gen1 ? "Pro-" : "")\(appearanceName.rawValue)-\(mode.rawValue).png"
+                        rendered.append((name, data))
+                    }
                 }
             }
         }

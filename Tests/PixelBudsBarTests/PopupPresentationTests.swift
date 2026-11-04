@@ -261,6 +261,21 @@ final class PopupPresentationTests: XCTestCase {
         }
     }
 
+    func testPopupSwapsPicturesWhilePreservingComponentTelemetry() {
+        for artwork in DeviceArtwork.catalog {
+            var live = snapshot()
+            live.reportedModelID = artwork.id
+            live.leftCharging = false
+            live.leftInCase = false
+            let value = PopupPresentation(snapshot: live, retained: nil, connection: .connected)
+            XCTAssertEqual(value.components.map(\.kind), [.left, .caseUnit, .right])
+            XCTAssertEqual(value.components.map(\.assetName), [artwork.right, artwork.caseUnit, artwork.left])
+            XCTAssertEqual(value.components.map(\.percent), [0, 80, 70])
+            XCTAssertEqual(value.components[0].status, .connected)
+            XCTAssertEqual(value.components[2].status, .chargingInCase)
+        }
+    }
+
     // Opt-in rendering provides fixtures without constructing a Bluetooth view model.
     func testRenderFixturesWhenRequested() throws {
         guard let directory = ProcessInfo.processInfo.environment["POPUP_FIXTURE_DIRECTORY"] else { return }

@@ -2,7 +2,17 @@ import AppKit
 import MaestroIOBluetooth
 
 struct PopupComponent: Identifiable {
-    enum Kind: String, CaseIterable { case left = "Left", caseUnit = "Case", right = "Right" }
+    enum Kind: String, CaseIterable {
+        case left = "Left", caseUnit = "Case", right = "Right"
+
+        var pictureKind: Kind {
+            switch self {
+            case .left: return .right
+            case .caseUnit: return .caseUnit
+            case .right: return .left
+            }
+        }
+    }
     let kind: Kind
     let percent: Int32?
     let status: BudsDisplayState.ComponentStatus
@@ -14,7 +24,7 @@ struct PopupComponent: Identifiable {
     var image: NSImage {
         if let url = DeviceArtwork.resourceURL(assetName, extension: "png"),
            let image = NSImage(contentsOf: url) { return image }
-        return NSImage(systemSymbolName: kind == .caseUnit ? "shippingbox" : "earbud.\(kind == .left ? "left" : "right")",
+        return NSImage(systemSymbolName: kind == .caseUnit ? "shippingbox" : "earbud.\(kind.pictureKind == .left ? "left" : "right")",
                        accessibilityDescription: kind.rawValue)!
     }
 }
@@ -85,7 +95,7 @@ struct PopupPresentation {
             return PopupComponent(kind: kind, percent: known ? current : cached,
                                   status: connection == .connecting && nativeConnected ? .updating : BudsDisplayState.status(connected: connected, batteryKnown: known,
                                       charging: charging, inCase: inCase, inEar: inEar),
-                                  assetName: artwork?.asset(for: kind) ?? "Unknown-\(kind.rawValue)")
+                                  assetName: artwork?.asset(for: kind.pictureKind) ?? "Unknown-\(kind.rawValue)")
         }
     }
 }
