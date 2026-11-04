@@ -1,0 +1,7 @@
+{
+  "scripts": {
+    "Build and Run": {
+      "command": "./Scripts/build-app.sh --debug && (pkill -x PixelBudsBar || true) && open ./build/PixelBudsBar.app"
+    }
+  }
+}
