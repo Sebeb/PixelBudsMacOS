@@ -113,8 +113,7 @@ actor SonySession {
     private var opened = false
     private var lastSync = Date()
     private var initWaiters: [CheckedContinuation<Void, Never>] = []
-    private var commandQueue: [CheckedContinuation<Void, Never>] = []
-    private var commandBusy = false
+    private let gate = CommandGate()
     private var applyWaiter: CheckedContinuation<Bool, Never>?
     private var reportWaiter: (check: () -> Bool, continuation: CheckedContinuation<Bool, Never>)?
     private(set) var identityNote: String?
@@ -174,7 +173,7 @@ actor SonySession {
         device.markClosed()
         releaseInitWaiters()
         resolveApply(false); resolveReport(false)
-        commandQueue.forEach { $0.resume() }; commandQueue.removeAll()
+        await gate.close()
         if closeTransport, let channel { try? await client.closeTransport(channel) }
         channel = nil
     }
@@ -283,19 +282,24 @@ actor SonySession {
         guard profile.features.contains(where: { $0.id == featureID }) else {
             return .init(status: .rejected, message: "\(featureID) was not advertised by this device")
         }
-        // One write in flight: libmdr coalesces staged values into a single commit.
-        if commandBusy { await withCheckedContinuation { commandQueue.append($0) } }
-        commandBusy = true
-        defer {
-            commandBusy = false
-            if !commandQueue.isEmpty { commandQueue.removeFirst().resume() }
-        }
+        // One write in flight: the apply and report waiters belong to the gate's owner alone.
+        guard await gate.acquire() else { return .init(status: .cancelled, message: "Cancelled before it was sent") }
+        let result = await write(featureID, value, discovery: discovery)
+        await gate.release()
+        return result
+    }
+
+    private func write(_ featureID: String, _ value: FeatureValue, discovery: Discovery) async -> CommandResult {
+        // A deadline may have passed while queued; nothing has been staged yet, so stop here.
+        guard !Task.isCancelled else { return .init(status: .cancelled, message: "Cancelled before it was sent") }
         guard alive else { return .init(status: .cancelled, message: "Session closed") }
         if let reason = Values.stage(featureID, value, device: device, discovery: discovery) {
             return .init(status: .rejected, message: reason)
         }
         let acknowledged = await waitApply()
         guard alive else { return .init(status: .cancelled, message: "Session closed") }
+        // Staged bytes may already have reached the device; cancellation cannot undo that.
+        if Task.isCancelled { return .init(status: .cancelled, message: "Cancelled after sending; the device may have applied it") }
         guard acknowledged else { return .init(status: .timedOut, message: "No acknowledgement from the device") }
         // An ACK confirms delivery only; some firmware acknowledges without acting.
         let device = self.device
