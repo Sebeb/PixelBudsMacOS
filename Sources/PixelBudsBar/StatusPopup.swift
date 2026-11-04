@@ -57,7 +57,9 @@ final class StatusPopup: NSObject, NSWindowDelegate {
               let contentViewController else { return false }
         let rect = window.convertToScreen(anchor.convert(anchor.bounds, to: nil))
         // Menu-bar managers can park hidden items outside every screen.
-        guard let screen = NSScreen.screens.first(where: { $0.frame.intersects(rect) }) else { return false }
+        guard let screen = NSScreen.screens.first(where: {
+            $0.frame.intersects(rect) && rect.maxY >= $0.frame.maxY - NSStatusBar.system.thickness
+        }) else { return false }
         _ = contentViewController.view
         contentViewController.view.layoutSubtreeIfNeeded()
         let preferred = contentViewController.preferredContentSize
@@ -65,7 +67,8 @@ final class StatusPopup: NSObject, NSWindowDelegate {
         // visibleFrame keeps the panel below the menu bar even when the button is inset.
         var frame = Self.frame(size: size, anchor: rect, screen: screen.visibleFrame)
         frame.origin.y = min(frame.origin.y, screen.visibleFrame.maxY - size.height - 4)
-        panel.setFrame(frame, display: true, animate: false)
+        // Setting the same frame can trigger another SwiftUI preferred-size callback.
+        if panel.frame != frame { panel.setFrame(frame, display: true, animate: false) }
         return true
     }
 
