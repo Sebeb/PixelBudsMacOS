@@ -31,7 +31,7 @@ struct SettingsView: View {
     @AppStorage(AppDelegate.autoOpenOnLaunchKey) private var autoOpenOnLaunch = true
     @AppStorage(StatusDisplay.batteryKey) private var batteryMode = StatusDisplay.defaultBatteryMode.rawValue
     @AppStorage(StatusDisplay.noiseKey) private var noiseSymbols = true
-    @AppStorage(StatusDisplay.autohideBatteryKey) private var autohideBattery = false
+    @AppStorage(StatusDisplay.autohideKey) private var autohideMode = StatusAutohideMode.off.rawValue
     @AppStorage(StatusDisplay.hideDisconnectedKey) private var hideDisconnected = false
     let tab: SettingsTab
 
@@ -82,18 +82,18 @@ struct SettingsView: View {
                         Text(mode.label).tag(mode.rawValue)
                     }
                 }
-                Toggle("Autohide battery", isOn: $autohideBattery)
-                    .disabled(batteryMode == StatusBatteryMode.hidden.rawValue)
-                Toggle("Show noise-control icon", isOn: $noiseSymbols)
-                Toggle(isOn: $hideDisconnected) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Hide menu bar icon when disconnected")
-                        if hideDisconnected {
-                            Text("Launch Pixel Buds Bar to open its preferences when the icon is hidden.")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
+                SettingsPicker("Autohide", selection: $autohideMode) {
+                    ForEach(StatusAutohideMode.allCases, id: \.rawValue) { mode in
+                        Text(mode.label).tag(mode.rawValue)
+                            .disabled(mode == .batteryIndicators && batteryMode == StatusBatteryMode.hidden.rawValue)
                     }
+                }
+                Toggle("Show noise-control icon", isOn: $noiseSymbols)
+                Toggle("Hide menu bar icon when disconnected", isOn: $hideDisconnected)
+                if hideDisconnected || (!noiseSymbols && autohideMode == StatusAutohideMode.batteryAndDeviceIcons.rawValue) {
+                    Label("Open Pixel Buds Bar to access preferences when its icon is hidden.", systemImage: "info.circle")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
             }
             if let retained = model.lastKnown, retained.reportedModelID == nil {

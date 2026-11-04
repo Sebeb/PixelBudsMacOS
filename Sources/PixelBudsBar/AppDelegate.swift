@@ -61,6 +61,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        StatusDisplay.migrateAutohide()
         NSApp.setActivationPolicy(.accessory)
 
         let menu = NSMenu()
@@ -247,9 +248,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
         guard let button = statusItem?.button else { return }
         let connected = model.connectionState == .connected
-        statusItem.isVisible = !StatusDisplay.shouldHide(
-            enabled: UserDefaults.standard.bool(forKey: StatusDisplay.hideDisconnectedKey), connection: model.connectionState)
-        if !statusItem.isVisible { popover.performClose(nil) }
         let display = model.lastKnown
         let components = StatusDisplay.components(
             left: display?.leftBattery, leftKnown: display?.leftBattery != nil,
@@ -261,17 +259,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         )
         let preferredMode = StatusBatteryMode(rawValue: UserDefaults.standard.string(forKey: StatusDisplay.batteryKey) ?? "") ?? StatusDisplay.defaultBatteryMode
         let now = ProcessInfo.processInfo.systemUptime
-        let autohide = UserDefaults.standard.bool(forKey: StatusDisplay.autohideBatteryKey)
+        let autohide = StatusAutohideMode(rawValue: UserDefaults.standard.string(forKey: StatusDisplay.autohideKey) ?? "") ?? .off
         batteryVisibility.update(connected: connected, deviceID: model.selectedDeviceID,
                                  components: Set(components.map(\.label)), now: now)
+        let hasLowBattery = components.contains { StatusDisplay.warns(level: $0.level) }
+        let showDeviceIcons = batteryVisibility.showsDeviceIcons(autohide: autohide, hasLowBattery: hasLowBattery, now: now)
         let mode = batteryVisibility.mode(preferred: preferredMode, autohide: autohide,
-                                          hasLowBattery: components.contains { StatusDisplay.warns(level: $0.level) }, now: now)
-        scheduleBatteryHide(at: autohide && preferredMode != .hidden ? batteryVisibility.revealUntil : nil, now: now)
+                                          hasLowBattery: hasLowBattery, now: now)
+        let needsHideTimer = autohide == .batteryAndDeviceIcons
+            || (autohide == .batteryIndicators && preferredMode != .hidden)
+        scheduleBatteryHide(at: needsHideTimer ? batteryVisibility.revealUntil : nil, now: now)
         let symbols = UserDefaults.standard.object(forKey: StatusDisplay.noiseKey) as? Bool ?? true
+        let noiseIsCurrent = connected && NoiseControlIcon.assetName(for: model.snapshot?.anc) != nil
+        statusItem.isVisible = !StatusDisplay.shouldHide(
+            enabled: UserDefaults.standard.bool(forKey: StatusDisplay.hideDisconnectedKey), connection: model.connectionState)
+            && (showDeviceIcons || (symbols && noiseIsCurrent))
+        if !statusItem.isVisible { popover.performClose(nil) }
         button.effectiveAppearance.performAsCurrentDrawingAppearance {
-            button.image = StatusDisplay.image(components: components, mode: mode,
-                                          noiseState: display?.anc, showNoiseIcon: symbols,
-                                          noiseIsCurrent: connected && NoiseControlIcon.assetName(for: model.snapshot?.anc) != nil)
+            button.image = statusItem.isVisible
+                ? StatusDisplay.image(components: components, mode: mode,
+                                      noiseState: display?.anc, showNoiseIcon: symbols,
+                                      noiseIsCurrent: noiseIsCurrent, showDeviceIcons: showDeviceIcons)
+                : nil
         }
         button.title = ""
         var description = "Pixel Buds"

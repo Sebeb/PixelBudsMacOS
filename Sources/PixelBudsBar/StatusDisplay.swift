@@ -14,11 +14,31 @@ enum StatusBatteryMode: String, CaseIterable {
     }
 }
 
+enum StatusAutohideMode: String, CaseIterable {
+    case batteryIndicators, batteryAndDeviceIcons, off
+
+    var label: String {
+        switch self {
+        case .batteryIndicators: return "Battery indicators"
+        case .batteryAndDeviceIcons: return "Battery + device icons"
+        case .off: return "Off"
+        }
+    }
+}
+
 enum StatusDisplay {
     static let batteryKey = "pixelBudsBar.statusBattery"
     static let noiseKey = "pixelBudsBar.statusNoiseSymbols"
 
     static let autohideBatteryKey = "pixelBudsBar.statusAutohideBattery"
+    static let autohideKey = "pixelBudsBar.statusAutohide"
+
+    static func migrateAutohide(in defaults: UserDefaults = .standard) {
+        guard defaults.object(forKey: autohideKey) == nil else { return }
+        let mode: StatusAutohideMode = defaults.bool(forKey: autohideBatteryKey) ? .batteryIndicators : .off
+        defaults.set(mode.rawValue, forKey: autohideKey)
+    }
+
     static let imageHeight: CGFloat = 22
     static let iconWidth: CGFloat = 22
     static let noiseWidth: CGFloat = 24
@@ -74,11 +94,12 @@ enum StatusDisplay {
 
     static func image(components: [Component], mode: StatusBatteryMode,
                       noiseState: MaestroPw_AncState?, showNoiseIcon: Bool,
-                      noiseIsCurrent: Bool = true) -> NSImage {
+                      noiseIsCurrent: Bool = true, showDeviceIcons: Bool = true) -> NSImage {
         let noiseIcon = showNoiseIcon && noiseIsCurrent ? NoiseControlIcon.image(for: noiseState) : nil
         let font = NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .regular)
         let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: NSColor.labelColor]
-        let batteryWidths = components.map { component -> CGFloat in
+        let visibleComponents = showDeviceIcons ? components : []
+        let batteryWidths = visibleComponents.map { component -> CGFloat in
             switch mode {
             case .percentage: return ("\(component.level)%" as NSString).size(withAttributes: attributes).width + 3
             case .verticalBar: return 9
@@ -86,9 +107,9 @@ enum StatusDisplay {
             case .hidden: return 0
             }
         }
-        let width = components.isEmpty ? iconWidth : zip(components, batteryWidths).reduce(CGFloat(0)) { $0 + iconWidth + 2 + $1.1 }
+        let width = !showDeviceIcons ? 0 : components.isEmpty ? iconWidth : zip(components, batteryWidths).reduce(CGFloat(0)) { $0 + iconWidth + 2 + $1.1 }
         let size = NSSize(width: width + (noiseIcon == nil ? 0 : noiseWidth), height: imageHeight)
-        let colored = components.contains { warns(level: $0.level) }
+        let colored = visibleComponents.contains { warns(level: $0.level) }
         let image = NSImage(size: size, flipped: false) { _ in
             func drawGlyph(_ glyph: NSImage, at x: CGFloat, warning: Bool = false, aboveBar: Bool = false) {
                 let fitted = glyph.size
@@ -111,10 +132,10 @@ enum StatusDisplay {
                 drawGlyph(noiseIcon, at: x)
                 x += noiseWidth
             }
-            if components.isEmpty {
+            if showDeviceIcons && components.isEmpty {
                 drawGlyph(componentImage(named: "PixelBudsCase")!, at: x)
             }
-            for (index, component) in components.enumerated() {
+            for (index, component) in visibleComponents.enumerated() {
                 drawGlyph(componentImage(named: component.assetName)!, at: x,
                           warning: mode == .hidden && warns(level: component.level),
                           aboveBar: mode == .horizontalBar)
