@@ -4,25 +4,30 @@ import MaestroIOBluetooth
 @testable import PixelBudsBar
 
 final class StatusDisplayTests: XCTestCase {
-    func testUnavailableHistoryIsDimmedAndNeverRed() {
-        let live = StatusDisplay.components(left: 4, leftKnown: true, right: nil, rightKnown: false,
-                                           caseLevel: nil, caseKnown: false)
-        let stale = StatusDisplay.components(left: 4, leftKnown: true, right: nil, rightKnown: false,
-                                            caseLevel: nil, caseKnown: false, leftAvailable: false)
-        let currentImage = StatusDisplay.image(components: live, mode: .hidden,
-                                               noiseState: nil, showNoiseIcon: false)
-        let staleImage = StatusDisplay.image(components: stale, mode: .hidden,
-                                             noiseState: nil, showNoiseIcon: false)
-        XCTAssertFalse(currentImage.isTemplate)
-        XCTAssertTrue(staleImage.isTemplate)
-        func alphaTotal(_ image: NSImage) -> CGFloat {
-            let bitmap = NSBitmapImageRep(cgImage: image.cgImage(forProposedRect: nil, context: nil, hints: nil)!)
-            return (0..<bitmap.pixelsWide).reduce(CGFloat.zero) { sum, x in
-                sum + (0..<bitmap.pixelsHigh).reduce(CGFloat.zero) { $0 + bitmap.colorAt(x: x, y: $1)!.alphaComponent }
+    func testUnavailableComponentsAreOmittedAndEmptyStateUsesCase() {
+        let remaining = StatusDisplay.components(left: 4, leftKnown: true, right: 80, rightKnown: true,
+                                                caseLevel: 50, caseKnown: true,
+                                                leftAvailable: false, rightAvailable: true, caseAvailable: false)
+        XCTAssertEqual(remaining.map(\.label), ["Right"])
+        let unavailable = StatusDisplay.components(left: 4, leftKnown: true, right: 80, rightKnown: true,
+                                                  caseLevel: 50, caseKnown: true,
+                                                  leftAvailable: false, rightAvailable: false, caseAvailable: false)
+        XCTAssertTrue(unavailable.isEmpty)
+        let fallback = StatusDisplay.image(components: unavailable, mode: .percentage,
+                                           noiseState: .active, showNoiseIcon: true, noiseIsCurrent: false)
+        let caseOnly = StatusDisplay.image(components: [StatusDisplay.Component(label: "Case", assetName: "PixelBudsCase", level: 50)],
+                                           mode: .hidden, noiseState: nil, showNoiseIcon: false)
+        XCTAssertEqual(fallback.size, NSSize(width: 18, height: 18))
+        XCTAssertTrue(fallback.isTemplate)
+        let a = NSBitmapImageRep(cgImage: fallback.cgImage(forProposedRect: nil, context: nil, hints: nil)!)
+        let b = NSBitmapImageRep(cgImage: caseOnly.cgImage(forProposedRect: nil, context: nil, hints: nil)!)
+        // The placeholder is the same case silhouette, without a battery slot.
+        for x in 0..<a.pixelsWide {
+            for y in 0..<a.pixelsHigh {
+                XCTAssertEqual(a.colorAt(x: x, y: y)!.alphaComponent,
+                               b.colorAt(x: x, y: y)!.alphaComponent, accuracy: 0.01)
             }
         }
-        XCTAssertLessThan(alphaTotal(staleImage), alphaTotal(currentImage) * 0.5)
-        XCTAssertFalse(stale[0].isAvailable)
     }
 
     func testHideDisconnectedKeepsIconDuringReconnect() {
@@ -88,9 +93,6 @@ final class StatusDisplayTests: XCTestCase {
                 }
                 XCTAssertGreaterThan(opaquePixels, 10, component.assetName)
             }
-        }
-        for name in ["headphones", "exclamationmark.circle"] {
-            XCTAssertNotNil(NSImage(systemSymbolName: name, accessibilityDescription: nil), name)
         }
     }
 

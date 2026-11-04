@@ -16,7 +16,7 @@ extension Notification.Name {
 }
 
 /// Owns the menu-bar UI: NSStatusItem with our custom icon + battery %,
-/// plus an NSPopover that hosts BudsPopoverView. The model state is observed
+/// plus an arrowless panel that hosts BudsPopoverView. The model state is observed
 /// via Combine so the status item label tracks @Published changes.
 ///
 /// We use NSStatusItem instead of SwiftUI's MenuBarExtra because MenuBarExtra
@@ -30,7 +30,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private let updater = UpdaterController()
 
     private var statusItem: NSStatusItem!
-    private let popover = NSPopover()
+    private let popover = StatusPopup()
     private var cancellables: Set<AnyCancellable> = []
 
     /// Retains the IOBluetooth baseband-connect subscription. When the buds
@@ -153,8 +153,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     private func configurePopover() {
-        popover.behavior = .transient
-        popover.animates = true
         let hosting = NSHostingController(rootView: BudsPopoverView(model: model))
         // Let the popover size itself to whatever SwiftUI's intrinsic content
         // size happens to be (depends on number of battery rows, error state, etc.)
@@ -255,7 +253,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         case .error(let error): description += ", " + error
         case .connected: break
         }
-        description += components.map { ", \($0.label) \($0.level)%\($0.isAvailable ? "" : " (last known)")" }.joined()
+        description += components.map { ", \($0.label) \($0.level)%" }.joined()
         button.toolTip = description
         button.setAccessibilityLabel(description)
     }
@@ -280,7 +278,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private func showPopover() {
         guard statusItem?.isVisible == true, let button = statusItem?.button else { return }
         model.refreshWhenPopoverOpens()
-        popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+        popover.show(relativeTo: button)
         // Bring the popover's window to front so it doesn't render behind other apps.
         popover.contentViewController?.view.window?.makeKey()
     }

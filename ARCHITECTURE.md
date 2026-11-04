@@ -403,9 +403,10 @@ availability. The contextual menu retains Quit and manual Reconnect.
 `StatusDisplay` uses distinct SVG silhouettes for original Pixel Buds Pro and
 Pixel Buds Pro 2. Both model names are recognized in Bluetooth names; a fully
 personalized name cannot reliably identify the generation with the decoded
-metadata available, so it remains unknown. Each component retains its own cached
-reading, but unavailable parts are dimmed and described as last known in the
-tooltip. A known zero is a real reading, not an absence sentinel.
+metadata available, so it remains unknown. Cached readings remain in the popup only. The menu bar omits unavailable
+components and their battery slots. When none are available, a case silhouette
+without a battery slot remains as the placeholder, including during connection.
+A known zero is a real reading, not an absence sentinel.
 
 New installations default to vertical battery bars. Stored battery choices remain
 unchanged. Horizontal bars sit under their icons within the 18-point status item;
@@ -442,8 +443,17 @@ remain usable while connected in the case; firmware rejections use the existing
 write-error banner rather than an unproven blanket prohibition.
 
 Tests cover retained identity and unknown readings, model resources, each battery
-layout, per-component red thresholds and stale dimming in both appearances,
+layout, per-component red thresholds and unavailable-component omission,
 transient reconnect visibility, gesture dependencies and cycle limits, official
 photo loading, current-versus-retained popup state, and selected disabled noise
 controls. Stateless popup fixtures exercise charging, disconnected, unknown, and
 partially available states without opening Bluetooth channels.
+
+The status popup uses `StatusPopup`, a borderless nonactivating `NSPanel`, with
+popover vibrancy, rounded corners and a shadow. It appears immediately four
+points below the status button/menu bar, without an arrow or transition. Its
+frame clamps to the button's screen horizontally. Outside clicks, Escape, loss
+of key status and Space changes dismiss it; clicking the status item toggles it.
+SwiftUI preferred-size changes resize and reanchor the visible panel without
+animation. Only current noise state appears in the menu bar; retained selection
+continues to appear disabled in the popup.

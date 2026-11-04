@@ -1,0 +1,144 @@
+import AppKit
+
+/// A menu-like panel avoids NSPopover's arrow and presentation transition.
+@MainActor
+final class StatusPopup: NSObject, NSWindowDelegate {
+    private let panel = PopupPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel],
+                                   backing: .buffered, defer: false)
+    private weak var anchor: NSView?
+    private var localMonitor: Any?
+    private var globalMonitor: Any?
+    private var spaceObserver: NSObjectProtocol?
+
+    var isShown: Bool { panel.isVisible }
+    var contentViewController: NSViewController? {
+        didSet {
+            guard let contentViewController else { return }
+            let container = PopupContentController(content: contentViewController)
+            container.sizeChanged = { [weak self] in self?.positionPanel() }
+            panel.contentViewController = container
+        }
+    }
+
+    override init() {
+        super.init()
+        panel.delegate = self
+        panel.isReleasedWhenClosed = false
+        panel.isOpaque = false
+        panel.backgroundColor = .clear
+        panel.hasShadow = true
+        panel.level = .statusBar
+        panel.animationBehavior = .none
+        panel.collectionBehavior = [.transient, .moveToActiveSpace, .fullScreenAuxiliary]
+        panel.setAccessibilityLabel("Pixel Buds")
+    }
+
+    static func frame(size: NSSize, anchor: NSRect, screen: NSRect) -> NSRect {
+        let x = min(max(anchor.midX - size.width / 2, screen.minX + 4), screen.maxX - size.width - 4)
+        return NSRect(x: x, y: anchor.minY - size.height - 4, width: size.width, height: size.height)
+    }
+
+    func show(relativeTo button: NSView) {
+        anchor = button
+        positionPanel()
+        (button as? NSButton)?.highlight(true)
+        panel.makeKeyAndOrderFront(nil)
+        installDismissalMonitors()
+    }
+
+    private func positionPanel() {
+        guard let anchor, let window = anchor.window,
+              let contentViewController else { return }
+        _ = contentViewController.view
+        contentViewController.view.layoutSubtreeIfNeeded()
+        let preferred = contentViewController.preferredContentSize
+        let size = preferred.width > 0 && preferred.height > 0 ? preferred : contentViewController.view.fittingSize
+        let rect = window.convertToScreen(anchor.convert(anchor.bounds, to: nil))
+        let screen = window.screen ?? NSScreen.main!
+        // visibleFrame keeps the panel below the menu bar even when the button is inset.
+        var frame = Self.frame(size: size, anchor: rect, screen: screen.visibleFrame)
+        frame.origin.y = min(frame.origin.y, screen.visibleFrame.maxY - size.height - 4)
+        panel.setFrame(frame, display: true, animate: false)
+    }
+
+    func performClose(_ sender: Any?) {
+        (anchor as? NSButton)?.highlight(false)
+        panel.orderOut(sender)
+        if let localMonitor { NSEvent.removeMonitor(localMonitor) }
+        if let globalMonitor { NSEvent.removeMonitor(globalMonitor) }
+        if let spaceObserver { NSWorkspace.shared.notificationCenter.removeObserver(spaceObserver) }
+        localMonitor = nil
+        globalMonitor = nil
+        spaceObserver = nil
+    }
+
+    private func installDismissalMonitors() {
+        guard localMonitor == nil else { return }
+        localMonitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown, .keyDown]) { [weak self] event in
+            guard let self else { return event }
+            if event.type == .keyDown {
+                if event.keyCode == 53 { self.performClose(nil); return nil }
+            } else if event.window !== self.panel {
+                // Leave the status button's click to its toggle action.
+                let overAnchor = self.anchor.map { anchor in
+                    anchor.window?.convertToScreen(anchor.convert(anchor.bounds, to: nil)).contains(NSEvent.mouseLocation) == true
+                } ?? false
+                if !overAnchor { self.performClose(nil) }
+            }
+            return event
+        }
+        globalMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
+            self?.performClose(nil)
+        }
+        spaceObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in self?.performClose(nil) }
+        }
+    }
+
+    func windowDidResignKey(_ notification: Notification) { performClose(nil) }
+}
+
+private final class PopupPanel: NSPanel {
+    override var canBecomeKey: Bool { true }
+    override var canBecomeMain: Bool { false }
+}
+
+@MainActor
+private final class PopupContentController: NSViewController {
+    let content: NSViewController
+    var sizeChanged: (() -> Void)?
+
+    init(content: NSViewController) {
+        self.content = content
+        super.init(nibName: nil, bundle: nil)
+        addChild(content)
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override func loadView() {
+        let background = NSVisualEffectView()
+        background.material = .popover
+        background.blendingMode = .behindWindow
+        background.state = .active
+        background.wantsLayer = true
+        background.layer?.cornerRadius = 12
+        background.layer?.masksToBounds = true
+        view = background
+        content.view.translatesAutoresizingMaskIntoConstraints = false
+        background.addSubview(content.view)
+        NSLayoutConstraint.activate([
+            content.view.leadingAnchor.constraint(equalTo: background.leadingAnchor),
+            content.view.trailingAnchor.constraint(equalTo: background.trailingAnchor),
+            content.view.topAnchor.constraint(equalTo: background.topAnchor),
+            content.view.bottomAnchor.constraint(equalTo: background.bottomAnchor)
+        ])
+    }
+
+    override func preferredContentSizeDidChange(for container: NSViewController) {
+        super.preferredContentSizeDidChange(for: container)
+        sizeChanged?()
+    }
+}

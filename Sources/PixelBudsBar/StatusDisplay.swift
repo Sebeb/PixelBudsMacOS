@@ -40,7 +40,6 @@ enum StatusDisplay {
         let label: String
         let assetName: String
         let level: Int32
-        var isAvailable = true
     }
 
     // Battery state is the available presence signal. Placement alone cannot
@@ -49,9 +48,9 @@ enum StatusDisplay {
                            caseLevel: Int32?, caseKnown: Bool, model: BudsConnection.Model = .unknown,
                            leftAvailable: Bool = true, rightAvailable: Bool = true, caseAvailable: Bool = true) -> [Component] {
         var result: [Component] = []
-        if leftKnown, let left { result.append(Component(label: "Left", assetName: model == .gen1 ? "PixelBudGen1Left" : "PixelBudLeft", level: left, isAvailable: leftAvailable)) }
-        if caseKnown, let caseLevel { result.append(Component(label: "Case", assetName: "PixelBudsCase", level: caseLevel, isAvailable: caseAvailable)) }
-        if rightKnown, let right { result.append(Component(label: "Right", assetName: model == .gen1 ? "PixelBudGen1Right" : "PixelBudRight", level: right, isAvailable: rightAvailable)) }
+        if leftKnown, leftAvailable, let left { result.append(Component(label: "Left", assetName: model == .gen1 ? "PixelBudGen1Left" : "PixelBudLeft", level: left)) }
+        if caseKnown, caseAvailable, let caseLevel { result.append(Component(label: "Case", assetName: "PixelBudsCase", level: caseLevel)) }
+        if rightKnown, rightAvailable, let right { result.append(Component(label: "Right", assetName: model == .gen1 ? "PixelBudGen1Right" : "PixelBudRight", level: right)) }
         return result
     }
 
@@ -73,7 +72,7 @@ enum StatusDisplay {
     static func image(components: [Component], mode: StatusBatteryMode,
                       noiseState: MaestroPw_AncState?, showNoiseIcon: Bool, lowBatteryRed: Bool = true,
                       noiseIsCurrent: Bool = true) -> NSImage {
-        let noiseIcon = showNoiseIcon ? NoiseControlIcon.image(for: noiseState) : nil
+        let noiseIcon = showNoiseIcon && noiseIsCurrent ? NoiseControlIcon.image(for: noiseState) : nil
         let font = NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .regular)
         let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: NSColor.labelColor]
         let batteryWidths = components.map { component -> CGFloat in
@@ -86,7 +85,7 @@ enum StatusDisplay {
         }
         let width = components.isEmpty ? 18 : zip(components, batteryWidths).reduce(CGFloat(0)) { $0 + 19 + $1.1 }
         let size = NSSize(width: width + (noiseIcon == nil ? 0 : 19), height: 18)
-        let colored = components.contains { $0.isAvailable && warns(level: $0.level, enabled: lowBatteryRed) }
+        let colored = components.contains { warns(level: $0.level, enabled: lowBatteryRed) }
         let image = NSImage(size: size, flipped: false) { _ in
             func drawGlyph(_ glyph: NSImage, at x: CGFloat, warning: Bool = false, aboveBar: Bool = false,
                            opacity: CGFloat = 1) {
@@ -104,21 +103,15 @@ enum StatusDisplay {
                 tinted.unlockFocus()
                 tinted.draw(in: rect, from: .zero, operation: .sourceOver, fraction: opacity)
             }
-            func symbol(_ name: String, at x: CGFloat) {
-                drawGlyph(NSImage(systemSymbolName: name, accessibilityDescription: nil)!, at: x)
-            }
             var x: CGFloat = 0
             if components.isEmpty {
-                symbol("headphones", at: x)
+                drawGlyph(componentImage(named: "PixelBudsCase")!, at: x)
                 x += 18
             }
             for (index, component) in components.enumerated() {
-                let context = NSGraphicsContext.current!.cgContext
-                context.saveGState()
-                context.setAlpha(component.isAvailable ? 1 : 0.35)
                 drawGlyph(componentImage(named: component.assetName)!, at: x,
-                          warning: component.isAvailable && warns(level: component.level, enabled: lowBatteryRed),
-                          aboveBar: mode == .horizontalBar, opacity: component.isAvailable ? 1 : 0.35)
+                          warning: warns(level: component.level, enabled: lowBatteryRed),
+                          aboveBar: mode == .horizontalBar)
                 x += 18
                 switch mode {
                 case .percentage:
@@ -138,15 +131,8 @@ enum StatusDisplay {
                 case .hidden: break
                 }
                 x += batteryWidths[index] + 1
-                context.restoreGState()
             }
-            if let noiseIcon {
-                let context = NSGraphicsContext.current!.cgContext
-                context.saveGState()
-                context.setAlpha(noiseIsCurrent ? 1 : 0.35)
-                drawGlyph(noiseIcon, at: x + 1, opacity: noiseIsCurrent ? 1 : 0.35)
-                context.restoreGState()
-            }
+            if let noiseIcon { drawGlyph(noiseIcon, at: x + 1) }
             return true
         }
         image.isTemplate = !colored
