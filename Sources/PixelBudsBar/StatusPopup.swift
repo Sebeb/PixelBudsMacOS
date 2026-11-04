@@ -15,7 +15,7 @@ final class StatusPopup: NSObject, NSWindowDelegate {
         didSet {
             guard let contentViewController else { return }
             let container = PopupContentController(content: contentViewController)
-            container.sizeChanged = { [weak self] in self?.positionPanel() }
+            container.sizeChanged = { [weak self] in self?.updatePosition() }
             panel.contentViewController = container
         }
     }
@@ -40,25 +40,33 @@ final class StatusPopup: NSObject, NSWindowDelegate {
 
     func show(relativeTo button: NSView) {
         anchor = button
-        positionPanel()
+        guard positionPanel() else { return }
         (button as? NSButton)?.highlight(true)
         panel.makeKeyAndOrderFront(nil)
         installDismissalMonitors()
     }
 
-    private func positionPanel() {
+    func updatePosition() {
+        guard isShown else { return }
+        if !positionPanel() { performClose(nil) }
+    }
+
+    @discardableResult
+    private func positionPanel() -> Bool {
         guard let anchor, let window = anchor.window,
-              let contentViewController else { return }
+              let contentViewController else { return false }
+        let rect = window.convertToScreen(anchor.convert(anchor.bounds, to: nil))
+        // Menu-bar managers can park hidden items outside every screen.
+        guard let screen = NSScreen.screens.first(where: { $0.frame.intersects(rect) }) else { return false }
         _ = contentViewController.view
         contentViewController.view.layoutSubtreeIfNeeded()
         let preferred = contentViewController.preferredContentSize
         let size = preferred.width > 0 && preferred.height > 0 ? preferred : contentViewController.view.fittingSize
-        let rect = window.convertToScreen(anchor.convert(anchor.bounds, to: nil))
-        let screen = window.screen ?? NSScreen.main!
         // visibleFrame keeps the panel below the menu bar even when the button is inset.
         var frame = Self.frame(size: size, anchor: rect, screen: screen.visibleFrame)
         frame.origin.y = min(frame.origin.y, screen.visibleFrame.maxY - size.height - 4)
         panel.setFrame(frame, display: true, animate: false)
+        return true
     }
 
     func performClose(_ sender: Any?) {

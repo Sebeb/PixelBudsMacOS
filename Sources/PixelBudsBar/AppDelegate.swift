@@ -260,6 +260,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         description += components.map { ", \($0.label) \($0.level)%" }.joined()
         button.toolTip = description
         button.setAccessibilityLabel(description)
+        popover.updatePosition()
     }
 
     // MARK: - Popover lifecycle
@@ -269,6 +270,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // so we can tell apart left vs. right click without subclassing the
         // status bar button.
         if NSApp.currentEvent?.type == .rightMouseUp {
+            popover.performClose(nil)
             showContextMenu()
             return
         }
