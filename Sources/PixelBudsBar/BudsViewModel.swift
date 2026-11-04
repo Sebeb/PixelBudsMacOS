@@ -106,7 +106,9 @@ final class BudsViewModel: ObservableObject {
     private let inventory: @MainActor () -> [DeviceIdentity]
     private let sessionOpen: (DeviceIdentity, InstalledProvider, String, Bool) async throws -> (BudsConnection, DeviceSnapshot)
     private(set) var providers: [InstalledProvider] = []
+    private var providerRegistryLoaded = false
     func replaceProviders(_ providers: [InstalledProvider]) {
+        providerRegistryLoaded = true
         let current = connection?.provider
         self.providers = providers
         refreshPairedDevices()
@@ -166,7 +168,7 @@ final class BudsViewModel: ObservableObject {
     func refreshPairedDevices() {
         let inventory = providers.isEmpty ? [] : inventory()
         let devices = discoverDevices().compactMap { paired -> PairedBuds? in
-            guard !providers.isEmpty else { return paired }
+            guard providerRegistryLoaded else { return paired }
             guard let identity = inventory.first(where: { $0.id == paired.id }),
                   let match = providers.compactMap({ provider in provider.manifest.matchingRules.first { $0.matches(identity) }.flatMap { rule in provider.manifest.models.first { $0.id == rule.modelID } } }).first else { return nil }
             return PairedBuds(id: paired.id, name: paired.name, model: PresentationModel(profile: match), connected: paired.connected)

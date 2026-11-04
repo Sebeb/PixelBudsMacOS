@@ -75,6 +75,10 @@ done
 mkdir -p "$APP_DIR/Contents/Resources/SeedExtensions"
 cp -R "$ROOT/build/GoogleExtension.app" "$APP_DIR/Contents/Resources/SeedExtensions/"
 
+TRUST_MODE="development"
+[[ -n "$IDENTITY" ]] && TRUST_MODE="release"
+python3 Scripts/configure-provider-trust.py "$APP_DIR" "$ROOT/build/Extensions" "$TRUST_MODE"
+
 # ── 3. Compile the layered app icon ───────────────────────────────────────────
 echo "→ Compiling Icon Composer artwork…"
 ICON_TEMP_DIR="$(mktemp -d)"

@@ -196,24 +196,24 @@ final class ExtensionManagementTests: XCTestCase {
         }
         _ = NSApplication.shared
         let root = try root(); defer { try? FileManager.default.removeItem(at: root) }
-        let package = try package(root)
-        let source = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Sources/PixelBudsBar/Resources")
-        for file in ["PixelBudGen1Left.svg", "PixelBudGen1Right.svg", "PixelBudsPro-Left.png", "PixelBudsPro-Right.png"] {
-            try FileManager.default.copyItem(at: source.appendingPathComponent(file), to: package.appendingPathComponent("Contents/Resources/" + file))
-        }
+        let source = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Sources/GoogleProvider/Resources")
         var candidates: [AvailableProvider] = []
         for version in 1...5 {
+            let package = try package(root, version: version)
+            for file in ["PixelBudGen1Left.svg", "PixelBudGen1Right.svg", "PixelBudsPro-Left.png", "PixelBudsPro-Right.png"] {
+                try FileManager.default.copyItem(at: source.appendingPathComponent(file), to: package.appendingPathComponent("Contents/Resources/" + file))
+            }
             var manifest = manifest(version)
             manifest.models[1].name = "Pixel artwork fixture"
             manifest.models[1].components[0].menuBarArtwork = .init(path: "PixelBudGen1Left.svg", isTemplate: true, accessibilityLabel: "Left status icon")
             manifest.models[1].components[0].popupArtwork = .init(path: "PixelBudsPro-Left.png", accessibilityLabel: "Left popup photo")
             manifest.models[1].components[1].menuBarArtwork = .init(path: "PixelBudGen1Right.svg", isTemplate: true, accessibilityLabel: "Right status icon")
             manifest.models[1].components[1].popupArtwork = .init(path: "PixelBudsPro-Right.png", accessibilityLabel: "Right popup photo fixture")
-            manifest.models[1].components[2].popupArtwork = .init(path: "missing.png", accessibilityLabel: "Missing case photo")
             let names = ["Noise Control", "Equalizer", "Balance", "Mono Audio", "Conversation Detection", "Wearing Detection", "Multipoint", "Gestures", "Find Device", "Touch Controls", "Volume EQ", "Hearing Notifications", "Noise Cycle"]
             manifest.models[1].features = names.enumerated().map { index, name in
                 .init(id: "org.example.ui.feature\(index)", name: name, verification: index == 2 ? .experimental : .untested, access: .readWrite, editor: .toggle)
             }
+            try JSONEncoder().encode(manifest).write(to: package.appendingPathComponent(BundleValidator.manifestPath))
             candidates.append(.init(manifest: manifest, bundleURL: package))
         }
         let model = ExtensionManagementModel(manager: try manager(root), compatibility: compatibility, available: candidates)

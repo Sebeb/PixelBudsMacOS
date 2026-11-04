@@ -18,7 +18,8 @@ struct DeveloperDeviceCatalogView: View {
     }
 
     private func artwork(_ row: DeviceCatalogRow, popup: Bool) -> some View {
-        let components = row.profile.components.filter { (popup ? $0.popupArtwork : $0.menuBarArtwork) != nil }
+        let hasComponentArtwork = row.profile.components.contains { (popup ? $0.popupArtwork : $0.menuBarArtwork) != nil }
+        let components = hasComponentArtwork ? row.profile.components : []
         return HStack(spacing: 10) {
             if components.isEmpty {
                 ProviderArtworkView(reference: popup ? row.profile.popupArtwork : row.profile.menuBarArtwork,

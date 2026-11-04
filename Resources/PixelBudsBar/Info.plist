@@ -27,7 +27,7 @@
     <key>LSUIElement</key>
     <true/>
     <key>NSBluetoothAlwaysUsageDescription</key>
-    <string>PixelBudsBar talks to your Pixel Buds Pro over Bluetooth to read battery levels and control noise cancellation.</string>
+    <string>PixelBudsBar uses installed headphone extensions to read battery levels and control device settings over Bluetooth.</string>
     <key>NSHumanReadableCopyright</key>
     <string>MIT</string>
     <!-- Sparkle auto-update feed. Point to the appcast.xml uploaded to GitHub Releases. -->

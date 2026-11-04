@@ -20,6 +20,7 @@ extension Notification.Name {
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, ObservableObject {
     let model = BudsViewModel()
     let loginItem = LoginItemManager()
+    let extensionHost = ExtensionHost()
     private let lowBatteryNotifier = LowBatteryNotifier()
     private lazy var updater = UpdaterController()
     private var raycastBridge: RaycastBridge?
@@ -73,12 +74,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
         menu.addItem(fileItem)
         NSApp.mainMenu = menu
 
+        let developerItem = NSMenuItem()
+        let developerMenu = NSMenu(title: "Developer")
+        let catalogItem = NSMenuItem(title: "Device Catalog…", action: #selector(menuOpenDeviceCatalog), keyEquivalent: "")
+        catalogItem.target = self
+        developerMenu.addItem(catalogItem)
+        developerItem.submenu = developerMenu
+        menu.addItem(developerItem)
+
         refreshStatusItem()
         observeModel()
 
         // A permanent ticket keeps battery alerts and device state current
         // independently of visible windows.
-        model.bootstrapBackgroundMonitoring()
+        Task {
+            await extensionHost.start(model: model)
+            model.bootstrapBackgroundMonitoring()
+        }
 
         let bridge = RaycastBridge(model: model)
         do {
@@ -285,6 +297,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
         openSettings()
     }
 
+    @objc private func menuOpenDeviceCatalog() {
+        extensionHost.showCatalog()
+    }
+
     // MARK: - Settings window
 
     /// Open (or refocus) the settings window. Holds a connection ticket while
@@ -296,7 +312,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
             let controller = SettingsTabController()
             controller.tabStyle = .toolbar
             for tab in SettingsTab.allCases {
-                let pane = NSHostingController(rootView: SettingsView(model: model, loginItem: loginItem, tab: tab))
+                let pane = NSHostingController(rootView: SettingsView(model: model, loginItem: loginItem, extensionHost: extensionHost, tab: tab))
                 pane.sizingOptions = []
                 pane.preferredContentSize = contentSize
                 pane.title = tab.title

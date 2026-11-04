@@ -2,8 +2,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 CONFIG="${1:-release}"
-swift build -c "$CONFIG" --product GoogleExtension
-BIN_DIR="$(swift build -c "$CONFIG" --show-bin-path)"
+swift build -c "$CONFIG" --arch arm64 --arch x86_64 --product GoogleExtension
+BIN_DIR="$(swift build -c "$CONFIG" --arch arm64 --arch x86_64 --show-bin-path)"
 PROVIDER_APP="$PWD/build/GoogleExtension.app"
 rm -rf "$PROVIDER_APP"
 mkdir -p "$PROVIDER_APP/Contents/MacOS" "$PROVIDER_APP/Contents/Resources"

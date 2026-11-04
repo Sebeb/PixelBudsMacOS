@@ -8,6 +8,7 @@ enum SettingsTab: String, CaseIterable {
     case general  = "General"
     case controls = "Controls"
     case audio    = "Audio"
+    case extensions = "Extensions"
     case about    = "About"
 
     var title: String { NSLocalizedString(rawValue, comment: "Settings pane title") }
@@ -17,6 +18,7 @@ enum SettingsTab: String, CaseIterable {
         case .general:  return "gearshape"
         case .controls: return "hand.tap"
         case .audio:    return "waveform"
+        case .extensions: return "puzzlepiece.extension"
         case .about:    return "info.circle"
         }
     }
@@ -27,6 +29,7 @@ enum SettingsTab: String, CaseIterable {
 struct SettingsView: View {
     @ObservedObject var model: BudsViewModel
     @ObservedObject var loginItem: LoginItemManager
+    var extensionHost: ExtensionHost? = nil
 
     @AppStorage(StatusDisplay.batteryKey) private var batteryMode = StatusDisplay.defaultBatteryMode.rawValue
     @AppStorage(StatusDisplay.noiseKey) private var noiseSymbols = true
@@ -46,13 +49,15 @@ struct SettingsView: View {
     private var detailContent: some View {
         VStack(spacing: 0) {
             // Persistent non-scrolling area: connection state (when notable) + banners
-            statusAndBanners
+            if tab != .extensions { statusAndBanners }
             // Per-tab scrollable content
             switch tab {
             case .general:  generalTab
             case .controls: controlsTab
             case .audio:    audioTab
             case .about:    aboutTab
+            case .extensions:
+                if let extensionHost { ExtensionSettingsPage(host: extensionHost) }
             }
         }
     }
