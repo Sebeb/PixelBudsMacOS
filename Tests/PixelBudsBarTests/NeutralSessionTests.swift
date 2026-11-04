@@ -36,10 +36,14 @@ final class NeutralSessionTests: XCTestCase {
         let first = try XCTUnwrap(model.snapshot?.neutral?.context)
         XCTAssertEqual(model.snapshot?.deviceName, "Personal A")
         XCTAssertEqual(model.snapshot?.neutral?.components.first?.batteryPercent, 0)
+        // An editor callback may enqueue work just before the selected device changes.
+        model.setFeature(.init(id: "fixture.equalizer", name: "EQ", verification: .experimental,
+                               access: .readWrite, editor: .equalizer), value: .equalizer(["band": 1]))
         connected.insert("B")
         model.deviceDidConnect("B")
         try await ready(model)
         XCTAssertEqual(model.snapshot?.neutral?.context.deviceID, "B")
+        XCTAssertNil(model.lastWriteError, "A queued old-device edit must be discarded before replacement dispatch")
         connected.remove("A")
         model.refreshPairedDevices()
         connected.insert("A")

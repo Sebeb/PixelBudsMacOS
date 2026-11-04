@@ -456,9 +456,15 @@ final class BudsViewModel: ObservableObject {
         noiseControlQueue.select(mode)
     }
     func setFeature(_ descriptor: FeatureDescriptor, value: FeatureValue) {
+        guard let context = snapshot?.neutral?.context else { return }
         Task { [weak self] in
-            do { _ = try await self?.dispatch(.set(featureID: descriptor.id, value: value)) }
-            catch { self?.lastWriteError = String(describing: error) }
+            // A queued editor callback still belongs to the device that displayed it.
+            guard let self, self.snapshot?.neutral?.context == context else { return }
+            do { _ = try await self.dispatch(.set(featureID: descriptor.id, value: value)) }
+            catch {
+                guard self.snapshot?.neutral?.context == context else { return }
+                self.lastWriteError = String(describing: error)
+            }
         }
     }
     /// Every live caller uses this gate. Cached state cannot authorize a command.
