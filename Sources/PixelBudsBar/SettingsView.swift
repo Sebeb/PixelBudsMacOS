@@ -174,17 +174,17 @@ struct SettingsView: View {
     }
     @ViewBuilder private func featureSections(audio: Bool) -> some View {
         if let snapshot = model.snapshot?.neutral {
-            let audioIDs = [CommonFeature.equalizer, CommonFeature.balance, CommonFeature.volumeEQ, CommonFeature.hearingNotifications]
-            ForEach(snapshot.profile.features.filter {
-                audioIDs.contains($0.id) == audio && $0.editor != .action && $0.access != .readOnly
-            }, id: \.id) { descriptor in
-                SettingsSection(LocalizedStringKey(descriptor.name)) {
-                    NativeFeatureEditor(descriptor: descriptor,
-                        state: snapshot.features.first { $0.id == descriptor.id },
-                        connected: model.connectionState == .connected,
-                        dependencyBlock: NativeFeatureDependencies.blockingReason(for: descriptor, snapshot: snapshot)) {
-                            model.setFeature(descriptor, value: $0)
-                        }
+            ForEach(FeaturePresentation.groups(snapshot.profile.features, audio: audio)) { group in
+                SettingsSection(LocalizedStringKey(group.title)) {
+                    ForEach(group.features, id: \.id) { descriptor in
+                        NativeFeatureEditor(descriptor: descriptor,
+                            state: snapshot.features.first { $0.id == descriptor.id },
+                            connected: model.connectionState == .connected,
+                            dependencyBlock: NativeFeatureDependencies.blockingReason(for: descriptor, snapshot: snapshot)) {
+                                model.setFeature(descriptor, value: $0)
+                            }
+                            .id("\(snapshot.context.sessionID)-\(descriptor.id)")
+                    }
                 }
             }
         } else {
