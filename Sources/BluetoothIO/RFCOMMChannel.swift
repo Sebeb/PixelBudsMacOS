@@ -77,11 +77,11 @@ public final class RFCOMMChannel: NSObject, IOBluetoothRFCOMMChannelDelegate, @u
         var record = device.getServiceRecord(for: sdpUUID)
         if record == nil, refreshSDPIfMissing {
             // The SDP cache can be momentarily empty right after the device
-            // (re)connects , notably during a multipoint handoff back from the
+            // (re)connects, notably during a multipoint handoff back from the
             // phone, where the buds re-advertise their services a beat after the
             // ACL link comes up. Rather than failing the whole connect attempt
             // on this transient miss, force a fresh SDP query and poll briefly.
-            log.info("open: SDP record missing , forcing SDP refresh and polling")
+            log.info("open: SDP record missing, forcing SDP refresh and polling")
             if requireConnected && !device.isConnected() { throw RFCOMMOpenError.deviceDisconnected }
             _ = device.performSDPQuery(nil)
             for _ in 0..<12 {   // up to ~3s
@@ -133,7 +133,7 @@ public final class RFCOMMChannel: NSObject, IOBluetoothRFCOMMChannelDelegate, @u
                     // handler resumes the continuation so the task group can
                     // actually finish. Without this, the continuation would
                     // never resume and `withThrowingTaskGroup` would block
-                    // forever waiting on this child , deadlocking teardown.
+                    // forever waiting on this child, deadlocking teardown.
                     try await withTaskCancellationHandler {
                         try await withCheckedThrowingContinuation { (cont: CheckedContinuation<Void, Error>) in
                             self.openLock.lock()
@@ -173,7 +173,7 @@ public final class RFCOMMChannel: NSObject, IOBluetoothRFCOMMChannelDelegate, @u
 
     /// Resolve the pending open continuation exactly once. Safe to call from
     /// the open-complete delegate, the channel-closed delegate, and the
-    /// cancellation handler concurrently , the lock guarantees a single resume.
+    /// cancellation handler concurrently, the lock guarantees a single resume.
     private func resolveOpen(_ result: Result<Void, Error>) {
         openLock.lock()
         guard !openResolved else { openLock.unlock(); return }
@@ -201,7 +201,7 @@ public final class RFCOMMChannel: NSObject, IOBluetoothRFCOMMChannelDelegate, @u
             closeLock.unlock()
             let r = ch.close()
             if r != kIOReturnSuccess {
-                // Synchronous failure , no delegate will fire.
+                // Synchronous failure, no delegate will fire.
                 resolveCloseIfPending()
             }
             // Safety timeout: delegate normally fires within <100ms.
@@ -247,13 +247,13 @@ public final class RFCOMMChannel: NSObject, IOBluetoothRFCOMMChannelDelegate, @u
                 try await Task.sleep(nanoseconds: UInt64(Self.writeTimeout * 1_000_000_000))
                 // The write is wedged on a half-dead link. Closing the channel
                 // aborts the stuck `writeSync` and tears the session down so the
-                // session driver reconnects on a fresh channel , the same
+                // session driver reconnects on a fresh channel, the same
                 // recovery a manual Reconnect performs, but automatic.
-                log.error("write: timed out after \(Self.writeTimeout, format: .fixed(precision: 0))s , link wedged, closing channel")
+                log.error("write: timed out after \(Self.writeTimeout, format: .fixed(precision: 0))s, link wedged, closing channel")
                 await self?.close()
                 throw NSError(
                     domain: "RFCOMMTransport", code: Int(kIOReturnTimeout),
-                    userInfo: [NSLocalizedDescriptionKey: "RFCOMM write timed out , link wedged"]
+                    userInfo: [NSLocalizedDescriptionKey: "RFCOMM write timed out, link wedged"]
                 )
             }
             defer { group.cancelAll() }
@@ -263,7 +263,7 @@ public final class RFCOMMChannel: NSObject, IOBluetoothRFCOMMChannelDelegate, @u
 
     /// One cancellation-aware chunked write. The continuation resumes when
     /// `writeSync` finishes on the write queue, OR immediately if the task is
-    /// cancelled , so a cancelled/timed-out write can't leave a parent task
+    /// cancelled, so a cancelled/timed-out write can't leave a parent task
     /// group hanging on a `writeSync` that may block for a very long time.
     private func rawWrite(
         _ data: Data,
@@ -381,7 +381,7 @@ private final class WriteContinuationBox: @unchecked Sendable {
             lock.unlock()
             c.resume(with: result)
         } else {
-            // Cancelled/finished before the continuation was stored , stash the
+            // Cancelled/finished before the continuation was stored, stash the
             // result so `store` resumes immediately when it arrives.
             pending = result
             lock.unlock()

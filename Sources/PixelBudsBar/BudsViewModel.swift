@@ -210,7 +210,7 @@ final class BudsViewModel: ObservableObject {
         guard let id = selectedDeviceID else { lastKnown = nil; return }
         let device = pairedDevices.first { $0.id == id }
         var display = BudsDisplayState.load(deviceID: id, defaults: defaults)
-            ?? BudsDisplayState(deviceID: id, deviceName: device?.name ?? "Pixel Buds", model: device?.model ?? .unknown)
+            ?? BudsDisplayState(deviceID: id, deviceName: device?.name ?? "Headphones", model: device?.model ?? .unknown)
         if let device {
             display.deviceName = device.name
             if device.model != .unknown { display.model = device.model }
@@ -331,7 +331,7 @@ final class BudsViewModel: ObservableObject {
     private func restartMonitoring(explicitlyConnect: Bool) {
         guard !providerChangeBlocksSelection else { return }
         guard consumerCount > 0 else {
-            log.info("forceReconnect: ignored , no active consumer")
+            log.info("forceReconnect: ignored, no active consumer")
             return
         }
         log.info("forceReconnect: tearing down current session and restarting")
@@ -512,12 +512,12 @@ final class BudsViewModel: ObservableObject {
             lastError = err ?? lastError
 
             if gotSnapshot {
-                log.info("session: ended after publishing snapshot , error: \(err.map { String(describing: $0) } ?? "none", privacy: .public)")
+                log.info("session: ended after publishing snapshot, error: \(err.map { String(describing: $0) } ?? "none", privacy: .public)")
                 consecutiveFailures = 0
                 suppressConnectingState = false
             } else {
                 consecutiveFailures += 1
-                log.error("session: failed before snapshot (attempt \(consecutiveFailures)) , \(err.map { String(describing: $0) } ?? "unknown", privacy: .public)")
+                log.error("session: failed before snapshot (attempt \(consecutiveFailures)), \(err.map { String(describing: $0) } ?? "unknown", privacy: .public)")
                 if consecutiveFailures >= maxFailuresBeforeGivingUp {
                     let message = lastError.map { String(describing: $0) }
                         ?? "Could not connect after \(maxFailuresBeforeGivingUp) attempts"

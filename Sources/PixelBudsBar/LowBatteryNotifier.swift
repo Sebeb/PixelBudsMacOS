@@ -84,7 +84,7 @@ final class LowBatteryNotifier {
         ensureAuthorization()
         let content = UNMutableNotificationContent()
         content.title = String(localized: "\(label) battery low")
-        content.body = String(localized: "\(level)% remaining , consider charging soon.")
+        content.body = String(localized: "\(level)% remaining, consider charging soon.")
         content.sound = .default
         // Use a stable identifier per source so re-firing (in the rare case
         // hysteresis re-arms and the level dips again) replaces the previous

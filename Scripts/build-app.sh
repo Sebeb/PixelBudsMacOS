@@ -13,8 +13,8 @@
 #   NOTARIZE_PASSWORD   App-specific password for notarytool
 #
 # Outputs:
-#   build/PixelBudsBar.app          , always produced
-#   build/PixelBudsBar.dmg          , produced when CODESIGN_IDENTITY is set
+#   build/PixelBudsBar.app         , always produced
+#   build/PixelBudsBar.dmg         , produced when CODESIGN_IDENTITY is set
 #
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -99,7 +99,7 @@ rm -rf "$ICON_TEMP_DIR"
 # arm64+x86_64 slice and embed it in Contents/Frameworks/.
 SPARKLE_XCFW="$(find "$ROOT/.build/artifacts" -name "Sparkle.xcframework" 2>/dev/null | head -1)"
 if [[ -z "$SPARKLE_XCFW" ]]; then
-    echo "→ Sparkle not yet resolved , running swift package resolve…"
+    echo "→ Sparkle not yet resolved, running swift package resolve…"
     swift package resolve
     SPARKLE_XCFW="$(find "$ROOT/.build/artifacts" -name "Sparkle.xcframework" 2>/dev/null | head -1)"
 fi
@@ -111,10 +111,10 @@ if [[ -n "$SPARKLE_XCFW" ]]; then
     if [[ -n "$SPARKLE_FW" ]]; then
         cp -R "$SPARKLE_FW" "$APP_DIR/Contents/Frameworks/Sparkle.framework"
     else
-        echo "  ⚠ Could not find Sparkle.framework slice inside $SPARKLE_XCFW , skipping embed"
+        echo "  ⚠ Could not find Sparkle.framework slice inside $SPARKLE_XCFW, skipping embed"
     fi
 else
-    echo "  ⚠ Sparkle XCFramework not found , update checks will not work"
+    echo "  ⚠ Sparkle XCFramework not found, update checks will not work"
 fi
 
 # ── 5. Code-sign ──────────────────────────────────────────────────────────────

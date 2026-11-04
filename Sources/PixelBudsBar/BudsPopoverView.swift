@@ -80,7 +80,7 @@ struct PopupContentView: View {
                     }
                     .buttonStyle(.plain)
                     .disabled(devices.count < 2)
-                    .accessibilityLabel("Select Pixel Buds: \(presentation.deviceName)")
+                    .accessibilityLabel("Select headphones: \(presentation.deviceName)")
                     .popover(isPresented: $showingDevices, arrowEdge: .bottom) {
                         VStack(spacing: 2) {
                             ForEach(devices) { device in

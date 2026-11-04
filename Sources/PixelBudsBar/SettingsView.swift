@@ -132,8 +132,8 @@ struct SettingsView: View {
                 }
                 HStack(alignment: .top) {
                     labeledRow(
-                        String(localized: "Ring buds shortcut"),
-                        String(localized: "Global hotkey that triggers \"Ring both\" from any app. Click the field and press your combination, or clear it to disable.")
+                        String(localized: "Find device shortcut"),
+                        String(localized: "Global hotkey for the selected device's Find action. Click the field and press your combination, or clear it to disable.")
                     )
                     Spacer()
                     KeyboardShortcuts.Recorder(for: .ringBuds)
@@ -222,7 +222,7 @@ struct SettingsView: View {
             case .connected:
                 HStack(spacing: 6) {
                     Circle().fill(.green).frame(width: 6, height: 6)
-                    Text(model.snapshot?.deviceName ?? model.lastKnown?.deviceName ?? String(localized: "Pixel Buds"))
+                    Text(model.snapshot?.deviceName ?? model.lastKnown?.deviceName ?? String(localized: "Headphones"))
                 }
             case .error(let message):
                 Label(message, systemImage: "exclamationmark.triangle")

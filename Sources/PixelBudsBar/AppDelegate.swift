@@ -26,7 +26,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
     private var raycastBridge: RaycastBridge?
 
     @Published var statusImage = NSImage(size: NSSize(width: 18, height: 22))
-    @Published var statusDescription = "Pixel Buds"
+    @Published var statusDescription = "Headphones"
     @Published private(set) var statusIsInserted = true
     var dismissPopup: (() -> Void)?
     private var statusAppearance = NSAppearance(named: .aqua)!
@@ -171,7 +171,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
 
         // Funnel each new snapshot into the low-battery notifier. Distinct
         // values only, so a noisy stream of identical snapshots doesn't
-        // matter , the notifier already has hysteresis but skipping the
+        // matter, the notifier already has hysteresis but skipping the
         // re-evaluation entirely is cheaper.
         model.$snapshot
             .compactMap { $0 }
@@ -184,7 +184,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
     }
 
     /// Subscribe to system-wide Bluetooth baseband connect events. IOBluetooth
-    /// delivers these on the registering thread's run loop , we register from
+    /// delivers these on the registering thread's run loop, we register from
     /// the main run loop here, so `budsBasebandConnected` is invoked on main.
     private func observeBluetoothReconnects() {
         budsConnectNotification = IOBluetoothDevice.register(
@@ -194,10 +194,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
     }
 
     /// Fires whenever *any* Bluetooth device establishes a baseband connection.
-    /// We filter to our Pixel Buds and, when we're not already healthy, force a
+    /// We filter to the selected supported device and, when we're not already healthy, force a
     /// fresh provider session. A baseband (re)connect after a multipoint handoff
     /// almost always means our RFCOMM control channel went stale, so this is the
-    /// moment to rebuild it , and it un-wedges the case where the backoff loop
+    /// moment to rebuild it, and it un-wedges the case where the backoff loop
     /// has been failing to re-acquire the channel while the phone held primary.
     @objc private func budsBasebandConnected(
         _ notification: IOBluetoothUserNotification,
@@ -206,8 +206,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
         model.refreshPairedDevices()
         guard device.addressString == model.selectedDeviceID else { return }
         // Only intervene when we're idle or wedged in an error. We must NOT
-        // interrupt an in-progress connect (`.connecting`) , that includes the
-        // very first connect at launch, which races this notification , nor a
+        // interrupt an in-progress connect (`.connecting`), that includes the
+        // very first connect at launch, which races this notification, nor a
         // healthy `.connected` session (its own stream-drop handling covers
         // blips). Forcing a reconnect mid-open would cancel the in-flight open
         // and churn for nothing.
@@ -215,7 +215,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
         case .connecting, .connected:
             return
         case .idle, .error:
-            log.info("buds baseband connected while \(String(describing: self.model.connectionState)) , restarting provider session")
+            log.info("buds baseband connected while \(String(describing: self.model.connectionState)), restarting provider session")
             model.forceReconnect()
         }
     }
