@@ -18,6 +18,11 @@ actual profile and live availability.
 | Sony | WH and WF profiles in the coverage catalog | Experimental implementation; no physical-device verification |
 
 A catalog entry is not a claim that every feature works on every firmware.
+Provider version 0.1.1 adds the Samsung/Sony artwork and canonical noise-mode
+categories. Existing installations can update these packages in Extensions.
+Manufacturer photos retain their original backgrounds; source and attribution
+ledgers ship inside each package.
+
 The developer device catalog displays provider/version, component artwork,
 feature descriptors and verification status. See
 [manufacturer coverage](Reference/MANUFACTURER_SUPPORT.md) and each provider's
@@ -26,6 +31,8 @@ support matrix for protocol evidence and limitations.
 ## Shared experience
 
 - Component batteries, charging and availability, including single headsets.
+- Model-specific product photos and menu-bar silhouettes for known Google,
+  Samsung and Sony profiles; battery bars stay within the artwork width.
 - Noise-control modes declared by the device profile.
 - Capability-driven settings for supported toggles, choices, ranges, equalizers
   and device-side gestures.
