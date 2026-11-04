@@ -533,10 +533,15 @@ control session connected. ANC and optional settings do not gate that publicatio
 A finite hydration child reads missing fields sequentially alongside the primary
 runtime and settings subscriptions. Hydration completion does not end the session;
 only stream termination or heartbeat failure does. Initial hydration, popover
-refresh, and undocking refresh share a per-connection gate. Each optional result
+refresh, and undocking refresh share a per-connection coordinator. Requests arriving
+during a pass coalesce into one pending followup pass, so undocking retries earlier
+failed fields. Cancellation or a replacement connection discards pending work.
+Each optional result
 rechecks connection identity, cancellation, and whether its field is still missing,
 so subscription updates and user actions take precedence over an in-flight read.
 
-While connecting, popup components show Updating with any address-scoped cached
+While connecting to a natively connected pair, popup components show Updating
+with any address-scoped cached
 levels dimmed. A natively connected selected pair shows Syncing in the header;
 that OS connection does not enable controls or establish live component state.
+Pairs without a native connection retain Disconnected component labels.

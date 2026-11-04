@@ -82,7 +82,7 @@ struct PopupPresentation {
                 charging = live?.caseCharging == true; inCase = false; inEar = false
             }
             return PopupComponent(kind: kind, percent: known ? current : cached,
-                                  status: connection == .connecting ? .updating : BudsDisplayState.status(connected: connected, batteryKnown: known,
+                                  status: connection == .connecting && nativeConnected ? .updating : BudsDisplayState.status(connected: connected, batteryKnown: known,
                                       charging: charging, inCase: inCase, inEar: inEar),
                                   assetName: artwork?.asset(for: kind) ?? "Unknown-\(kind.rawValue)")
         }
