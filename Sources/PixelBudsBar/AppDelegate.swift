@@ -77,14 +77,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
         menu.addItem(fileItem)
         NSApp.mainMenu = menu
 
-        let developerItem = NSMenuItem()
-        let developerMenu = NSMenu(title: "Developer")
-        let catalogItem = NSMenuItem(title: "Device Catalog…", action: #selector(menuOpenDeviceCatalog), keyEquivalent: "")
-        catalogItem.target = self
-        developerMenu.addItem(catalogItem)
-        developerItem.submenu = developerMenu
-        menu.addItem(developerItem)
-
         refreshStatusItem()
         observeModel()
 
@@ -309,10 +301,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
 
     @objc private func menuOpenSettings() {
         openSettings()
-    }
-
-    @objc private func menuOpenDeviceCatalog() {
-        extensionHost.showCatalog()
     }
 
     // MARK: - Settings window
