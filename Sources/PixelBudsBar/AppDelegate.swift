@@ -92,6 +92,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             NSLog("Raycast bridge failed: %@", error.localizedDescription)
         }
 
+        model.$selection.combineLatest(model.$pairedDevices)
+            .map { RaycastExtensionSync.supportsAdaptive(selectedID: $0.0.deviceID, devices: $0.1) }
+            .removeDuplicates()
+            .receive(on: DispatchQueue.main)
+            .sink { RaycastExtensionSync.shared.update(supportsAdaptive: $0) }
+            .store(in: &cancellables)
+
         observeBluetoothReconnects()
 
         // Register the system-wide hotkey for "ring both buds". The handler
