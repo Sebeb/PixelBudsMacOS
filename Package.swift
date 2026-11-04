@@ -14,6 +14,7 @@ let package = Package(
         .library(name: "ManufacturerSDK", targets: ["ManufacturerSDK"]),
         .library(name: "Maestro", targets: ["Maestro"]),
         .library(name: "MaestroIOBluetooth", targets: ["MaestroIOBluetooth"]),
+        .executable(name: "GoogleExtension", targets: ["GoogleExtension"]),
         .executable(name: "BudsSpike", targets: ["BudsSpike"]),
         .executable(name: "BudsRead", targets: ["BudsRead"]),
         .executable(name: "PixelBudsBar", targets: ["PixelBudsBar"]),
@@ -24,6 +25,10 @@ let package = Package(
         .package(url: "https://github.com/sparkle-project/Sparkle.git", from: "2.6.0"),
     ],
     targets: [
+        .target(name: "BluetoothIO", dependencies: ["ExtensionProtocol"], linkerSettings: [.linkedFramework("IOBluetooth")]),
+        .target(name: "GoogleProvider", dependencies: ["Maestro", "ManufacturerSDK"]),
+        .executableTarget(name: "GoogleExtension", dependencies: ["GoogleProvider"]),
+        .testTarget(name: "GoogleProviderTests", dependencies: ["GoogleProvider", "ExtensionRuntime", "GoogleExtension"]),
         .target(name: "HeadphoneCore"),
         .target(name: "ExtensionProtocol", dependencies: ["HeadphoneCore"]),
         .target(name: "ExtensionRuntime", dependencies: ["ExtensionProtocol"]),
@@ -49,7 +54,7 @@ let package = Package(
         ),
         .target(
             name: "MaestroIOBluetooth",
-            dependencies: ["Maestro"],
+            dependencies: ["Maestro", "BluetoothIO"],
             path: "Sources/MaestroIOBluetooth",
             linkerSettings: [
                 .linkedFramework("IOBluetooth"),
