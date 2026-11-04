@@ -93,7 +93,7 @@ public enum Catalog {
     }
 
     static func productArtwork(_ model: SonyModel) -> ArtworkReference {
-        let suffix = ["WH-1000XX", "WH-1000XM4C", "WH-CH530", "WH-CH730N", "WH-G910N", "WH-H810", "WH-H910N"].contains(model.code) ? "png" : "jpg"
+        let suffix = ["WH-1000XX", "WH-1000XM4C", "WH-CH530", "WH-CH730N", "WH-G910N"].contains(model.code) ? "png" : "jpg"
         return ArtworkReference(path: "Artwork/\(model.code)-Product.\(suffix)", isTemplate: false,
                                 accessibilityLabel: model.displayName)
     }
