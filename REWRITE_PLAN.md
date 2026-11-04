@@ -10,6 +10,8 @@ The main app owns the macOS experience. Manufacturer extensions own identificati
 
 Initial scope includes Google, Samsung, and Sony extension architecture, migration of current Google support, assistant key/gesture remapping pseudocode and an unavailable placeholder UI informed by `feat/assistant-gesture`, and implementation of specific Samsung and Sony models after protocol and hardware validation. Reserve provider-neutral integration points for later assistant remapping on devices with reliable attributable inputs. The current rewrite does not implement live assistant functionality. Architecture support does not imply that every model or feature is implemented. Support is tracked per model, firmware, and feature.
 
+The selected manufacturer scope is Samsung's mainline Galaxy Buds series excluding Fan Editions (FE), and Sony's WH and WF series, including families outside 1000X. Catalog eligibility does not establish protocol compatibility or implemented support. No Samsung or Sony hardware availability is confirmed; retain explicit per-model verification states.
+
 Include a developer page listing all supported device models in a table with their names, menu-bar icons, popup pictures, and supported features. The page reads the same extension-owned model profiles and resources as production presentation, so new devices appear through extension/catalog updates without a host release.
 
 Preserve macOS 14 as the initial minimum. Preserve one selected control device, the existing device picker, passive background monitoring, and explicit Connect behavior. Supporting multiple paired manufacturers does not require simultaneous control sessions for every paired device.
@@ -389,8 +391,8 @@ The plan uses these defaults: process-based trusted extensions, host-brokered tr
 
 Before P2 closes, prove the exact bundle launch, Gatekeeper/notarization, permissions, and brokered Bluetooth path on the supported OS range. Resolve any distribution constraint before building the rest of the runtime around an untested assumption.
 
-Before committing to P10/P11 model coverage, identify the available physical devices, firmware, protocol families, and usable macOS transports. Existing implementations provide research leads, not proof that this app supports a device: [Galaxy Buds Client](https://github.com/timschneeb/GalaxyBudsClient) and [SonyHeadphonesClient](https://github.com/mos9527/SonyHeadphonesClient). Review licensing before adopting upstream implementation code.
+For P10/P11, cover the user-selected Samsung non-FE Galaxy Buds and Sony WH/WF families through model/protocol profiles. Identify available physical devices, firmware, protocol families, and usable macOS transports before claiming verified support. Existing implementations provide research leads, not proof that this app supports a device: [Galaxy Buds Client](https://github.com/timschneeb/GalaxyBudsClient) and [SonyHeadphonesClient](https://github.com/mos9527/SonyHeadphonesClient). Review licensing before adopting upstream implementation code.
 
 Future assistant implementation must resolve event provenance, audio/telemetry coexistence, and real Mac target invocation using the evolving `feat/assistant-gesture` findings. For this rewrite, document these constraints and deliver only pseudocode plus unavailable UI; do not port the experimental sessions into production.
 
-Select the public product name, catalog hosting, publisher/update-key custody, and initial release models before publication. These do not block defining contracts or migrating the existing Pixel support.
+Select the public product name, catalog hosting, publisher/update-key custody, and verified initial release models within the chosen manufacturer families before publication. These do not block defining contracts or migrating the existing Pixel support.
