@@ -168,6 +168,11 @@ public struct InputDescriptor: Codable, Equatable, Sendable {
     }
 }
 
+/// Optional presentation hints do not change device capabilities or command semantics.
+public enum FeatureSection: String, Codable, Sendable {
+    case controls, audio
+}
+
 public struct FeatureDescriptor: Codable, Equatable, Sendable {
     public var id: String
     public var name: String
@@ -182,7 +187,9 @@ public struct FeatureDescriptor: Codable, Equatable, Sendable {
     public var componentIDs: [String]
     public var minimumSelections: Int?
     public var requiresFeatures: [String]
-    public init(id: String, name: String, verification: Verification, access: FeatureAccess, editor: FeatureEditor, choices: [ChoiceDescriptor] = [], range: NumericRange? = nil, noiseModes: [NoiseModeDescriptor] = [], eqBands: [EQBandDescriptor] = [], gestures: [GestureDescriptor] = [], componentIDs: [String] = [], minimumSelections: Int? = nil, requiresFeatures: [String] = []) {
+    public var section: FeatureSection?
+    public var groupID: String?
+    public init(id: String, name: String, verification: Verification, access: FeatureAccess, editor: FeatureEditor, choices: [ChoiceDescriptor] = [], range: NumericRange? = nil, noiseModes: [NoiseModeDescriptor] = [], eqBands: [EQBandDescriptor] = [], gestures: [GestureDescriptor] = [], componentIDs: [String] = [], minimumSelections: Int? = nil, requiresFeatures: [String] = [], section: FeatureSection? = nil, groupID: String? = nil) {
         self.id = id
         self.name = name
         self.verification = verification
@@ -196,8 +203,10 @@ public struct FeatureDescriptor: Codable, Equatable, Sendable {
         self.componentIDs = componentIDs
         self.minimumSelections = minimumSelections
         self.requiresFeatures = requiresFeatures
+        self.section = section
+        self.groupID = groupID
     }
-    private enum CodingKeys: String, CodingKey { case id, name, verification, access, editor, choices, range, noiseModes, eqBands, gestures, componentIDs, minimumSelections, requiresFeatures }
+    private enum CodingKeys: String, CodingKey { case id, name, verification, access, editor, choices, range, noiseModes, eqBands, gestures, componentIDs, minimumSelections, requiresFeatures, section, groupID }
     public init(from decoder: Decoder) throws {
         let fields = try decoder.container(keyedBy: CodingKeys.self)
         id = try fields.decode(String.self, forKey: .id)
@@ -213,6 +222,9 @@ public struct FeatureDescriptor: Codable, Equatable, Sendable {
         componentIDs = try fields.decodeIfPresent([String].self, forKey: .componentIDs) ?? []
         minimumSelections = try fields.decodeIfPresent(Int.self, forKey: .minimumSelections)
         requiresFeatures = try fields.decodeIfPresent([String].self, forKey: .requiresFeatures) ?? []
+        // A newer optional section must not make an otherwise supported feature unusable.
+        section = (try fields.decodeIfPresent(String.self, forKey: .section)).flatMap(FeatureSection.init(rawValue:))
+        groupID = try fields.decodeIfPresent(String.self, forKey: .groupID)
     }
 }
 

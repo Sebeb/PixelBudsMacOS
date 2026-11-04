@@ -106,11 +106,11 @@ struct Discovery: Equatable {
             list.append(.init(id: CommonFeature.equalizer, name: "Equalizer", verification: .experimental, access: .readWrite,
                               editor: .equalizer, choices: presets.enumerated().map { index, preset in
                                   .init(id: Self.presetID(preset), name: presetNames[index].isEmpty ? Self.presetName(preset) : presetNames[index])
-                              }))
+                              }, section: .audio, groupID: CommonFeature.equalizer))
         } else if equalizer {
             // No advertised preset list: show the reported preset, but never offer guessed choices.
             list.append(.init(id: CommonFeature.equalizer, name: "Equalizer", verification: .experimental, access: .readOnly,
-                              editor: .equalizer, choices: Self.presetNames.keys.sorted().map { .init(id: Self.presetID($0), name: Self.presetName($0)) }))
+                              editor: .equalizer, choices: Self.presetNames.keys.sorted().map { .init(id: Self.presetID($0), name: Self.presetName($0)) }, section: .audio, groupID: CommonFeature.equalizer))
         }
         if equalizer, bandCount > 0 {
             let gain = NumericRange(minimum: -bandLimit, maximum: bandLimit, step: 1, unit: "step")
@@ -119,14 +119,15 @@ struct Discovery: Equatable {
                               eqBands: bandFrequencies.enumerated().map { index, frequency in
                                   .init(id: "band\(index + 1)", name: frequency.map(Self.bandName) ?? "Band \(index + 1)",
                                         frequencyHz: frequency, gain: gain)
-                              }))
+                              }, section: .audio, groupID: CommonFeature.equalizer))
         }
         if equalizer, clearBass {
             list.append(.init(id: Catalog.clearBassFeature, name: "Clear Bass", verification: .experimental, access: .readWrite,
-                              editor: .number, range: .init(minimum: -10, maximum: 10, step: 1)))
+                              editor: .number, range: .init(minimum: -10, maximum: 10, step: 1),
+                              section: .audio, groupID: CommonFeature.equalizer))
         }
         if dsee {
-            list.append(.init(id: Catalog.dseeFeature, name: "DSEE", verification: .experimental, access: .readWrite, editor: .toggle))
+            list.append(.init(id: Catalog.dseeFeature, name: "DSEE", verification: .experimental, access: .readWrite, editor: .toggle, section: .audio))
         }
         if autoPause {
             list.append(.init(id: CommonFeature.wearingDetection, name: "Pause when removed", verification: .experimental,

@@ -138,7 +138,7 @@ public enum Catalog {
         // The custom table is reported but not written by this extension.
         if capabilities.customEqualizer { presets.append(.init(id: "custom", name: "Custom (set on phone)")) }
         list.append(.init(id: CommonFeature.equalizer, name: "Equalizer", verification: .experimental,
-                          access: .readWrite, editor: .equalizer, choices: presets))
+                          access: .readWrite, editor: .equalizer, choices: presets, section: .audio, groupID: CommonFeature.equalizer))
         list.append(.init(id: CommonFeature.touchControls, name: "Touch controls", verification: .experimental,
                           access: .readWrite, editor: .toggle))
         list.append(.init(id: CommonFeature.find, name: "Find earbuds", verification: .experimental,
