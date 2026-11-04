@@ -11,9 +11,14 @@ struct BudsPopoverView: View {
             writeError: model.lastWriteError,
             setAnc: model.setAnc,
             clearError: model.clearWriteError,
-            ring: model.ringBuds
+            ring: model.ringBuds,
+            devices: model.pairedDevices,
+            selectedDeviceID: model.selectedDeviceID,
+            selectDevice: model.selectDevice,
+            refreshDevices: model.refreshPairedDevices
         )
         .onAppear {
+            model.refreshPairedDevices()
             model.acquireConnection()
             model.refreshWhenPopoverOpens()
         }
@@ -28,27 +33,63 @@ struct PopupContentView: View {
     var clearError: () -> Void = {}
     var ring: (GFPSChannel.RingTarget) -> Void = { _ in }
 
+    var devices: [PairedBuds] = []
+    var selectedDeviceID: String? = nil
+    var selectDevice: (String) -> Void = { _ in }
+    var refreshDevices: () -> Void = {}
+    @State private var showingDevices = false
+
     var body: some View {
         VStack(spacing: 16) {
             HStack(spacing: 12) {
-                Text(presentation.deviceName)
-                    .font(.headline)
-                    .lineLimit(2)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                HStack(spacing: 7) {
-                    VStack(alignment: .trailing, spacing: 2) {
-                        Text(presentation.statusLabel)
-                        if let codec = presentation.codec {
-                            Text(codec).font(.caption2).foregroundStyle(.secondary)
+                Button {
+                    refreshDevices()
+                    showingDevices.toggle()
+                } label: {
+                    HStack(spacing: 5) {
+                        Text(presentation.deviceName).font(.headline).lineLimit(2)
+                        if devices.count > 1 {
+                            Image(systemName: "chevron.down").font(.caption.weight(.semibold))
                         }
                     }
-                    Circle().fill(presentation.connected ? Color.green : Color.secondary)
-                        .frame(width: 6, height: 6)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
                 }
-                .font(.caption)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 7)
-                .background(.primary.opacity(0.05), in: Capsule())
+                .buttonStyle(.plain)
+                .disabled(devices.count < 2)
+                .accessibilityLabel("Select Pixel Buds: \(presentation.deviceName)")
+                .popover(isPresented: $showingDevices, arrowEdge: .bottom) {
+                    VStack(spacing: 2) {
+                        ForEach(devices) { device in
+                            Button {
+                                selectDevice(device.id)
+                                showingDevices = false
+                            } label: {
+                                HStack(spacing: 10) {
+                                    Image(nsImage: deviceImage(device.model))
+                                        .resizable().scaledToFit().frame(width: 38, height: 46)
+                                        .accessibilityHidden(true)
+                                    VStack(alignment: .leading, spacing: 3) {
+                                        Text(device.name).font(.body.weight(.medium))
+                                        Text(device.model.displayName).font(.caption).foregroundStyle(.secondary)
+                                    }
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    ConnectionPill(label: device.id == selectedDeviceID ? presentation.statusLabel :
+                                        (device.connected ? "Connected" : "Disconnected"),
+                                        connected: device.id == selectedDeviceID ? presentation.connected : device.connected)
+                                    Image(systemName: "checkmark").font(.caption.weight(.semibold))
+                                        .opacity(device.id == selectedDeviceID ? 1 : 0)
+                                }
+                                .padding(.horizontal, 10).padding(.vertical, 6)
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityAddTraits(device.id == selectedDeviceID ? [.isSelected] : [])
+                        }
+                    }
+                    .padding(6).frame(width: 390)
+                }
+                ConnectionPill(label: presentation.statusLabel, connected: presentation.connected, codec: presentation.codec)
             }
             HStack(alignment: .top, spacing: 10) {
                 ForEach(presentation.components) { component in
@@ -103,6 +144,13 @@ struct PopupContentView: View {
         .frame(width: 360)
     }
 
+    private func deviceImage(_ model: BudsConnection.Model) -> NSImage {
+        let asset = model == .gen2 ? "PixelBudsPro2-Left" : "PixelBudsPro-Left"
+        let url = Bundle.main.url(forResource: asset, withExtension: "png")
+            ?? Bundle.module.url(forResource: asset, withExtension: "png")!
+        return NSImage(contentsOf: url)!
+    }
+
     private func noiseButton(_ mode: MaestroPw_AncState) -> some View {
         let selected = presentation.selectedAnc == mode
         let enabled = presentation.ancEnabled
@@ -134,6 +182,25 @@ struct PopupContentView: View {
         .disabled(!enabled)
         .accessibilityLabel(title)
         .accessibilityAddTraits(selected ? [.isSelected] : [])
+    }
+}
+
+struct ConnectionPill: View {
+    let label: String
+    let connected: Bool
+    var codec: String? = nil
+
+    var body: some View {
+        HStack(spacing: 7) {
+            VStack(alignment: .trailing, spacing: 2) {
+                Text(label)
+                if let codec { Text(codec).font(.caption2).foregroundStyle(.secondary) }
+            }
+            Circle().fill(connected ? Color.green : Color.secondary).frame(width: 6, height: 6)
+        }
+        .font(.caption)
+        .padding(.horizontal, 10).padding(.vertical, 7)
+        .background(.primary.opacity(0.05), in: Capsule())
     }
 }
 
