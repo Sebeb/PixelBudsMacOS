@@ -112,7 +112,7 @@ public enum Catalog {
         guard capabilities.writable else { return [] }
         var list: [FeatureDescriptor] = []
         let off = NoiseModeDescriptor(id: "off", name: "Off", category: "off")
-        let anc = NoiseModeDescriptor(id: "noiseCancelling", name: "Noise cancelling", category: "noiseCancelling")
+        let anc = NoiseModeDescriptor(id: "noiseCancelling", name: "Noise cancelling", category: "cancellation")
         let ambient = NoiseModeDescriptor(id: "ambient", name: "Ambient sound", category: "transparency")
         let modes: [NoiseModeDescriptor]
         switch capabilities.noiseControl {
