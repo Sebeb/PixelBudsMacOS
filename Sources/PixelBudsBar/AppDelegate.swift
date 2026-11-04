@@ -21,7 +21,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
     let model = BudsViewModel()
     let loginItem = LoginItemManager()
     private let lowBatteryNotifier = LowBatteryNotifier()
-    private let updater = UpdaterController()
+    private lazy var updater = UpdaterController()
     private var raycastBridge: RaycastBridge?
 
     @Published var statusImage = NSImage(size: NSSize(width: 18, height: 22))
@@ -51,6 +51,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // Sparkle needs an installed app bundle; constructing test delegates must not start it.
+        _ = updater
         StatusDisplay.migrateAutohide()
         NSApp.setActivationPolicy(.accessory)
 
