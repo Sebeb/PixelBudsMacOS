@@ -60,7 +60,7 @@ public enum GoogleProfiles {
             popupArtwork: components[1].popupArtwork,
             artworkVariants: GoogleArtwork.records.filter { $0.modelID == id + (secondGeneration ? ".pro2" : ".pro") }.map(\.variant))
     }
-    public static let manifest = ExtensionManifest(id: id, publisherID: "com.kshmlg", name: "Google", version: .init(1,0,0),
+    public static let manifest = ExtensionManifest(id: id, publisherID: "com.kshmlg", name: "Google", version: .init(1,0,1),
         transportServices: [maestroService, gfpsService], executable: "GoogleExtension",
         models: [profile(secondGeneration: false), profile(secondGeneration: true)],
         matchingRules: [.init(modelID: id + ".pro", manufacturerID: "00e0", productID: "3004"),
