@@ -1,0 +1,194 @@
+[
+  {
+    "id": 195735,
+    "name": "Pixel Buds Pro 2",
+    "variant": "Dark Haze",
+    "left": "FastPair-1543bbdc94ecdaa7",
+    "case": "FastPair-76af7b8b0cb83da8",
+    "right": "FastPair-1ed0beed5ac4fdf3"
+  },
+  {
+    "id": 361213,
+    "name": "Pixel Buds",
+    "variant": "Presto DVT/PVT Quite Mint",
+    "left": "FastPair-b3b2c7de1f7b2cc0",
+    "case": "FastPair-f4c64cceba317af5",
+    "right": "FastPair-33e790ebad019234"
+  },
+  {
+    "id": 567679,
+    "name": "Pixel Buds Pro",
+    "variant": "A10 Sky blue",
+    "left": "FastPair-4d88fbfdd4273c8e",
+    "case": "FastPair-427cdbfdacfedfec",
+    "right": "FastPair-1d7579df313427c9"
+  },
+  {
+    "id": 1884484,
+    "name": "Pixel Buds",
+    "variant": "Presto EVT Almost Black (Silence Mode)",
+    "left": "FastPair-e476ee19fd5e8d7a",
+    "case": "FastPair-f4c64cceba317af5",
+    "right": "FastPair-fe8a77fc15f1faa6"
+  },
+  {
+    "id": 3073403,
+    "name": "Pixel Buds Pro 2",
+    "variant": "Raspberry",
+    "left": "FastPair-e244a751b76745e6",
+    "case": "FastPair-76af7b8b0cb83da8",
+    "right": "FastPair-908923af5f304be4"
+  },
+  {
+    "id": 4093248,
+    "name": "Pixel Buds A-Series",
+    "variant": "Stretto Black",
+    "left": "FastPair-d0a8f57a23d08ca2",
+    "case": "FastPair-19836c916657b19d",
+    "right": "FastPair-eecd5bf0fddc873d"
+  },
+  {
+    "id": 6560812,
+    "name": "Pixel Buds",
+    "variant": "Presto EVT Almost Black",
+    "left": "FastPair-e476ee19fd5e8d7a",
+    "case": "FastPair-f4c64cceba317af5",
+    "right": "FastPair-fe8a77fc15f1faa6"
+  },
+  {
+    "id": 6865449,
+    "name": "Pixel Buds A-Series",
+    "variant": "Stretto Blue",
+    "left": "FastPair-95041e12995e8c8e",
+    "case": "FastPair-5bcd078401eb1b68",
+    "right": "FastPair-d1e61fb924eb5108"
+  },
+  {
+    "id": 7019620,
+    "name": "Pixel Buds",
+    "variant": "Presto EVT Oh So Orange",
+    "left": "FastPair-9f2534fdae0a9341",
+    "case": "FastPair-f4c64cceba317af5",
+    "right": "FastPair-cb9f3a031288ac35"
+  },
+  {
+    "id": 7265015,
+    "name": "Pixel Buds Pro",
+    "variant": "A10 Carbon",
+    "left": "FastPair-88edac88f7010f6e",
+    "case": "FastPair-427cdbfdacfedfec",
+    "right": "FastPair-eddc84abb32a3aef"
+  },
+  {
+    "id": 7441431,
+    "name": "Pixel Buds A-Series",
+    "variant": "Stretto Rock Candy",
+    "left": "FastPair-4169badc61898076",
+    "case": "FastPair-76c5a9ac98b09cc3",
+    "right": "FastPair-b77ff2c8b890a4b1"
+  },
+  {
+    "id": 8895878,
+    "name": "Pixel Buds",
+    "variant": "Presto EVT Quite Mint",
+    "left": "FastPair-b3b2c7de1f7b2cc0",
+    "case": "FastPair-f4c64cceba317af5",
+    "right": "FastPair-33e790ebad019234"
+  },
+  {
+    "id": 9135787,
+    "name": "Pixel Buds A-Series",
+    "variant": "Stretto Olive",
+    "left": "FastPair-167ac89430721494",
+    "case": "FastPair-199bc1da2e831648",
+    "right": "FastPair-71b4658b552de78b"
+  },
+  {
+    "id": 9616317,
+    "name": "Pixel Buds",
+    "variant": "Presto DVT/PVT Almost Black",
+    "left": "FastPair-e476ee19fd5e8d7a",
+    "case": "FastPair-f4c64cceba317af5",
+    "right": "FastPair-fe8a77fc15f1faa6"
+  },
+  {
+    "id": 9895602,
+    "name": "Pixel Buds",
+    "variant": "Presto DVT/PVT Clearly White",
+    "left": "FastPair-6cd74538aa2efdf6",
+    "case": "FastPair-f4c64cceba317af5",
+    "right": "FastPair-33da70d24789ff24"
+  },
+  {
+    "id": 10148625,
+    "name": "Pixel Buds Pro",
+    "variant": "A10 Limoncello",
+    "left": "FastPair-55e3ceca11d4be7d",
+    "case": "FastPair-427cdbfdacfedfec",
+    "right": "FastPair-24d88d98233b35c4"
+  },
+  {
+    "id": 10999712,
+    "name": "Pixel Buds Pro",
+    "variant": "A10 Porcelain",
+    "left": "FastPair-8c3567befe01005b",
+    "case": "FastPair-427cdbfdacfedfec",
+    "right": "FastPair-2a23fa6f1f5db5f0"
+  },
+  {
+    "id": 11341739,
+    "name": "Pixel Buds",
+    "variant": "Presto DVT/PVT Oh So Orange",
+    "left": "FastPair-9f2534fdae0a9341",
+    "case": "FastPair-f4c64cceba317af5",
+    "right": "FastPair-cb9f3a031288ac35"
+  },
+  {
+    "id": 12934265,
+    "name": "Pixel Buds Pro 2",
+    "variant": "Porcelain",
+    "left": "FastPair-f4a71e518b76b0b0",
+    "case": "FastPair-76af7b8b0cb83da8",
+    "right": "FastPair-fbba0f95c9405cd3"
+  },
+  {
+    "id": 13921315,
+    "name": "Pixel Buds",
+    "variant": "Presto EVT Clearly White",
+    "left": "FastPair-6cd74538aa2efdf6",
+    "case": "FastPair-f4c64cceba317af5",
+    "right": "FastPair-33da70d24789ff24"
+  },
+  {
+    "id": 14298545,
+    "name": "Pixel Buds Pro 2",
+    "variant": "Sterling",
+    "left": "FastPair-6964e98305a1b367",
+    "case": "Unknown-Case",
+    "right": "FastPair-38057a5eeb01d04f"
+  },
+  {
+    "id": 15860238,
+    "name": "Pixel Buds Pro",
+    "variant": "A10 Fog",
+    "left": "FastPair-96a8dad47b8d0779",
+    "case": "FastPair-427cdbfdacfedfec",
+    "right": "FastPair-072c059ed9ce0858"
+  },
+  {
+    "id": 16092647,
+    "name": "Pixel Buds Pro",
+    "variant": "A10 Real red",
+    "left": "FastPair-d3c6ae37909aa8ff",
+    "case": "FastPair-427cdbfdacfedfec",
+    "right": "FastPair-1570f36f3b00a206"
+  },
+  {
+    "id": 16456173,
+    "name": "Pixel Buds Pro 2",
+    "variant": "Mojito Bright",
+    "left": "FastPair-699c223a2bda8a87",
+    "case": "FastPair-76af7b8b0cb83da8",
+    "right": "FastPair-22ba17b647dc788b"
+  }
+]

@@ -66,3 +66,43 @@ Paths below are relative to `Sources/PixelBudsBar/Resources/`.
 ## Validation
 
 All six PNGs were decoded and visually inspected individually. Alpha extrema and transparent corner pixels were checked. Combined size: 1,198,389 bytes, below 2 MiB. The different original margins are intentional; size and alignment belong to the consuming UI.
+
+## Exact model and color catalog
+
+`DeviceArtwork.json` now supplies 24 verified device entries by Fast Pair ID. The
+tracked [source manifest](DEVICE_ARTWORK_SOURCES.json) records each decimal ID,
+Google's metadata name and `displayName` variant, original component URLs, and
+SHA-256 hashes. All downloaded bytes are unchanged. Identical image bytes share one
+bundled file. The original six filenames remain for compatibility with existing
+consumers; they must not be used as a default for an unidentified device.
+
+The catalog seeds came from the public model list above, then every entry was
+queried against Google's public release endpoint. The ID stream format is
+specified in [Google Device information](https://developers.google.com/nearby/fast-pair/specifications/extensions/deviceinformation).
+No undocumented Maestro hardware integer or serial-number convention was used
+to infer color. Retail labels were compared with Google's
+[Pro replacement colors](https://store.google.com/product/replacement_pixel_buds_pro_earbuds?hl=en-US),
+[Pro 2 launch artwork](https://partnermarketinghub.withgoogle.com/brands/google-pixel-wearables/pixel-buds-pro-2/overview/),
+[Moonstone announcement](https://blog.google/products-and-platforms/devices/pixel/new-for-pixel-buds-pro-2/),
+and [A-Series launch](https://blog.google/products-and-platforms/products/pixel-buds/introducing-a-series/).
+The mapping from internal variant names to retail labels was verified visually
+against those official product images. Internal labels remain in the manifest.
+
+Visual inspection found five released records whose images do not match the
+claimed generation: `5912229`, `14187070`, `13165096` show older winged buds
+under the Pro name; `381966` and `12686327` show first-generation Pro images
+under Pro 2. They are excluded rather than misrepresented. The remaining 24
+entries were inspected on contact sheets for each component and decoded at
+512 x 512 in unit tests. A second case-specific inspection found that Moonstone
+ID `14298545` supplies an original Pro case (identical bytes to the Pro case),
+despite genuine Pro 2 Moonstone buds. That entry retains both authentic bud
+images but sets the case to `Unknown-Case`, a neutral system symbol. The source
+manifest records the rejected case asset under `componentExclusions`; it remains
+bundled for the original Pro entries where it is correct.
+
+The public catalog does not establish an ID/image mapping for every newer
+variant (for example Olive Pro 2 or Buds 2a). These remain neutral when reported
+with an unknown ID. We do not recolor a similar model or substitute a different
+color. Manual choices are limited to verified retail artwork, and automatic
+identity always takes precedence. A firmware that never supplies a model ID
+requires the per-address Appearance fallback to show a verified color.

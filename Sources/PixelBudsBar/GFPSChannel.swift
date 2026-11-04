@@ -13,9 +13,8 @@ public let gfpsUUIDBytes: [UInt8] = [
 ]
 
 /// Wraps the RFCOMM channel that carries Google Fast Pair "Message Stream"
-/// frames. Today we only care about sending the Ring command — battery and
-/// ANC events come over Maestro already, so the inbound stream is drained
-/// silently to keep the channel healthy.
+/// frames. Ring commands are sent here; model IDs identify device artwork.
+/// Battery and ANC events come over Maestro.
 ///
 /// Frame format:
 ///   | group (1B) | code (1B) | length (2B BE) | data (length B) |
@@ -41,16 +40,21 @@ final class GFPSChannel {
 
     private let adapter: RFCOMMTransportAdapter
     private let drainTask: Task<Void, Never>
+    let modelIDs: AsyncStream<UInt32>
 
     private init(adapter: RFCOMMTransportAdapter) {
         self.adapter = adapter
-        // We don't act on inbound frames (battery/ANC come over Maestro), but
-        // we MUST drain the AsyncStream or the channel back-pressures and
-        // eventually stalls. A detached task is fine — it ends when the
-        // adapter closes (stream finishes), which doubles as our close signal.
+        // Buffer the latest identity before session setup starts listening. Ring
+        // writes and close observation continue using the same single reader.
+        let (modelIDs, continuation) = AsyncStream<UInt32>.makeStream(bufferingPolicy: .bufferingNewest(1))
+        self.modelIDs = modelIDs
         let inbound = adapter.transport.inbound
         self.drainTask = Task.detached {
-            for await _ in inbound { /* discard */ }
+            defer { continuation.finish() }
+            var parser = GFPSModelIDParser()
+            for await chunk in inbound {
+                for id in parser.receive(chunk) { continuation.yield(id) }
+            }
         }
     }
 

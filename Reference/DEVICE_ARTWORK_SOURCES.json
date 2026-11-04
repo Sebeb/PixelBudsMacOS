@@ -1,0 +1,557 @@
+{
+  "metadataEndpoint": "https://nearbydevices-pa.googleapis.com/v1/device/{id}?mode=MODE_RELEASE",
+  "retrieved": "2026-11-04",
+  "models": [
+    {
+      "id": 195735,
+      "name": "Pixel Buds Pro 2",
+      "variant": "Dark Haze",
+      "left": "FastPair-1543bbdc94ecdaa7",
+      "case": "FastPair-76af7b8b0cb83da8",
+      "right": "FastPair-1ed0beed5ac4fdf3"
+    },
+    {
+      "id": 361213,
+      "name": "Pixel Buds",
+      "variant": "Presto DVT/PVT Quite Mint",
+      "left": "FastPair-b3b2c7de1f7b2cc0",
+      "case": "FastPair-f4c64cceba317af5",
+      "right": "FastPair-33e790ebad019234"
+    },
+    {
+      "id": 567679,
+      "name": "Pixel Buds Pro",
+      "variant": "A10 Sky blue",
+      "left": "FastPair-4d88fbfdd4273c8e",
+      "case": "FastPair-427cdbfdacfedfec",
+      "right": "FastPair-1d7579df313427c9"
+    },
+    {
+      "id": 1884484,
+      "name": "Pixel Buds",
+      "variant": "Presto EVT Almost Black (Silence Mode)",
+      "left": "FastPair-e476ee19fd5e8d7a",
+      "case": "FastPair-f4c64cceba317af5",
+      "right": "FastPair-fe8a77fc15f1faa6"
+    },
+    {
+      "id": 3073403,
+      "name": "Pixel Buds Pro 2",
+      "variant": "Raspberry",
+      "left": "FastPair-e244a751b76745e6",
+      "case": "FastPair-76af7b8b0cb83da8",
+      "right": "FastPair-908923af5f304be4"
+    },
+    {
+      "id": 4093248,
+      "name": "Pixel Buds A-Series",
+      "variant": "Stretto Black",
+      "left": "FastPair-d0a8f57a23d08ca2",
+      "case": "FastPair-19836c916657b19d",
+      "right": "FastPair-eecd5bf0fddc873d"
+    },
+    {
+      "id": 6560812,
+      "name": "Pixel Buds",
+      "variant": "Presto EVT Almost Black",
+      "left": "FastPair-e476ee19fd5e8d7a",
+      "case": "FastPair-f4c64cceba317af5",
+      "right": "FastPair-fe8a77fc15f1faa6"
+    },
+    {
+      "id": 6865449,
+      "name": "Pixel Buds A-Series",
+      "variant": "Stretto Blue",
+      "left": "FastPair-95041e12995e8c8e",
+      "case": "FastPair-5bcd078401eb1b68",
+      "right": "FastPair-d1e61fb924eb5108"
+    },
+    {
+      "id": 7019620,
+      "name": "Pixel Buds",
+      "variant": "Presto EVT Oh So Orange",
+      "left": "FastPair-9f2534fdae0a9341",
+      "case": "FastPair-f4c64cceba317af5",
+      "right": "FastPair-cb9f3a031288ac35"
+    },
+    {
+      "id": 7265015,
+      "name": "Pixel Buds Pro",
+      "variant": "A10 Carbon",
+      "left": "FastPair-88edac88f7010f6e",
+      "case": "FastPair-427cdbfdacfedfec",
+      "right": "FastPair-eddc84abb32a3aef"
+    },
+    {
+      "id": 7441431,
+      "name": "Pixel Buds A-Series",
+      "variant": "Stretto Rock Candy",
+      "left": "FastPair-4169badc61898076",
+      "case": "FastPair-76c5a9ac98b09cc3",
+      "right": "FastPair-b77ff2c8b890a4b1"
+    },
+    {
+      "id": 8895878,
+      "name": "Pixel Buds",
+      "variant": "Presto EVT Quite Mint",
+      "left": "FastPair-b3b2c7de1f7b2cc0",
+      "case": "FastPair-f4c64cceba317af5",
+      "right": "FastPair-33e790ebad019234"
+    },
+    {
+      "id": 9135787,
+      "name": "Pixel Buds A-Series",
+      "variant": "Stretto Olive",
+      "left": "FastPair-167ac89430721494",
+      "case": "FastPair-199bc1da2e831648",
+      "right": "FastPair-71b4658b552de78b"
+    },
+    {
+      "id": 9616317,
+      "name": "Pixel Buds",
+      "variant": "Presto DVT/PVT Almost Black",
+      "left": "FastPair-e476ee19fd5e8d7a",
+      "case": "FastPair-f4c64cceba317af5",
+      "right": "FastPair-fe8a77fc15f1faa6"
+    },
+    {
+      "id": 9895602,
+      "name": "Pixel Buds",
+      "variant": "Presto DVT/PVT Clearly White",
+      "left": "FastPair-6cd74538aa2efdf6",
+      "case": "FastPair-f4c64cceba317af5",
+      "right": "FastPair-33da70d24789ff24"
+    },
+    {
+      "id": 10148625,
+      "name": "Pixel Buds Pro",
+      "variant": "A10 Limoncello",
+      "left": "FastPair-55e3ceca11d4be7d",
+      "case": "FastPair-427cdbfdacfedfec",
+      "right": "FastPair-24d88d98233b35c4"
+    },
+    {
+      "id": 10999712,
+      "name": "Pixel Buds Pro",
+      "variant": "A10 Porcelain",
+      "left": "FastPair-8c3567befe01005b",
+      "case": "FastPair-427cdbfdacfedfec",
+      "right": "FastPair-2a23fa6f1f5db5f0"
+    },
+    {
+      "id": 11341739,
+      "name": "Pixel Buds",
+      "variant": "Presto DVT/PVT Oh So Orange",
+      "left": "FastPair-9f2534fdae0a9341",
+      "case": "FastPair-f4c64cceba317af5",
+      "right": "FastPair-cb9f3a031288ac35"
+    },
+    {
+      "id": 12934265,
+      "name": "Pixel Buds Pro 2",
+      "variant": "Porcelain",
+      "left": "FastPair-f4a71e518b76b0b0",
+      "case": "FastPair-76af7b8b0cb83da8",
+      "right": "FastPair-fbba0f95c9405cd3"
+    },
+    {
+      "id": 13921315,
+      "name": "Pixel Buds",
+      "variant": "Presto EVT Clearly White",
+      "left": "FastPair-6cd74538aa2efdf6",
+      "case": "FastPair-f4c64cceba317af5",
+      "right": "FastPair-33da70d24789ff24"
+    },
+    {
+      "id": 14298545,
+      "name": "Pixel Buds Pro 2",
+      "variant": "Sterling",
+      "left": "FastPair-6964e98305a1b367",
+      "case": "Unknown-Case",
+      "right": "FastPair-38057a5eeb01d04f"
+    },
+    {
+      "id": 15860238,
+      "name": "Pixel Buds Pro",
+      "variant": "A10 Fog",
+      "left": "FastPair-96a8dad47b8d0779",
+      "case": "FastPair-427cdbfdacfedfec",
+      "right": "FastPair-072c059ed9ce0858"
+    },
+    {
+      "id": 16092647,
+      "name": "Pixel Buds Pro",
+      "variant": "A10 Real red",
+      "left": "FastPair-d3c6ae37909aa8ff",
+      "case": "FastPair-427cdbfdacfedfec",
+      "right": "FastPair-1570f36f3b00a206"
+    },
+    {
+      "id": 16456173,
+      "name": "Pixel Buds Pro 2",
+      "variant": "Mojito Bright",
+      "left": "FastPair-699c223a2bda8a87",
+      "case": "FastPair-76af7b8b0cb83da8",
+      "right": "FastPair-22ba17b647dc788b"
+    }
+  ],
+  "images": [
+    {
+      "asset": "FastPair-1543bbdc94ecdaa7",
+      "sha256": "1543bbdc94ecdaa7aa89e913f5bbc66b40064d627b923ac59d95efd02e18796b",
+      "urls": [
+        "https://lh3.googleusercontent.com/3aIc4MVrNK-bHA_g2Jz4v_zzvKEN9kfogqBJgpQ-cS3b-r9y9im0Mzk9teMdpcOTHJrY8JTN_p6t-k79dhMTdw"
+      ]
+    },
+    {
+      "asset": "FastPair-76af7b8b0cb83da8",
+      "sha256": "76af7b8b0cb83da81b80dbebf63c64cb61ef64166402dd7bd2bbf7cc7c65f696",
+      "urls": [
+        "https://lh3.googleusercontent.com/qysZ-flDsLd0x2V4t4A1r2WX_bJXZoVWrl3bTLUSK1AitDBHc1s93Dxa9rrbBLF63r8tj8keLM3hGQ2BopwrpA",
+        "https://lh3.googleusercontent.com/mfPSiVzbt3snfHKRPNBOWLzFv6KfYKbUwnIAplSDSJBqAGF6lJsIB2WT7T-edplmTPkzmLDBjW6arwSuWK4Z",
+        "https://lh3.googleusercontent.com/x84EaLNp_foZR5WaqB9B-eLKKIl2qjFAHeC4nO7CCyi7lkjFwQ4mx3YLCe_2eW1xKPTlTFyNewcygEcGoQ4a",
+        "https://lh3.googleusercontent.com/DJaFWBLJ0FnSYeaNZtyDwuS09LWU8crBggENlBegpe0_Wmyy11vGmb2WXy_V_onM_iEZTlUXm8kEJcwaO3Sf-w"
+      ]
+    },
+    {
+      "asset": "FastPair-1ed0beed5ac4fdf3",
+      "sha256": "1ed0beed5ac4fdf3ebff65c080ff90b02b25fe2c9a85abf434dc4474d93141f8",
+      "urls": [
+        "https://lh3.googleusercontent.com/jdUsfKAflE1VVy29t9dHF4BYLMxkuLpVTB2pSQvlwzfVPqdUxSusLKSMkyEho7jnq6f_ttWpgXCK5d-7q4Y5ZQ"
+      ]
+    },
+    {
+      "asset": "FastPair-b3b2c7de1f7b2cc0",
+      "sha256": "b3b2c7de1f7b2cc0475bbac3b6eaeaf99c0cb0d8914e2bf8e239ae5eea3713bf",
+      "urls": [
+        "https://lh3.googleusercontent.com/RTneBg_9Gkl1atDzfR9iNlPlKIvOTqUt0zFzF9csvQaTXR6y5vIyKS5_z9K5dXSZ07BQ0ChweeEMZFMVHP8UBQ",
+        "https://lh3.googleusercontent.com/zcd03OdS8ZOJguWnUaByX4J_jtVQBVNeiO0omRvfFpi1Z5eWJQpjD7IzNbmDVXIzgAy3gvV6u7KBTNlPo-H1"
+      ]
+    },
+    {
+      "asset": "FastPair-f4c64cceba317af5",
+      "sha256": "f4c64cceba317af5e45069d4d04697086d0b43dceec157598f440402ddc45b3c",
+      "urls": [
+        "https://lh3.googleusercontent.com/hpGcMpRqqVA7sDV-YBFACFS3qOuaHutryQqI5YWv22-KkMgi_QhYPeqUIrfMp94P-y5YLVkRU-AVKvggd0AW6Q",
+        "https://lh3.googleusercontent.com/_ylMVsLWsnrqMGFR0ube9qUl4CDZiPRghbzyEkI_3HmWQ6MMNyCZvgOHyymsrtc1mFnhiHPi4T7C2TnlfJEgq5w",
+        "https://lh3.googleusercontent.com/hWygI3ibN4HWD-FjwvSnWPHnGs1AM15KrXvUlzNj6JRC2jM26nLVccKX41QdKf8q7hSvyRLb6LqRBD2VU9PZCPc",
+        "https://lh3.googleusercontent.com/mBFtt2cz5_MG7m_acbDp56bGmqhuHrNAsS4OJMEFp6T-bexV9LS13aQwLH1YqZJMGZzXNJ59db8tSBYkKCl-zQ",
+        "https://lh3.googleusercontent.com/u5KxRgxMcxTWFtbHoHrwT40Vk3RtlviwTht5jy8bvkt0UJl-FBoNDmHCrSpC1Quaf9YOY-oHQMhucohraFziqL4",
+        "https://lh3.googleusercontent.com/WFr8doNjwSzXJnpBO1F1yrIGQSeLRjFDzsdCAoLUxEA2zMsF9th1ndP-B6ssALbF5dj4qP22e7WZJXqrtsYFPw",
+        "https://lh3.googleusercontent.com/oNv4-sFfa0tM1uA7vZ8r7UJPBV8OreiKOFl-_KlFwrqnDD7MoOV4uX8NwGUdYb1dcMm7cfwjZ04628WTeS40",
+        "https://lh3.googleusercontent.com/zNNIClBW3TXLAFl_EjEQFsHxeeHecez-usfVPDptM47ls6vaS7pedCvWl_4vKffM_QxgUYOi19go_aoCjWSd",
+        "https://lh3.googleusercontent.com/NjvbwzS7uBMejv2MPiaLDtRbFC3KBPOiBvg_uZPqACaS4njvFh_fJ9mCULrv0RNSiSZMRLVCGV5yM2uEjHoA"
+      ]
+    },
+    {
+      "asset": "FastPair-33e790ebad019234",
+      "sha256": "33e790ebad019234a34befba5ae5476901a93ee552e4b37a1505e8c559dbd06a",
+      "urls": [
+        "https://lh3.googleusercontent.com/h4PFEHlT-XujNUMwQPusO10s5taNN5hQpLB1CEtn7_p3MNzoylBXIvqWYNleEbqrXiXTrpWrFb7ylKjx_gro",
+        "https://lh3.googleusercontent.com/jDRV6I6ZHntRI8pkzsyoRADwPSfzpiIwL1Oi6pmBiIh6bzqKL9K6eMPGKjb8NmMW5NNzwNoMGb20xSj7-1sbFg"
+      ]
+    },
+    {
+      "asset": "FastPair-427cdbfdacfedfec",
+      "sha256": "427cdbfdacfedfecce965fe0b6b6231b7e91ddcacc24733c522de0eb05c5fd1e",
+      "urls": [
+        "https://lh3.googleusercontent.com/z1XcP6bmQJBfHkmfm0_N2cdkhkBbDoWagoLrf1TrO2yoODf7G9yP4e7EL8-R3MVGg--5ykNqdFrYwfdoNK4",
+        "https://lh3.googleusercontent.com/U4d9__gb1c68TX3aUJLC20TcQQOqOl31JCQFrdmKqqrnCi6LpKBG9vHy2dzB9NJz1C3NLxg5pRyIOr3bTliTNnI",
+        "https://lh3.googleusercontent.com/oxm9uEY9b06k0gadu9ZlMOulPx4Kt8iRrcXRuTVrFGLHxHpUiVH9PDq0XP3eDQqhxTR4aH3fSWs6z0yttCvt",
+        "https://lh3.googleusercontent.com/m3ISGiPqXArWp8wIqRtVWVJj9gFmlg8Vs7orr0067VTcM6Izy6xXIEQDtfANFjyllRAZy2dYycTQ58LYq2V5Aw",
+        "https://lh3.googleusercontent.com/Ll79YSvdpardm-C2Z5Y-KYaxIhwfLdu_VjaeHvomvzObOt0OYPXmRY-7hVUxA6IbQH_I_S7weguMzzowJPN_7A",
+        "https://lh3.googleusercontent.com/Nm4w9Fd1IIYuEjsug8OlbNBki3zwoSmND0abXQq9ng2u4CM9Bl_0U_oKLW1JMB0Lrr2oTBezKfcGf1JMaiGk",
+        "https://lh3.googleusercontent.com/Xb5zPjJ-hkwVp5HcwafpJ4jhbLPTALhPZXnE_ppBw0NIk_l1KEAm0LWgWCQpHm06WQa4vWp7KHhVX1ht4MXq"
+      ]
+    },
+    {
+      "asset": "FastPair-4d88fbfdd4273c8e",
+      "sha256": "4d88fbfdd4273c8e590709c05e0dac4ec247779a405c01c0a7ee6b1ba38b58e1",
+      "urls": [
+        "https://lh3.googleusercontent.com/GVdDN5_6rs6ozZ13bOSub2A7aDiYkAGKF64BpwGwbK2OS58BX8HXXDnd_8C4kARiPrPzPKHXAOJONhl8FmWtJQ"
+      ]
+    },
+    {
+      "asset": "FastPair-1d7579df313427c9",
+      "sha256": "1d7579df313427c9dbdf27a8592545136fd0f1525d07fb7ddf5d132bc8f5659c",
+      "urls": [
+        "https://lh3.googleusercontent.com/n9nSNOp272iKGSZC_7pc6AxJYcnHEpbJtxcML6N63dwxvPbAj2D4WlmNTm5gRc-mDEcbcHfgKiWAWo9OGDmTsQ"
+      ]
+    },
+    {
+      "asset": "FastPair-e476ee19fd5e8d7a",
+      "sha256": "e476ee19fd5e8d7ab3c4bb2cb54b4d61ddc42cd53e58108b1e6eded51db69d52",
+      "urls": [
+        "https://lh3.googleusercontent.com/9qzT4_XsXiV7ouGkLj3hZatyHqXprcEj4WJokGBTmkkWsyxfbaJicxuZQZz_5bkuetN-ZMXXUWZeJExyFj-fHJg",
+        "https://lh3.googleusercontent.com/O9J8WGRC89CO58ASjaFmlcmS55f-1bIf2oQaWW1rKdD06mFZSKQ7EiMOrJIjcEKQGDS-IpRcvNwaPhoYp5aQng",
+        "https://lh3.googleusercontent.com/ONK1pY4XeNUk14hDQpZGMzBbe1tE9ifpylZeQoMFpHnqkrT3O3ADDwGq-gMg7qIjIPk3ZxNybQ5EdZw5FfRtMg"
+      ]
+    },
+    {
+      "asset": "FastPair-fe8a77fc15f1faa6",
+      "sha256": "fe8a77fc15f1faa616d0e7ec564a6e052d49948441bb6e9af34089aa408ffa38",
+      "urls": [
+        "https://lh3.googleusercontent.com/PJ0yJ2CVQr9OYGFzv71Q2RtOe9zJOam57sPkEdJX0ni4epHP94_1jTVZ9x3z6cHJSBU-KlWAqz7u_kC5udri",
+        "https://lh3.googleusercontent.com/YXyi8W-UBDJbIrIN4rxTAycGgRoiWMcnPZlVrQ1MLLyuZ2DmPHtbsD23bmey7ImyGejRmdvafHKKsmuzfnfT",
+        "https://lh3.googleusercontent.com/x4-q1eDkNGMvR99gJky58s4s3zvq2h0r8Nf2YwyW0qDelNYEHwF2yq-yDwmX0oPk9jLNEyOBWMmx-1-8qrmCxtQ"
+      ]
+    },
+    {
+      "asset": "FastPair-e244a751b76745e6",
+      "sha256": "e244a751b76745e6255e650a5e3a04f44a2b4f11649ee2c83bf54f37a7e74e8a",
+      "urls": [
+        "https://lh3.googleusercontent.com/qfyti46L2QLfzqxlOrw0TylqvMculw38e2MwdvS8-D9GPaY4oYa1nACN2kf4QUR4r-465gsWStu-VwypIRoqVQ"
+      ]
+    },
+    {
+      "asset": "FastPair-908923af5f304be4",
+      "sha256": "908923af5f304be4d24498d20d76c1a7f815dec4162f82dc5dd1af89528f2175",
+      "urls": [
+        "https://lh3.googleusercontent.com/zBVo8ezLN8YtUFmk7GDPOlgGYxlXYNUa-mFUYlBsrfQaV8B_FjSgpLBEAoInT4DZSIz2Ag5ed1JnagT4YjD7lg"
+      ]
+    },
+    {
+      "asset": "FastPair-d0a8f57a23d08ca2",
+      "sha256": "d0a8f57a23d08ca234781d98295e3cb85fef9bb7075665dc5e7b24dc228ad5ae",
+      "urls": [
+        "https://lh3.googleusercontent.com/Bg84GUPDvUDUKkHL1lBC1jN9tACVDUvPgTnc9NPmuQQjp0jA40iicImIfUIMAIw7qRY3mXx7sc-YtHDeajhFacM"
+      ]
+    },
+    {
+      "asset": "FastPair-19836c916657b19d",
+      "sha256": "19836c916657b19d09c70164397266fc6ac3d5974cd345db0e0801506d4cf918",
+      "urls": [
+        "https://lh3.googleusercontent.com/OpgeIqoMpvxEWrRn3sxlk_QTireIik8aScMKDUrIgW4QjMxKPWmW14cGlqySYyAWZhzg3BulsXTaBAMl_R_p_g"
+      ]
+    },
+    {
+      "asset": "FastPair-eecd5bf0fddc873d",
+      "sha256": "eecd5bf0fddc873d74dca197d2fb9eb4e453359dc171b6b95d2ec2de636a46e8",
+      "urls": [
+        "https://lh3.googleusercontent.com/sBrJFjfB-TtYn2rhCnpHrGCGdmvgi49T9c8olDkYTP7Aesv6sfTvWGRyj-6GB0xXv0Dlbe0K-uCWQNEBQckUY3w"
+      ]
+    },
+    {
+      "asset": "FastPair-95041e12995e8c8e",
+      "sha256": "95041e12995e8c8ecaf582ff8b8b4b49c8546880c9def77349fed91395f50d6e",
+      "urls": [
+        "https://lh3.googleusercontent.com/93Dc9t1PcPt6mo69XO-iF9rcd302Xd8cCyhnGOtGFVBRQUKuVm6DsWeo91b5Ei3gfcL9aR9073Px-rEuhjsPjYU"
+      ]
+    },
+    {
+      "asset": "FastPair-5bcd078401eb1b68",
+      "sha256": "5bcd078401eb1b686e9b303aebe7b5231b8c9b54416e9b7e2c65bfb0534e3785",
+      "urls": [
+        "https://lh3.googleusercontent.com/3lEqoZi484vGO8Bgoi91H2I93h_52VLjqrz6c-bBDgjC7zaY0aXzjy8jGZBo6pzfgqcAVSwktCO3WN8H0GML"
+      ]
+    },
+    {
+      "asset": "FastPair-d1e61fb924eb5108",
+      "sha256": "d1e61fb924eb51084da24991823a1cf03328814a0dc87989cf1afd344f0b75a2",
+      "urls": [
+        "https://lh3.googleusercontent.com/mvZNHZ_3D87juztXqsl-NttQWOChHWCaSlawoj2fzs_kiCJl3gQ5Bw5FrHw0KLAO5Iv4ZsBElqaB8WfIpnulsQ"
+      ]
+    },
+    {
+      "asset": "FastPair-9f2534fdae0a9341",
+      "sha256": "9f2534fdae0a93418faab4b12d301d7d32c5d6563b0b82430978e05aaa07defc",
+      "urls": [
+        "https://lh3.googleusercontent.com/GI34aDptUwnk3zzLCfn0OQrEqiZwflXODfEjZXMRjjGis1oz5vaN4N_XGV5zT4hrIVH73zvWoqKh5XM4di8O",
+        "https://lh3.googleusercontent.com/4EsXIhiMAJ-Cq6F8PrVKU78szMe8u0G-Tp8L_roVGhQMtJTmFhkD7DLkMLeoPiHvPS-DIFEMO8yITHWit6Er"
+      ]
+    },
+    {
+      "asset": "FastPair-cb9f3a031288ac35",
+      "sha256": "cb9f3a031288ac3516257b22f21ef70e02222d6d40c65307c34127c7a1fabda9",
+      "urls": [
+        "https://lh3.googleusercontent.com/vdlymDzJ4vAN84UWpxWRAzIuFdrG4Ak8J9UIRqV3_8KTJGsBViggPrITlGZBdA--YxXLXxQ0hOCA1LpPwD5NhQ",
+        "https://lh3.googleusercontent.com/LWKkIBS7f4z6AEsT3HC6OFYegxOE7qogqXVcecaIUedR_eK9lGUf9TeO5pB0c4G6sZIj00orcMhfI7Ljod2RsbA"
+      ]
+    },
+    {
+      "asset": "FastPair-88edac88f7010f6e",
+      "sha256": "88edac88f7010f6e626c1508108b03660803210fb1eddc20770a0fae323b9d97",
+      "urls": [
+        "https://lh3.googleusercontent.com/cnTKpC4ON81TYYKViWKk3TPwJzvqt6W460Fh6dNLeGlVoY_qFzhxohNEYaKoT4aqEkx1oz1QIWwI6hVqax_91VY"
+      ]
+    },
+    {
+      "asset": "FastPair-eddc84abb32a3aef",
+      "sha256": "eddc84abb32a3aef610358ab6d4761d8c7bc477b85087efe94ada5d63bdb74f5",
+      "urls": [
+        "https://lh3.googleusercontent.com/k8KzCbfcE5XzCAet_uLDTtX7Z3Iyh4CADGGEcTUST0V_Rf8gM6wDfFbsiBX1rP1BVACIUZu67AbrI6N_dviX"
+      ]
+    },
+    {
+      "asset": "FastPair-4169badc61898076",
+      "sha256": "4169badc6189807683d0331508d080a131c13a7504b1ce4147259f790d213745",
+      "urls": [
+        "https://lh3.googleusercontent.com/O8SVJ5E7CXUkpkym7ibZbp6wypuO7HaTFcslT_FjmEzJX4KHoIY_kzLTdK2kwJXiDBgg8cC__sG-JJ5aVnQtFjQ"
+      ]
+    },
+    {
+      "asset": "FastPair-76c5a9ac98b09cc3",
+      "sha256": "76c5a9ac98b09cc30cf1edd6aec9436b537beabd23745e75b03e913090f883a3",
+      "urls": [
+        "https://lh3.googleusercontent.com/mNZ7CGplQSpZhoY79jXDQU4B65eY2f0SndnYZLk1PSm8zKTYeRU7REmrLL_pptD6HpVI2F_oQ6xhhtZKOvB8EQ"
+      ]
+    },
+    {
+      "asset": "FastPair-b77ff2c8b890a4b1",
+      "sha256": "b77ff2c8b890a4b1df114a5a70b150b53c3e30a5625797d7af5d11bc709bb909",
+      "urls": [
+        "https://lh3.googleusercontent.com/X_FsRmEKH_fgKzvopyrlyWJAdczRel42Tih7p9-e-U48gBTaggGVQx70K27TzlqIaqYVuaNpTnGoUsKIgiy4WA"
+      ]
+    },
+    {
+      "asset": "FastPair-167ac89430721494",
+      "sha256": "167ac89430721494783ffa3aa5461153add250defdfc4d868b69a1b4c2bae1d6",
+      "urls": [
+        "https://lh3.googleusercontent.com/Z7bxaCI0pH2aGGX4aBKRNc9MeFaUKocuWwP_Q3FSHCW2KyfBuJ1PDOxdwJ0zZxFxZL-et3_4PyCAkRzj59u_MyU"
+      ]
+    },
+    {
+      "asset": "FastPair-199bc1da2e831648",
+      "sha256": "199bc1da2e8316488c285693f34de3a9b98f07860afe831699b1791780ac58c5",
+      "urls": [
+        "https://lh3.googleusercontent.com/NQJNWez1mN851EAhYL8bK4HTS1dOSY1cVg2Hhuv9-f8CdcI3OqFncl1tzmdxsu8k49rEAV8JaSolh1ADNAk3Dg"
+      ]
+    },
+    {
+      "asset": "FastPair-71b4658b552de78b",
+      "sha256": "71b4658b552de78bf839de1e17f11f01d3c98361e77073046d484469e54c43b3",
+      "urls": [
+        "https://lh3.googleusercontent.com/Sak2D5AXnptdJiYXEeoQW949xgYkdEWgfi_PWoLGUaq8-DcEffSt6bcmiYphuBrJvjyWMjHbKZyUNdAUIxPt"
+      ]
+    },
+    {
+      "asset": "FastPair-6cd74538aa2efdf6",
+      "sha256": "6cd74538aa2efdf60d41820484eb945d875635102b62b8127b1eb3beb33ac0bc",
+      "urls": [
+        "https://lh3.googleusercontent.com/RcGxVZRObx9Avn9AHwSMM4WvDbVNyYlqigW7PlDHL4RLU8W9lcENDMyaTWM9O7JIu1ewSX-FIe_GkQfDlItQkg",
+        "https://lh3.googleusercontent.com/YDE5f8x0r8Y1v-7-JmhL_FEV0z9lVt5Aw6rB3B5ZieH9_eztix3jhcHhWzI4hJKIS9_8aOyQrtlolnDKx_8L"
+      ]
+    },
+    {
+      "asset": "FastPair-33da70d24789ff24",
+      "sha256": "33da70d24789ff2474a0ee7c0cd4e7b84728a5e53c8d5bf4f6083aa90112d580",
+      "urls": [
+        "https://lh3.googleusercontent.com/S7AuFqmr_hEqEFo_qfjxAiPz9moae0dkXUSUJV4gVFcysYpn4C95P77egPnuu35C3Eh_UY6_yNpQkmmUqn4N",
+        "https://lh3.googleusercontent.com/1q4bO1Yv-do6sxiq4MiDgJaP5RPRyXSf8TbVvGZwmBfUo3aWOZlJ5GWnvUDO7FdMNezpcSYDc9CIV0FRUURm-Q"
+      ]
+    },
+    {
+      "asset": "FastPair-55e3ceca11d4be7d",
+      "sha256": "55e3ceca11d4be7d7e64024dc183a266911772f4f86fcd96696414d3fa576737",
+      "urls": [
+        "https://lh3.googleusercontent.com/O1urMz2tGzFnFh7drTFLevjU-rKF4ntqhmHZHmh_rreCnlKAbjI-D5ALyt7NBfZopIHLMdnDN-7HQJmDdWwq"
+      ]
+    },
+    {
+      "asset": "FastPair-24d88d98233b35c4",
+      "sha256": "24d88d98233b35c4fe56ffa8b726d26f53d8b5dc6b2193b66c9ec36681355d3c",
+      "urls": [
+        "https://lh3.googleusercontent.com/ARWCpA3t71ySGo9l5_1n6E1Tttuwne2NlHlhCLqbghqBXtSP2xaLrsdeVJo8fz3YaQWOOgad0ZBJuxYyh_sOJuU"
+      ]
+    },
+    {
+      "asset": "FastPair-8c3567befe01005b",
+      "sha256": "8c3567befe01005b22ad4ca40db61de0e2dcc7d46e1be98cc61bf1cb47846b72",
+      "urls": [
+        "https://lh3.googleusercontent.com/3Ah5U_XbVKgBl0d3HhjPjxPXEm4031eQPPwS5nJmR3QJ0CMwkJgVnELt9uWEgjmmjwc_os-uUyKLkjIRQww8uA"
+      ]
+    },
+    {
+      "asset": "FastPair-2a23fa6f1f5db5f0",
+      "sha256": "2a23fa6f1f5db5f086ec89100e27b6e5f70740aaaa3425069f78be7b573bffdd",
+      "urls": [
+        "https://lh3.googleusercontent.com/WXfNkZZJ5fQUZORKaOecK-ShwO4nJFbH7KRFcxPeAlf-0UH9d3NaEIlMA2uWtbwazzXXPW7096BxB_FeoEsotg"
+      ]
+    },
+    {
+      "asset": "FastPair-f4a71e518b76b0b0",
+      "sha256": "f4a71e518b76b0b0865d9324ac096fda5d115b14cd47d42b6e9a1756222032c4",
+      "urls": [
+        "https://lh3.googleusercontent.com/jQCeoBDW0NQO2IB0f2bvhIYM3a08Y8CTcuozhQqq30H-TV8LzrWMQdyeXLc4eXe009-pLyW3f-bvV0GOK1jTnEM"
+      ]
+    },
+    {
+      "asset": "FastPair-fbba0f95c9405cd3",
+      "sha256": "fbba0f95c9405cd3f3a48dff8a221791f901622271fe8fdf95eeac6e931d1b6c",
+      "urls": [
+        "https://lh3.googleusercontent.com/ii5VMKyN2Zuemv5PWYzb003hQjXuUJ1UZXZh8VdqPK6XhxpdXOkT8vivwUBM5h69i_9bIqHMTf-Txd1ERI5j"
+      ]
+    },
+    {
+      "asset": "FastPair-6964e98305a1b367",
+      "sha256": "6964e98305a1b367d410ad3440d10bc47a8160d08c00e11a0fd38535dc5a919e",
+      "urls": [
+        "https://lh3.googleusercontent.com/WBBmlg-2_Z9tesvI6V9PffWtPh54LF1R_x0fnZayXJ9sa-w7-vqKFm8hP66rhYn5Bs_X0D_VT-ONRiUlYK7Isw"
+      ]
+    },
+    {
+      "asset": "FastPair-38057a5eeb01d04f",
+      "sha256": "38057a5eeb01d04fb961c362287853d7e5ab326bdf141c0123bd5370f51a9193",
+      "urls": [
+        "https://lh3.googleusercontent.com/2465PuGZa0VX6wp5g5978-Gnlpqc8tBLPA6fM6ImMosfg7NuGDOkKY99cOoqGJ9NOj6mCIQRSCPvBh0zYBjD1G4"
+      ]
+    },
+    {
+      "asset": "FastPair-96a8dad47b8d0779",
+      "sha256": "96a8dad47b8d0779d718df52a5d26c56826ed4cb47a1eec65a15473172134adc",
+      "urls": [
+        "https://lh3.googleusercontent.com/n0HWiF8MZvHIkIfIvqfep7i_J2vHbNq10f8_EAwZ0s-lXhxN7cs6I6Eugmq5fF0itapk9BXozIXhwBVdSLH15Gg"
+      ]
+    },
+    {
+      "asset": "FastPair-072c059ed9ce0858",
+      "sha256": "072c059ed9ce08583440a3a727ca5453be84f293a1acb97028fa757406c9f791",
+      "urls": [
+        "https://lh3.googleusercontent.com/17mokAaGCXcekc38D7Vy5VuNZoPqjqkcVlWfofrDPT3I6ibo7VU_V-f4UUUquJNH997pqFtFqtiGKp669ANT1g"
+      ]
+    },
+    {
+      "asset": "FastPair-d3c6ae37909aa8ff",
+      "sha256": "d3c6ae37909aa8ff5ceb6940cb26840fe86f821343f4c9b198b5cc3fd5448fd3",
+      "urls": [
+        "https://lh3.googleusercontent.com/-u53kXeT-6NfMZc_ghNvZZx1JJplU5jFfNogiKHddbUGjyH7y_kdjOcnxxPM58Jj5FFbgbUFvThjL5HNj55U"
+      ]
+    },
+    {
+      "asset": "FastPair-1570f36f3b00a206",
+      "sha256": "1570f36f3b00a206a21ed57874cd0ac1c69da1e0e70301bbb6e357c5367c5016",
+      "urls": [
+        "https://lh3.googleusercontent.com/KgYdAOzGdiTxPQYaIqIL990ZU3JQafSWEb2aU99qtqOYTQEo0oqyBNO6ffKzRTnT38GOVLiSh3kR_sq7xiIw"
+      ]
+    },
+    {
+      "asset": "FastPair-699c223a2bda8a87",
+      "sha256": "699c223a2bda8a87f065cbd722a3fe432e4647b55606156004200ccabd8e6bb3",
+      "urls": [
+        "https://lh3.googleusercontent.com/fAPBAaXXyk65haNn7MFabI3IaIySPAcxJodKAolF59pMz1WSPhbJRqA9PFMtw0v7u3GOY464u6p9cVyH3N3jTAE"
+      ]
+    },
+    {
+      "asset": "FastPair-22ba17b647dc788b",
+      "sha256": "22ba17b647dc788b2c21362d58e0ae51652ee602299d1c4b9c671094dbb6d029",
+      "urls": [
+        "https://lh3.googleusercontent.com/vfH8dGsw5l6Ae-YzkgzZ8_AKWDanTZgd10HA4CGMDDL6zVHwnnVsPjLfciHE4mOgbFNT72TQgB0Li4uQu4mpew"
+      ]
+    }
+  ],
+  "excludedIDs": [
+    381966,
+    5912229,
+    12686327,
+    13165096,
+    14187070
+  ],
+  "componentExclusions": [
+    {
+      "id": 14298545,
+      "component": "case",
+      "rejectedAsset": "FastPair-427cdbfdacfedfec",
+      "reason": "Google metadata points to original Pro case imagery for Moonstone Pro 2. Runtime uses neutral case symbol."
+    }
+  ]
+}

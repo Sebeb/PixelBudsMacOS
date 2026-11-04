@@ -96,6 +96,19 @@ struct SettingsView: View {
                     }
                 }
             }
+            if let retained = model.lastKnown, retained.reportedModelID == nil {
+                SettingsSection("Appearance") {
+                    SettingsPicker("Device color", selection: Binding<UInt32?>(
+                        get: { model.effectiveArtworkSelection },
+                        set: { model.selectArtwork($0) }
+                    )) {
+                        Text("Automatic").tag(UInt32?.none)
+                        ForEach(model.appearanceChoices) { artwork in
+                            Text(artwork.label).tag(Optional(artwork.id))
+                        }
+                    }
+                }
+            }
             SettingsSection("Application") {
                 RaycastInstallView()
                 Toggle(isOn: Binding(

@@ -16,6 +16,7 @@ final class BudsViewModel: ObservableObject {
 
     struct BudsSnapshot: Equatable {
         var model: BudsConnection.Model = .unknown
+        var reportedModelID: UInt32?
         var leftBatteryKnown: Bool = false
         var rightBatteryKnown: Bool = false
         var updatedAt: Date
@@ -216,6 +217,7 @@ final class BudsViewModel: ObservableObject {
         var display = lastKnown?.deviceID == id ? lastKnown! :
             (BudsDisplayState.load(deviceID: id, defaults: defaults) ?? BudsDisplayState(deviceID: id, deviceName: s.deviceName, model: s.model))
         display.deviceName = s.deviceName
+        if let id = s.reportedModelID { display.reportedModelID = id }
         if s.model != .unknown { display.model = s.model }
         display.update(left: s.leftBatteryKnown ? s.leftBattery : nil,
                        right: s.rightBatteryKnown ? s.rightBattery : nil,
@@ -224,6 +226,34 @@ final class BudsViewModel: ObservableObject {
             lastKnown = display
             display.save(defaults: defaults)
         }
+    }
+
+    var deviceArtworks: [String: DeviceArtwork] {
+        Dictionary(uniqueKeysWithValues: pairedDevices.compactMap { device in
+            let display = lastKnown?.deviceID == device.id ? lastKnown :
+                BudsDisplayState.load(deviceID: device.id, defaults: defaults)
+            guard let artwork = DeviceArtwork.resolved(reported: display?.reportedModelID,
+                selected: display?.selectedArtworkID, model: device.model) else { return nil }
+            return (device.id, artwork)
+        })
+    }
+
+    var appearanceChoices: [DeviceArtwork] {
+        let current = snapshot?.model ?? lastKnown?.model ?? .unknown
+        return DeviceArtwork.catalog.filter { $0.retailColor != nil && (current == .unknown || $0.model == current) }
+    }
+
+    var effectiveArtworkSelection: UInt32? {
+        guard let selected = lastKnown?.selectedArtworkID,
+              appearanceChoices.contains(where: { $0.id == selected }) else { return nil }
+        return selected
+    }
+
+    func selectArtwork(_ id: UInt32?) {
+        guard var display = lastKnown else { return }
+        display.selectedArtworkID = id
+        lastKnown = display
+        display.save(defaults: defaults)
     }
 
     private var popoverRefresh = PopoverRefreshOwnership()
@@ -933,8 +963,20 @@ final class BudsViewModel: ObservableObject {
         // session — the rest of the app keeps working.
         if let gfps = conn.gfps {
             Task { [weak self] in
+                for await id in gfps.modelIDs {
+                    guard let self, self.connection === conn else { return }
+                    self.patchSnapshot {
+                        $0.reportedModelID = id
+                        $0.model = DeviceArtwork.functionalModel(reported: id, fallback: $0.model)
+                        $0.supportsAdaptiveAnc = $0.model.supportsAdaptiveAnc
+                    }
+                }
                 await gfps.whenClosed()
-                await MainActor.run { if self?.connection === conn { self?.markRingUnavailable() } }
+                await MainActor.run {
+                    guard let self, self.connection === conn else { return }
+                    self.markRingUnavailable()
+                }
+
             }
         }
 

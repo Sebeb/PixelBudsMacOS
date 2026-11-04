@@ -13,6 +13,7 @@ struct BudsPopoverView: View {
             clearError: model.clearWriteError,
             ring: model.ringBuds,
             devices: model.pairedDevices,
+            deviceArtworks: model.deviceArtworks,
             selectedDeviceID: model.selectedDeviceID,
             selectDevice: model.selectDevice,
             refreshDevices: model.refreshPairedDevices
@@ -37,6 +38,7 @@ struct PopupContentView: View {
     var ring: (GFPSChannel.RingTarget) -> Void = { _ in }
 
     var devices: [PairedBuds] = []
+    var deviceArtworks: [String: DeviceArtwork] = [:]
     var selectedDeviceID: String? = nil
     var selectDevice: (String) -> Void = { _ in }
     var refreshDevices: () -> Void = {}
@@ -69,12 +71,12 @@ struct PopupContentView: View {
                                 showingDevices = false
                             } label: {
                                 HStack(spacing: 10) {
-                                    Image(nsImage: deviceImage(device.model))
+                                    Image(nsImage: deviceImage(device))
                                         .resizable().scaledToFit().frame(width: 38, height: 46)
                                         .accessibilityHidden(true)
                                     VStack(alignment: .leading, spacing: 3) {
                                         Text(device.name).font(.body.weight(.medium))
-                                        Text(device.model.displayName).font(.caption).foregroundStyle(.secondary)
+                                        Text(deviceArtworks[device.id]?.name ?? device.model.displayName).font(.caption).foregroundStyle(.secondary)
                                     }
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                     ConnectionPill(label: device.id == selectedDeviceID ? presentation.statusLabel :
@@ -148,11 +150,9 @@ struct PopupContentView: View {
         .frame(width: 360)
     }
 
-    private func deviceImage(_ model: BudsConnection.Model) -> NSImage {
-        let asset = model == .gen2 ? "PixelBudsPro2-Left" : "PixelBudsPro-Left"
-        let url = Bundle.main.url(forResource: asset, withExtension: "png")
-            ?? Bundle.module.url(forResource: asset, withExtension: "png")!
-        return NSImage(contentsOf: url)!
+    private func deviceImage(_ device: PairedBuds) -> NSImage {
+        PopupComponent(kind: .left, percent: nil, status: .disconnected,
+                       assetName: deviceArtworks[device.id]?.left ?? "Unknown-Left").image
     }
 
     private func noiseButton(_ mode: MaestroPw_AncState) -> some View {
@@ -218,7 +218,6 @@ private struct PopupBatteryCard: View {
             Image(nsImage: component.image)
                 .resizable().scaledToFit()
                 .frame(height: 108)
-                .saturation(component.available ? 1 : 0)
                 .opacity(component.available ? 1 : 0.4)
                 .accessibilityHidden(true)
             Text(component.status.label)

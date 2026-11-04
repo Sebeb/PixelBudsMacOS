@@ -94,8 +94,45 @@ accident: the same `RFCOMMTransportAdapter` already knows how to open a
 channel by SDP UUID, so the only new code is the Message Stream frame
 builder in `GFPSChannel.swift`.
 
-The inbound stream is **drained but ignored** — battery and ANC events
-also come from Maestro, and we don't need duplicates.
+One reader drains the inbound stream and parses Device Information model ID
+frames (group `0x03`, code `0x01`, three big-endian bytes). It buffers the
+latest ID before session setup begins listening, preserving early identity
+notifications without creating another RFCOMM reader. Battery and ANC events
+still come from Maestro. The optional identity observer never ends the primary
+session and only updates the connection that created it.
+
+### Exact device artwork
+
+`DeviceArtwork.swift` maps verified Fast Pair IDs to bundled, unmodified Google
+component PNGs through `Resources/DeviceArtwork.json`. The ID establishes both
+model and color, even with a personalized or misleading Bluetooth name. Recognized model
+identification updates the snapshot's existing generation capabilities; an unknown
+artwork ID preserves a generation already established by SDP. Manually
+selected artwork never enables controls. Older Pixel Buds and A-Series imagery
+is available when an exact ID is recognized, without adding control support.
+
+`BudsDisplayState` retains reported IDs and optional manual selections under the
+Bluetooth address, alongside display history. A reported ID takes precedence
+over manual selection and name inference. An unrecognized ID uses neutral
+system symbols, including after a previously recognized session. No reported ID
+and no selection also uses neutral symbols instead of assuming Charcoal or Hazel.
+When no ID has been reported, General settings offers a concise Device color
+picker. Its selection is local to that device; known Pro generations restrict
+the choices to compatible artwork. Automatic clears the fallback selection.
+
+The catalog currently contains 24 verified device entries. Five published metadata
+records have component images inconsistent with their stated model, so those IDs
+are deliberately excluded. Moonstone Pro 2 has authentic bud images but its metadata points to an original
+Pro case, so only that component uses a neutral symbol. Missing future IDs, colors without verified artwork,
+and unsupported models stay neutral. The catalog is bundled and never fetches
+artwork or sends device identifiers over the network at runtime. See
+`Reference/DEVICE_IMAGES.md` and `Reference/DEVICE_ARTWORK_SOURCES.json` for
+source URLs, metadata variants, exclusions, and exact SHA-256 hashes.
+
+`DeviceArtworkTests` covers frame fragmentation/coalescing, endianness, identity
+precedence, renamed devices, address isolation, history compatibility, and asset
+decoding. The opt-in `POPUP_FIXTURE_DIRECTORY` ImageRenderer harness captures
+all retail choices and disconnected/unknown states without opening Bluetooth.
 
 ## Connection lifecycle
 
