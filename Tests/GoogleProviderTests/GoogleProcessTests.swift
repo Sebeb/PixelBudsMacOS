@@ -9,7 +9,9 @@ import SwiftProtobuf
 final class GoogleProcessTests: XCTestCase {
     func testRealGoogleChildUsesBrokerAndPreservesStateAndCommands() async throws {
         let broker = GoogleFixtureBroker()
-        let executable = Bundle(for: Self.self).bundleURL.deletingLastPathComponent().appendingPathComponent("GoogleExtension")
+        let executable = ProcessInfo.processInfo.environment["GOOGLE_PACKAGE_DIRECTORY"].map {
+            URL(fileURLWithPath: $0).appendingPathComponent("Contents/MacOS/GoogleExtension")
+        } ?? Bundle(for: Self.self).bundleURL.deletingLastPathComponent().appendingPathComponent("GoogleExtension")
         let process = try await ExtensionProcess.launch(executable: executable, manifest: GoogleProfiles.manifest,
             compatibility: .init(version: .init(1,0,0), osVersion: .init(14,0,0), architecture: "arm64"), broker: broker)
         let context = SessionContext(instanceID: process.instanceID, sessionID: UUID(), deviceID: "fixture")
