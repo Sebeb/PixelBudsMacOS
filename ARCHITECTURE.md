@@ -599,3 +599,36 @@ levels dimmed. A natively connected selected pair shows Syncing in the header;
 that OS connection does not enable controls or establish live component state.
 Pairs without a native connection retain Disconnected component labels.
 
+
+### Passive Bluetooth monitoring
+
+Monitoring never intentionally establishes a disconnected Bluetooth baseband
+link. Startup, popover/settings consumers, device selection, status refresh,
+Raycast commands, and the menu's Reconnect action only recover Maestro on a
+device already connected to this Mac. The live-session loop checks current
+paired-device connection state before each attempt and waits in Disconnected
+while the target is absent. A system baseband-connect notification still
+accelerates recovery when the buds return.
+
+The large capsule Connect button below the device name and status row, above
+the device images, is the only proactive app entry point. It authorizes one initial Maestro open for the selected device, then
+consumes that permission before awaiting the result. A failed explicit attempt
+does not authorize subsequent retries. Selection changes and session cancellation
+invalidate that attempt through the existing serialized teardown. The button is
+hidden while connecting and while connected; the status pill shows progress.
+
+Both Maestro and optional GFPS pass `requireConnected` to the RFCOMM adapter
+(the explicit initial Maestro attempt alone opts out). The adapter checks before
+SDP refresh and immediately before RFCOMM open, including after asynchronous SDP
+polling. These operations can otherwise implicitly establish a baseband link.
+IOBluetooth exposes no atomic open-only-if-connected RFCOMM API, so an OS-level
+disconnect racing the final check remains a platform limitation. Cancellation
+continuations, the five-second write timeout, unary heartbeat, and channel-close
+serialization remain intact. Diagnostic CLIs retain their explicit active-open
+behavior.
+
+`PassiveConnectionTests` covers passive lifecycle entry points, explicit one-shot
+permission, and monitoring of connected devices using an injected session attempt.
+`PassiveConnectionNativeTests` optionally renders the production popup in native
+AppKit windows when `C1_NATIVE_EVIDENCE` names an output directory. It does not
+open Bluetooth channels or exercise physical multipoint handoff.
