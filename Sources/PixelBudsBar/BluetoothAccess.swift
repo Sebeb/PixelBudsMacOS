@@ -32,6 +32,15 @@ final class BluetoothAccess: NSObject, ObservableObject, CBCentralManagerDelegat
         guard state == .notDetermined else { return }
         refresh()
         guard state == .notDetermined else { return }
+        beginRequest()
+    }
+    func retry() {
+        guard state == .requesting else { return }
+        refresh()
+        guard state == .requesting else { return }
+        beginRequest()
+    }
+    private func beginRequest() {
         state = .requesting
         if let request { request { [weak self] in self?.refresh() } }
         else { central = CBCentralManager(delegate: self, queue: .main, options: [CBCentralManagerOptionShowPowerAlertKey: false]) }
@@ -57,6 +66,8 @@ struct BluetoothAccessView: View {
                 case .requesting:
                     ProgressView().controlSize(.small)
                     Text("Waiting for Bluetooth Permission")
+                    Spacer()
+                    Button("Try Again", action: access.retry)
                 case .denied:
                     Text("Bluetooth Access Denied")
                     Spacer()
