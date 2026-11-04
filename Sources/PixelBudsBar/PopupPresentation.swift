@@ -8,7 +8,7 @@ struct PopupComponent: Identifiable {
     let status: BudsDisplayState.ComponentStatus
     let assetName: String
     var id: String { kind.rawValue }
-    var available: Bool { status != .disconnected }
+    var available: Bool { status != .disconnected && status != .updating }
     var batteryLabel: String { percent.map { "\($0)%" } ?? "\u{2014}" }
 
     var image: NSImage {
@@ -24,6 +24,8 @@ struct PopupPresentation {
     let snapshot: BudsViewModel.BudsSnapshot?
     let retained: BudsDisplayState?
     let connection: BudsViewModel.ConnectionState
+
+    var nativeConnected: Bool = false
 
     var connected: Bool { connection == .connected && snapshot != nil }
     private var live: BudsViewModel.BudsSnapshot? { connected ? snapshot : nil }
@@ -43,7 +45,7 @@ struct PopupPresentation {
     var statusLabel: String {
         switch connection {
         case .idle: return "Disconnected"
-        case .connecting: return "Connecting…"
+        case .connecting: return nativeConnected ? "Syncing…" : "Connecting…"
         case .connected: return connected ? "Connected" : "Disconnected"
         case .error: return "Error"
         }
@@ -81,7 +83,7 @@ struct PopupPresentation {
                 charging = live?.caseCharging == true; inCase = false; inEar = false
             }
             return PopupComponent(kind: kind, percent: known ? current : cached,
-                                  status: BudsDisplayState.status(connected: connected, batteryKnown: known,
+                                  status: connection == .connecting && nativeConnected ? .updating : BudsDisplayState.status(connected: connected, batteryKnown: known,
                                       charging: charging, inCase: inCase, inEar: inEar),
                                   assetName: artwork?.asset(for: kind) ?? "Unknown-\(kind.rawValue)")
         }

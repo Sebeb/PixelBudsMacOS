@@ -858,39 +858,7 @@ final class BudsViewModel: ObservableObject {
             lastKnown = BudsDisplayState.load(deviceID: id, defaults: defaults)
         }
 
-        // Channel resolution serializes RPCs internally; we await sequentially
-        // so the buds don't reject parallel requests on freshly-resolved
-        // channels (we learned this the hard way during channel resolution).
-        let initialAnc = (try? await conn.service.getAncState()) ?? .unknown
         let initialRuntime = try? await conn.service.currentRuntimeInfo()
-        let initialConversation = try? await conn.service.getSpeechDetection()
-        let initialMultipoint = try? await conn.service.getMultipointEnabled()
-        let initialTouch = try? await conn.service.getGestureEnabled()
-        let initialGesture = try? await conn.service.getGestureControl()
-        let initialAncLoop = try? await conn.service.getAncrGestureLoop()
-        let initialOhd = try? await conn.service.getOnHeadDetection()
-        let initialVolumeEq = try? await conn.service.getVolumeEqEnabled()
-        let initialEq = try? await conn.service.getCurrentUserEq()
-        let initialBalance = try? await conn.service.getVolumeAsymmetry()
-        let initialMono = try? await conn.service.getSumToMono()
-        let initialVolumeExposure = try? await conn.service.getVolumeExposureNotifications()
-        let initialOtts = try? await conn.service.getOttsMode()
-        let software = try? await conn.service.getSoftwareInfo()
-        let hardware = try? await conn.service.getHardwareInfo()
-        let deviceInfo: DeviceInfo? = {
-            // Both reads must succeed for an "About" block to be useful;
-            // anything less and we hide the section.
-            guard let sw = software, let hw = hardware else { return nil }
-            return DeviceInfo(
-                firmwareLeft: sw.firmware.left.versionString,
-                firmwareRight: sw.firmware.right.versionString,
-                firmwareCase: sw.firmware.case.versionString,
-                serialLeft: hw.serialNumber.left,
-                serialRight: hw.serialNumber.right,
-                serialCase: hw.serialNumber.case
-            )
-        }()
-
         guard !Task.isCancelled, self.connection === conn else { return (false, nil) }
         guard let rt = initialRuntime else {
             return (false, LiveSessionError.noRuntime)
@@ -910,22 +878,9 @@ final class BudsViewModel: ObservableObject {
             caseCharging: rt.batteryInfo.case.state == .batteryCharging,
             leftInCase: rt.placement.leftBudInCase,
             rightInCase: rt.placement.rightBudInCase,
-            anc: initialAnc,
+            anc: .unknown,
             deviceName: conn.device.name ?? "Pixel Buds",
             supportsAdaptiveAnc: conn.model.supportsAdaptiveAnc,
-            conversationDetection: initialConversation,
-            multipoint: initialMultipoint,
-            touchControls: initialTouch,
-            gestureControl: initialGesture,
-            ancGestureLoop: initialAncLoop,
-            onHeadDetection: initialOhd,
-            volumeEqEnabled: initialVolumeEq,
-            eq: initialEq,
-            volumeAsymmetry: initialBalance,
-            monoAudio: initialMono,
-            volumeExposureNotifications: initialVolumeExposure,
-            ottsMode: initialOtts,
-            deviceInfo: deviceInfo,
             canRingBuds: conn.gfps != nil,
             // A bud in the case is definitively not in an ear. Otherwise we
             // start as .unknown — the OOBE stream will supply the first event.
@@ -1005,23 +960,25 @@ final class BudsViewModel: ObservableObject {
         // If either ends or throws, the session is treated as dropped and the
         // outer runLiveSession loop reconnects with exponential backoff.
         //
-        // A third task is a liveness heartbeat (see below). Whichever task
-        // finishes first ends the session.
+        // A third task is a liveness heartbeat. Optional hydration is finite
+        // and must not end the session when its last read completes.
         do {
-            try await withThrowingTaskGroup(of: Void.self) { group in
+            try await withThrowingTaskGroup(of: Bool.self) { group in
                 group.addTask { [conn] in
                     let stream = try await conn.service.subscribeRuntimeInfo()
                     for try await update in stream {
-                        if Task.isCancelled { return }
+                        if Task.isCancelled { return true }
                         await MainActor.run { if self.connection === conn { self.applyRuntimeUpdate(update) } }
                     }
+                    return true
                 }
                 group.addTask { [conn] in
                     let stream = try await conn.service.subscribeToSettingsChanges()
                     for try await update in stream {
-                        if Task.isCancelled { return }
+                        if Task.isCancelled { return true }
                         await MainActor.run { if self.connection === conn { self.applySettingsUpdate(update) } }
                     }
+                    return true
                 }
                 group.addTask { [conn] in
                     // Liveness heartbeat. When multipoint focus moves to another
@@ -1040,12 +997,19 @@ final class BudsViewModel: ObservableObject {
                     // implemented, and round-trips on the live channel.
                     while !Task.isCancelled {
                         try await Task.sleep(for: .seconds(15))
-                        if Task.isCancelled { return }
+                        if Task.isCancelled { return true }
                         _ = try await conn.service.getSoftwareInfo()
                     }
+                    return true
                 }
-                // Wait for any task to finish — session drop or heartbeat failure.
-                try await group.next()
+                group.addTask { [conn] in
+                    await self.refreshNilSettings(for: conn)
+                    return false
+                }
+                // Only stream completion or heartbeat failure ends the session.
+                while let endsSession = try await group.next() {
+                    if endsSession { break }
+                }
                 group.cancelAll()
             }
             return (true, nil)
@@ -1155,69 +1119,62 @@ final class BudsViewModel: ObservableObject {
     /// the snapshot incrementally so partial recovery still helps the UI;
     /// failed reads stay nil and the next placement change will try again.
     /// Reads are sequential for the same reason the initial connect path
-    /// is sequential — the buds dislike bursts of parallel RPCs.
-    private func refreshNilSettings() async {
-        guard let connection else { return }
-        func patchSnapshot(_ mutate: (inout BudsSnapshot) -> Void) {
-            guard self.connection === connection else { return }
-            self.patchSnapshot(mutate)
+    /// is sequential: the buds dislike bursts of parallel RPCs.
+    private let settingsRefresh = SettingsRefreshCoordinator<BudsConnection>()
+
+    private func refreshNilSettings(for expected: BudsConnection? = nil) async {
+        guard let connection, expected == nil || expected === connection else { return }
+        await settingsRefresh.refresh(session: connection, isCurrent: { self.connection === connection }) {
+            await self.readMissingSettings(connection: connection)
         }
+    }
+
+    private func readMissingSettings(connection: BudsConnection) async {
         let svc = connection.service
-        if snapshot?.anc == .unknown,
-           let v = try? await svc.getAncState(), v != .unknown {
+        func current() -> Bool { !Task.isCancelled && self.connection === connection }
+        if current(), snapshot?.anc == .unknown,
+           let v = try? await svc.getAncState(), current(), snapshot?.anc == .unknown {
             patchSnapshot { $0.anc = v }
         }
-        if snapshot?.conversationDetection == nil,
-           let v = try? await svc.getSpeechDetection() {
-            patchSnapshot { $0.conversationDetection = v }
-        }
-        if snapshot?.multipoint == nil,
-           let v = try? await svc.getMultipointEnabled() {
-            patchSnapshot { $0.multipoint = v }
-        }
-        if snapshot?.touchControls == nil,
-           let v = try? await svc.getGestureEnabled() {
-            patchSnapshot { $0.touchControls = v }
-        }
-        if snapshot?.gestureControl == nil,
-           let v = try? await svc.getGestureControl() {
-            patchSnapshot { $0.gestureControl = v }
-        }
-        if snapshot?.ancGestureLoop == nil,
-           let v = try? await svc.getAncrGestureLoop() {
-            patchSnapshot { $0.ancGestureLoop = v }
-        }
-        if snapshot?.onHeadDetection == nil,
-           let v = try? await svc.getOnHeadDetection() {
-            patchSnapshot { $0.onHeadDetection = v }
-        }
-        if snapshot?.volumeEqEnabled == nil,
-           let v = try? await svc.getVolumeEqEnabled() {
-            patchSnapshot { $0.volumeEqEnabled = v }
-        }
-        if snapshot?.eq == nil,
-           let v = try? await svc.getCurrentUserEq() {
-            patchSnapshot { $0.eq = v }
-        }
-        if snapshot?.volumeAsymmetry == nil,
-           let v = try? await svc.getVolumeAsymmetry() {
-            patchSnapshot { $0.volumeAsymmetry = v }
-        }
-        if snapshot?.monoAudio == nil,
-           let v = try? await svc.getSumToMono() {
-            patchSnapshot { $0.monoAudio = v }
-        }
-        if snapshot?.volumeExposureNotifications == nil,
-           let v = try? await svc.getVolumeExposureNotifications() {
-            patchSnapshot { $0.volumeExposureNotifications = v }
-        }
-        if snapshot?.ottsMode == nil,
-           let v = try? await svc.getOttsMode() {
-            patchSnapshot { $0.ottsMode = v }
-        }
-        if snapshot?.deviceInfo == nil,
+        guard current() else { return }
+        await SnapshotHydration.fillMissing(\.conversationDetection, read: { try await svc.getSpeechDetection() },
+            current: { current() ? self.snapshot : nil }, publish: { self.snapshot = $0 })
+        guard current() else { return }
+        await SnapshotHydration.fillMissing(\.multipoint, read: { try await svc.getMultipointEnabled() },
+            current: { current() ? self.snapshot : nil }, publish: { self.snapshot = $0 })
+        guard current() else { return }
+        await SnapshotHydration.fillMissing(\.touchControls, read: { try await svc.getGestureEnabled() },
+            current: { current() ? self.snapshot : nil }, publish: { self.snapshot = $0 })
+        guard current() else { return }
+        await SnapshotHydration.fillMissing(\.gestureControl, read: { try await svc.getGestureControl() },
+            current: { current() ? self.snapshot : nil }, publish: { self.snapshot = $0 })
+        guard current() else { return }
+        await SnapshotHydration.fillMissing(\.ancGestureLoop, read: { try await svc.getAncrGestureLoop() },
+            current: { current() ? self.snapshot : nil }, publish: { self.snapshot = $0 })
+        guard current() else { return }
+        await SnapshotHydration.fillMissing(\.onHeadDetection, read: { try await svc.getOnHeadDetection() },
+            current: { current() ? self.snapshot : nil }, publish: { self.snapshot = $0 })
+        guard current() else { return }
+        await SnapshotHydration.fillMissing(\.volumeEqEnabled, read: { try await svc.getVolumeEqEnabled() },
+            current: { current() ? self.snapshot : nil }, publish: { self.snapshot = $0 })
+        guard current() else { return }
+        await SnapshotHydration.fillMissing(\.eq, read: { try await svc.getCurrentUserEq() },
+            current: { current() ? self.snapshot : nil }, publish: { self.snapshot = $0 })
+        guard current() else { return }
+        await SnapshotHydration.fillMissing(\.volumeAsymmetry, read: { try await svc.getVolumeAsymmetry() },
+            current: { current() ? self.snapshot : nil }, publish: { self.snapshot = $0 })
+        guard current() else { return }
+        await SnapshotHydration.fillMissing(\.monoAudio, read: { try await svc.getSumToMono() },
+            current: { current() ? self.snapshot : nil }, publish: { self.snapshot = $0 })
+        guard current() else { return }
+        await SnapshotHydration.fillMissing(\.volumeExposureNotifications, read: { try await svc.getVolumeExposureNotifications() },
+            current: { current() ? self.snapshot : nil }, publish: { self.snapshot = $0 })
+        guard current() else { return }
+        await SnapshotHydration.fillMissing(\.ottsMode, read: { try await svc.getOttsMode() },
+            current: { current() ? self.snapshot : nil }, publish: { self.snapshot = $0 })
+        if current(), snapshot?.deviceInfo == nil,
            let sw = try? await svc.getSoftwareInfo(),
-           let hw = try? await svc.getHardwareInfo() {
+           current(), let hw = try? await svc.getHardwareInfo(), current(), snapshot?.deviceInfo == nil {
             let info = DeviceInfo(
                 firmwareLeft: sw.firmware.left.versionString,
                 firmwareRight: sw.firmware.right.versionString,

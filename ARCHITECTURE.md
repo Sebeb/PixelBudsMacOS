@@ -194,9 +194,10 @@ you click the gear button:
 
 `runLiveSession()` is a `while !Task.isCancelled` loop. Each iteration:
 
-1. Calls `runOneSession()` — opens the connection, fetches initial
-   settings, subscribes to runtime + settings change streams, and runs a
-   liveness heartbeat. Returns when any of those tasks finishes (drop).
+1. Calls `runOneSession()`: opens the connection, publishes initial runtime,
+   subscribes to runtime + settings change streams, and runs sequential optional
+   hydration plus a liveness heartbeat. Returns on a stream end or heartbeat
+   failure; completing hydration leaves the session running.
 2. Tears down the dead connection.
 3. Computes a backoff (1s, 2s, 4s, 8s, 10s cap) and sleeps.
 4. Loops.
@@ -577,3 +578,24 @@ are 22 points tall with larger vector glyphs and 12-point percentage text.
 Horizontal bars remain beneath their associated icons. SVGs are tinted directly
 in isolated transparency layers in the destination drawing context, preserving
 vector sharpness at the larger size without nested image focus changes.
+
+### Progressive session startup
+
+The first runtime read publishes battery and placement immediately and marks the
+control session connected. ANC and optional settings do not gate that publication.
+A finite hydration child reads missing fields sequentially alongside the primary
+runtime and settings subscriptions. Hydration completion does not end the session;
+only stream termination or heartbeat failure does. Initial hydration, popover
+refresh, and undocking refresh share a per-connection coordinator. Requests arriving
+during a pass coalesce into one pending followup pass, so undocking retries earlier
+failed fields. Cancellation or a replacement connection discards pending work.
+Each optional result
+rechecks connection identity, cancellation, and whether its field is still missing,
+so subscription updates and user actions take precedence over an in-flight read.
+
+While connecting to a natively connected pair, popup components show Updating
+with any address-scoped cached
+levels dimmed. A natively connected selected pair shows Syncing in the header;
+that OS connection does not enable controls or establish live component state.
+Pairs without a native connection retain Disconnected component labels.
+
