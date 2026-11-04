@@ -66,6 +66,16 @@ final class ContractTests: XCTestCase {
         } catch { XCTAssertEqual(error as? IPCError, .closed) }
         await child.stop()
     }
+    func testImmediatePeerCloseDoesNotRaceDescriptorAccess() async throws {
+        for _ in 0..<100 {
+            let incoming = Pipe(), outgoing = Pipe()
+            let peer = PipePeer(input: incoming.fileHandleForReading, output: outgoing.fileHandleForWriting, instanceID: UUID())
+            await peer.start()
+            await peer.close()
+            try incoming.fileHandleForWriting.close()
+            try outgoing.fileHandleForReading.close()
+        }
+    }
     func testOwnedChildStopsWhenPeerCloses() async throws {
         let child = try await launchFixture()
         await child.peer.close()

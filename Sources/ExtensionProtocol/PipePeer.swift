@@ -10,6 +10,7 @@ public actor PipePeer {
     public let instanceID: UUID
     private let input: FileHandle
     private let output: FileHandle
+    private let io: PipeIO
     private let writer = DispatchQueue(label: "extension.ipc.writer")
     private var pending: [UUID: CheckedContinuation<WireEnvelope, Error>] = [:]
     private var deadlines: [UUID: Task<Void, Never>] = [:]
@@ -24,27 +25,27 @@ public actor PipePeer {
     private let onClose: @Sendable () -> Void
     public init(input: FileHandle, output: FileHandle, instanceID: UUID, onClose: @escaping @Sendable () -> Void = {}) {
         self.input = input; self.output = output; self.instanceID = instanceID; self.onClose = onClose
-        _ = fcntl(output.fileDescriptor, F_SETNOSIGPIPE, 1)
+        self.io = PipeIO(input: input.fileDescriptor, output: output.fileDescriptor)
         var sink: AsyncThrowingStream<WireEnvelope, Error>.Continuation!
         self.events = AsyncThrowingStream(bufferingPolicy: .bufferingOldest(128)) { sink = $0 }
         self.eventSink = sink
     }
+    deinit {
+        io.stop()
+        if !started { io.finishReading() }
+        let io = self.io
+        writer.async { io.finishWriting() }
+    }
     public func start(handler: Handler? = nil) {
-        guard !started else { return }
+        guard !started, !closed else { return }
         started = true; self.handler = handler
-        let input = self.input
+        let io = self.io
         DispatchQueue(label: "extension.ipc.reader").async { [weak self] in
+            defer { io.finishReading() }
             var decoder = FrameDecoder()
             do {
                 while true {
-                    var storage = [UInt8](repeating: 0, count: 65536)
-                    let count = Darwin.read(input.fileDescriptor, &storage, storage.count)
-                    if count < 0 {
-                        if errno == EINTR { continue }
-                        throw IPCError.closed
-                    }
-                    if count == 0 { break }
-                    let bytes = Data(storage.prefix(count))
+                    guard let bytes = try io.read() else { break }
                     let messages = try decoder.append(bytes)
                     // Wait for actor intake to bound the reader's queued memory.
                     let semaphore = DispatchSemaphore(value: 0)
@@ -103,6 +104,10 @@ public actor PipePeer {
     public func close(_ error: Error = IPCError.closed) {
         guard !closed else { return }
         closed = true
+        io.stop()
+        let io = self.io
+        if !started { io.finishReading() }
+        writer.async { io.finishWriting() }
         try? input.close(); try? output.close()
         for id in Array(pending.keys) { finish(id, result: .failure(error)) }
         for task in incoming.values { task.cancel() }
@@ -116,10 +121,10 @@ public actor PipePeer {
         do {
             let frame = try FrameDecoder.encode(message)
             queuedWrites += 1
-            let output = self.output
+            let io = self.io
             writer.async { [weak self] in
                 do {
-                    try output.write(contentsOf: frame)
+                    try io.write(frame)
                     Task { [weak self] in await self?.didWrite() }
                 }
                 catch { Task { [weak self] in await self?.close(error) } }
@@ -178,5 +183,64 @@ public actor PipePeer {
         case .failure(let error): message.error = String(describing: error)
         }
         enqueue(message)
+    }
+}
+
+/// Each queue owns its duplicated descriptor until its work ends. Closing the public
+/// handles cannot invalidate a read or let the OS reuse its descriptor underneath it.
+private final class PipeIO: @unchecked Sendable {
+    private let reader: Int32
+    private let writer: Int32
+    private let lock = NSLock()
+    private var stopped = false
+    private var readerFinished = false
+    private var writerFinished = false
+    init(input: Int32, output: Int32) {
+        reader = dup(input); writer = dup(output)
+        _ = fcntl(writer, F_SETNOSIGPIPE, 1)
+        _ = fcntl(writer, F_SETFL, fcntl(writer, F_GETFL) | O_NONBLOCK)
+    }
+    private var isStopped: Bool { lock.lock(); defer { lock.unlock() }; return stopped }
+    func stop() { lock.lock(); stopped = true; lock.unlock() }
+    func finishReading() {
+        lock.lock(); defer { lock.unlock() }
+        guard !readerFinished else { return }
+        readerFinished = true; Darwin.close(reader)
+    }
+    func finishWriting() {
+        lock.lock(); defer { lock.unlock() }
+        guard !writerFinished else { return }
+        writerFinished = true; Darwin.close(writer)
+    }
+    func read() throws -> Data? {
+        while !isStopped {
+            var descriptor = pollfd(fd: reader, events: Int16(POLLIN), revents: 0)
+            let ready = poll(&descriptor, 1, 100)
+            if ready == 0 || (ready < 0 && errno == EINTR) { continue }
+            guard ready > 0 else { throw IPCError.closed }
+            var storage = [UInt8](repeating: 0, count: 65536)
+            let count = Darwin.read(reader, &storage, storage.count)
+            if count < 0 && errno == EINTR { continue }
+            guard count >= 0 else { throw IPCError.closed }
+            if count == 0 { return nil }
+            return Data(storage.prefix(count))
+        }
+        return nil
+    }
+    func write(_ data: Data) throws {
+        try data.withUnsafeBytes { bytes in
+            var offset = 0
+            while offset < bytes.count {
+                guard !isStopped else { throw IPCError.closed }
+                var descriptor = pollfd(fd: writer, events: Int16(POLLOUT), revents: 0)
+                let ready = poll(&descriptor, 1, 100)
+                if ready == 0 || (ready < 0 && errno == EINTR) { continue }
+                guard ready > 0 else { throw IPCError.closed }
+                let count = Darwin.write(writer, bytes.baseAddress!.advanced(by: offset), bytes.count - offset)
+                if count < 0 && (errno == EINTR || errno == EAGAIN) { continue }
+                guard count > 0 else { throw IPCError.closed }
+                offset += count
+            }
+        }
     }
 }
