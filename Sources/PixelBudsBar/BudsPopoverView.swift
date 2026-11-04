@@ -72,6 +72,7 @@ struct PopupContentView: View {
                             } label: {
                                 HStack(spacing: 10) {
                                     Image(nsImage: deviceImage(device))
+                                        .interpolation(.high)
                                         .resizable().scaledToFit().frame(width: 38, height: 46)
                                         .accessibilityHidden(true)
                                     VStack(alignment: .leading, spacing: 3) {
@@ -216,6 +217,7 @@ private struct PopupBatteryCard: View {
         VStack(spacing: 6) {
             Text(component.kind.rawValue).font(.caption).foregroundStyle(.secondary)
             Image(nsImage: component.image)
+                .interpolation(.high)
                 .resizable().scaledToFit()
                 .frame(height: 108)
                 .opacity(component.available ? 1 : 0.4)
