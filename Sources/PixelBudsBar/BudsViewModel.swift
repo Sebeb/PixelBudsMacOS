@@ -306,6 +306,65 @@ final class BudsViewModel: ObservableObject {
         }
     }
 
+    /// External commands await their own result instead of watching the shared UI banner.
+    func performRaycastCommand(_ command: RaycastCommand, deadline: Date) async throws {
+        if command.isRing, connectionState != .connected {
+            throw RaycastCommandError(message: "Pixel Buds are not connected. Ringing was not queued.")
+        }
+        acquireConnection()
+        defer { releaseConnection() }
+        while connectionState != .connected {
+            guard Date() < deadline else {
+                throw RaycastCommandError(message: "Pixel Buds did not connect in time. Try again when connected.")
+            }
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        guard Date() < deadline, let connection else {
+            throw RaycastCommandError(message: "Command expired before the buds were ready.")
+        }
+        if command.isRing {
+            guard snapshot?.canRingBuds == true, let gfps = connection.gfps else {
+                throw RaycastCommandError(message: "Ringing is unavailable on the current connection.")
+            }
+            let target: GFPSChannel.RingTarget
+            switch command {
+            case .ringLeft: target = .left
+            case .ringRight: target = .right
+            case .stopRinging: target = .stop
+            default: target = .both
+            }
+            do {
+                try await gfps.ring(target)
+            } catch {
+                markRingUnavailable()
+                throw error
+            }
+        } else {
+            let state: MaestroPw_AncState
+            switch command {
+            case .noiseCancellation: state = .active
+            case .transparency: state = .aware
+            case .adaptive:
+                guard snapshot?.supportsAdaptiveAnc == true else {
+                    throw RaycastCommandError(message: "Adaptive noise control is not supported by these buds.")
+                }
+                state = .adaptive
+            default: state = .off
+            }
+            do {
+                try await connection.service.setAncState(state)
+                if var current = snapshot {
+                    current.anc = state
+                    current.updatedAt = Date()
+                    snapshot = current
+                }
+            } catch {
+                handleWriteError(error, label: "Noise Control")
+                throw RaycastCommandError(message: Self.friendlyWriteError(label: "Noise Control", error: error))
+            }
+        }
+    }
+
     /// Dismiss the current write-error banner. Called from the UI's close button.
     func clearWriteError() {
         lastWriteError = nil
