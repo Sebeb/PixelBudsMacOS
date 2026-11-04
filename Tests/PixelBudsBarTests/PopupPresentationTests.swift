@@ -221,7 +221,7 @@ final class PopupPresentationTests: XCTestCase {
         XCTAssertEqual(value.components[2].percent, 70)
         XCTAssertEqual(value.codec, "AAC")
         XCTAssertEqual(value.selectedAnc, .aware)
-        XCTAssertFalse(value.ancEnabled)
+        XCTAssertTrue(value.ancEnabled)
         XCTAssertTrue(value.modes.contains(.adaptive))
     }
 
@@ -232,6 +232,19 @@ final class PopupPresentationTests: XCTestCase {
         let value = PopupPresentation(snapshot: live, retained: history(), connection: .connected)
         XCTAssertEqual(value.selectedAnc, .active)
         XCTAssertTrue(value.ancEnabled)
+    }
+
+    func testDockedBudsWithUnknownModeCanQueueChoiceWithoutChangingTelemetry() {
+        let live = snapshot()
+        let value = PopupPresentation(snapshot: live, retained: history(), connection: .connected,
+                                      pendingAnc: .adaptive)
+        XCTAssertTrue(value.ancEnabled)
+        XCTAssertEqual(value.selectedAnc, .adaptive)
+        XCTAssertEqual(live.anc, .unknown)
+        let disconnected = PopupPresentation(snapshot: live, retained: history(), connection: .idle,
+                                             pendingAnc: .adaptive)
+        XCTAssertFalse(disconnected.ancEnabled)
+        XCTAssertEqual(disconnected.selectedAnc, .aware)
     }
 
     func testRingingRequiresCurrentConnectionAndConfirmedDeviceState() {

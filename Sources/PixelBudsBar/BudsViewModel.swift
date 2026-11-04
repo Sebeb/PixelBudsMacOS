@@ -89,7 +89,7 @@ final class BudsViewModel: ObservableObject {
         var leftInEar: InEarState = .unknown
         var rightInEar: InEarState = .unknown
 
-        /// Docking blocks noise-control changes, not every device setting.
+        /// Placement supplies a definite out-of-ear state for docked buds.
         var bothInCase: Bool { leftInCase && rightInCase }
     }
 
@@ -116,7 +116,10 @@ final class BudsViewModel: ObservableObject {
     }
     @Published private(set) var lastKnown: BudsDisplayState?
     @Published private(set) var snapshot: BudsSnapshot? {
-        didSet { retainDisplayState() }
+        didSet {
+            retainDisplayState()
+            updateNoiseControlQueue()
+        }
     }
     /// Last error from an individual setting write (not a connection drop).
     /// Surfaced as a transient banner in the UI; the underlying connection
@@ -127,7 +130,10 @@ final class BudsViewModel: ObservableObject {
     private var liveTask: Task<Void, Never>?
     private var connection: BudsConnection? {
         didSet {
-            if oldValue !== connection { popoverRefresh.reset() }
+            if oldValue !== connection {
+                popoverRefresh.reset()
+                noiseControlQueue.reset()
+            }
         }
     }
     /// Tracks the previous session's teardown so a fast reopen waits for the
@@ -375,30 +381,38 @@ final class BudsViewModel: ObservableObject {
         }
     }
 
-    func setAnc(_ state: MaestroPw_AncState) {
-        guard let connection else { return }
-        let skipRetry = snapshot?.bothInCase ?? false
-        Task { [weak self] in
-            do {
-                try await Self.writeWithTransientRetry(label: "Noise Control", skipRetry: skipRetry) {
-                    guard self?.connection === connection else { throw CancellationError() }
-                    try await connection.service.setAncState(state)
-                }
-                await MainActor.run {
-                    guard self?.connection === connection, var s = self?.snapshot else { return }
-                    s.anc = state
-                    s.updatedAt = Date()
-                    self?.snapshot = s
-                    self?.lastWriteError = nil
-                    self?.consecutiveTransportErrors = 0
-                }
-            } catch {
-                await MainActor.run {
-                    guard self?.connection === connection else { return }
-                    self?.handleWriteError(error, label: "Noise Control")
-                }
+    @Published private(set) var pendingAnc: MaestroPw_AncState?
+    private lazy var noiseControlQueue = NoiseControlQueue<BudsConnection>(
+        write: { [weak self] connection, state in
+            try await Self.writeWithTransientRetry(label: "Noise Control", skipRetry: false) {
+                try Task.checkCancellation()
+                guard self?.connection === connection else { throw CancellationError() }
+                try await connection.service.setAncState(state)
             }
+        },
+        selectionChanged: { [weak self] in self?.pendingAnc = $0 },
+        succeeded: { [weak self] state in
+            self?.patchSnapshot { $0.anc = state }
+            self?.lastWriteError = nil
+            self?.consecutiveTransportErrors = 0
+        },
+        failed: { [weak self] in self?.handleWriteError($0, label: "Noise Control") }
+    )
+
+    private func updateNoiseControlQueue() {
+        guard let connection, let snapshot else {
+            noiseControlQueue.reset()
+            return
         }
+        noiseControlQueue.update(session: connection,
+            left: snapshot.leftInCase ? .outOfEar : snapshot.leftInEar,
+            right: snapshot.rightInCase ? .outOfEar : snapshot.rightInEar)
+    }
+
+    func setAnc(_ state: MaestroPw_AncState) {
+        guard connectionState == .connected, connection != nil else { return }
+        noiseControlQueue.select(state)
+        lastWriteError = nil
     }
 
     /// External commands await their own result instead of watching the shared UI banner.

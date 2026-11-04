@@ -229,6 +229,22 @@ state", which Pixel Buds Pro use for "put them in your ears first"), the
 optimistic UI snaps back when the device echoes the old value, and the
 user sees a transient banner.
 
+The popup noise selector keeps its pending choice separate from the snapshot's
+confirmed ANC value. `NoiseControlQueue` coalesces selections to the latest mode
+and serializes writes. When both buds are known to be out of ear (including
+being docked), it waits for either bud's on-head event. Pending selection stays
+highlighted through settings echoes and popover refreshes; the menu-bar icon
+continues to use confirmed telemetry. A disconnect or device switch cancels and
+clears the queue, and old completions cannot update a replacement session.
+
+OOBE head detection supplies edges, not an initial wearing-state read. With
+unknown sensor state, a normal write is allowed so already-worn buds work after
+connecting. If firmware returns status 9 and neither bud is known to be in ear,
+the choice waits for an on-head event. Other failures use the normal write-error
+banner. The selector remains enabled throughout a connected session, even when
+the current mode is unreadable while docked. Raycast commands continue to await
+their own immediate device result.
+
 Importantly, **write errors don't poison `connectionState`**. That
 distinction landed after an early bug where a rejected hold-gesture write
 flagged the whole connection as `.error` and the only way out was to

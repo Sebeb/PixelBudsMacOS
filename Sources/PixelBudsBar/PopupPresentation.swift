@@ -36,6 +36,7 @@ struct PopupPresentation {
     let connection: BudsViewModel.ConnectionState
 
     var nativeConnected: Bool = false
+    var pendingAnc: MaestroPw_AncState? = nil
 
     var connected: Bool { connection == .connected && snapshot != nil }
     private var live: BudsViewModel.BudsSnapshot? { connected ? snapshot : nil }
@@ -61,10 +62,11 @@ struct PopupPresentation {
         }
     }
     var selectedAnc: MaestroPw_AncState? {
+        if connected, let pendingAnc { return pendingAnc }
         if let mode = live?.anc, NoiseControlIcon.assetName(for: mode) != nil { return mode }
         return retained?.anc
     }
-    var ancEnabled: Bool { live.map { !$0.bothInCase && NoiseControlIcon.assetName(for: $0.anc) != nil } ?? false }
+    var ancEnabled: Bool { connected }
     var modes: [MaestroPw_AncState] {
         [.off, .active, .aware] + ((live?.supportsAdaptiveAnc == true || deviceModel == .gen2) ? [.adaptive] : [])
     }
