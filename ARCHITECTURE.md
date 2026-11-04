@@ -99,10 +99,13 @@ ACKs are ignored. Bare ACKs confirm the accepted pending target, unless a newer 
 has arrived since that request started. A report revision prevents a late bare
 ACK from resurrecting a target already stopped remotely.
 
-Start requests include a 60-second device timeout. A reported timeout, or
-the requested timeout when an ACK confirms the requested target, also bounds
-the local indicator. Remote reports without a timeout stay active until a
-subsequent state report or channel loss. Missing ACKs after one second retire
+Start requests retain the original one-byte target payload. Live comparison
+on both Pro generations showed that the optional timeout byte documented by
+the spec causes the firmware to ignore the entire start request, while the
+one-byte form receives an ACK and remote state report. Only device-reported
+timeouts bound the local indicator. Reports without a timeout stay active
+until a subsequent state report or channel loss; no local timer claims that
+the device has stopped without evidence. Missing ACKs after one second retire
 the logical ring channel because the wire format has no request IDs and a
 late ACK could otherwise complete a later command. Cancellation, transport
 failure, GFPS closure, and session teardown clear current ring knowledge;

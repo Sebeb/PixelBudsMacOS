@@ -26,7 +26,7 @@ final class GFPSRingingTests: XCTestCase {
         var states = ringing.states.makeAsyncIterator()
         let command = Task { try await ringing.ring(2) }
         let outbound = await sent.next()
-        XCTAssertEqual(outbound, frame([2, 60]))
+        XCTAssertEqual(outbound, frame([2]))
         // An unrelated ACK cannot complete the request or create ring feedback.
         await ringing.receive(frame(0xff, 1, [3, 1, 2]))
         await ringing.receive(frame(0xff, 1, [4, 1, 1, 60]))
