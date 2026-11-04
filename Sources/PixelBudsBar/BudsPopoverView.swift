@@ -5,341 +5,175 @@ struct BudsPopoverView: View {
     @ObservedObject var model: BudsViewModel
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            header
-            Divider()
-
-            if let snap = model.snapshot {
-                batteryRows(snap)
-                if snap.bothInCase {
-                    inCaseHint
-                }
-                Divider()
-                ancControl(snap)
-            } else if case .error(let message) = model.connectionState {
-                errorView(message)
-            } else {
-                connectingPlaceholder
-            }
-
-            if let writeError = model.lastWriteError {
-                writeErrorBanner(writeError)
-            }
-
-            Spacer(minLength: 0)
-            footer
+        PopupContentView(
+            presentation: PopupPresentation(snapshot: model.snapshot, retained: model.lastKnown,
+                                            connection: model.connectionState),
+            writeError: model.lastWriteError,
+            setAnc: model.setAnc,
+            clearError: model.clearWriteError,
+            ring: model.ringBuds
+        )
+        .onAppear {
+            model.acquireConnection()
+            model.refreshWhenPopoverOpens()
         }
-        .padding(16)
-        .frame(width: 280)
-        .onAppear { model.acquireConnection() }
         .onDisappear { model.releaseConnection() }
     }
+}
 
-    /// Small inline banner for failed setting writes (e.g. ANC change rejected
-    /// because the buds aren't in ears). The connection itself is still fine.
-    private func writeErrorBanner(_ message: String) -> some View {
-        HStack(alignment: .top, spacing: 6) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .foregroundStyle(.orange)
-                .imageScale(.small)
-            Text(message)
-                .font(.caption)
-                .foregroundStyle(.orange)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-            Button {
-                model.clearWriteError()
-            } label: {
-                Image(systemName: "xmark")
-                    .imageScale(.small)
-            }
-            .buttonStyle(.borderless)
-        }
-        .padding(8)
-        .background(
-            RoundedRectangle(cornerRadius: 6)
-                .fill(.orange.opacity(0.1))
-        )
-    }
+struct PopupContentView: View {
+    let presentation: PopupPresentation
+    var writeError: String? = nil
+    var setAnc: (MaestroPw_AncState) -> Void = { _ in }
+    var clearError: () -> Void = {}
+    var ring: (GFPSChannel.RingTarget) -> Void = { _ in }
 
-    private var header: some View {
-        HStack {
-            Text(model.snapshot?.deviceName ?? "Pixel Buds")
-                .font(.headline)
-            Spacer()
-            statusIndicator
-        }
-    }
-
-    private var statusIndicator: some View {
-        Group {
-            switch model.connectionState {
-            case .idle:
-                Text("Idle", comment: "Connection state label in popover header").foregroundStyle(.secondary)
-            case .connecting:
-                HStack(spacing: 4) {
-                    ProgressView().controlSize(.small)
-                    Text("Connecting…", comment: "Connection state label").foregroundStyle(.secondary)
-                }
-            case .connected:
-                HStack(spacing: 4) {
-                    Circle().fill(.green).frame(width: 6, height: 6)
-                    Text("Connected", comment: "Connection state label").foregroundStyle(.secondary)
-                    if let codec = model.snapshot?.activeCodec {
-                        Text("· \(codec)")
-                            .foregroundStyle(.tertiary)
+    var body: some View {
+        VStack(spacing: 16) {
+            HStack(spacing: 12) {
+                Text(presentation.deviceName)
+                    .font(.headline)
+                    .lineLimit(2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                HStack(spacing: 7) {
+                    VStack(alignment: .trailing, spacing: 2) {
+                        Text(presentation.statusLabel)
+                        if let codec = presentation.codec {
+                            Text(codec).font(.caption2).foregroundStyle(.secondary)
+                        }
                     }
+                    Circle().fill(presentation.connected ? Color.green : Color.secondary)
+                        .frame(width: 6, height: 6)
                 }
-            case .error:
-                HStack(spacing: 4) {
-                    Circle().fill(.red).frame(width: 6, height: 6)
-                    Text("Error", comment: "Connection error label").foregroundStyle(.secondary)
-                }
-            }
-        }
-        .font(.caption)
-    }
-
-    private var connectingPlaceholder: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            ForEach(0..<3, id: \.self) { _ in
-                HStack {
-                    RoundedRectangle(cornerRadius: 4).fill(.quaternary).frame(width: 60, height: 14)
-                    Spacer()
-                    RoundedRectangle(cornerRadius: 4).fill(.quaternary).frame(width: 40, height: 14)
-                }
-            }
-        }
-        .padding(.vertical, 4)
-    }
-
-    private func errorView(_ message: String) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Label("Couldn't connect", systemImage: "exclamationmark.triangle")
-                .font(.subheadline)
-                .foregroundStyle(.orange)
-            Text(message)
                 .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            Button {
-                model.forceReconnect()
-            } label: {
-                Label(String(localized: "Reconnect", comment: "Reconnect button"),
-                      systemImage: "arrow.clockwise")
+                .padding(.horizontal, 10)
+                .padding(.vertical, 7)
+                .background(.primary.opacity(0.05), in: Capsule())
             }
-            .controlSize(.small)
-        }
-    }
-
-    private func batteryRows(_ snap: BudsViewModel.BudsSnapshot) -> some View {
-        VStack(spacing: 8) {
-            BatteryRow(
-                label: String(localized: "Left", comment: "Earbud side label"),
-                percent: Int(snap.leftBattery),
-                charging: snap.leftCharging,
-                placement: snap.leftInCase ? String(localized: "in case", comment: "Earbud placement label") : nil
-            )
-            BatteryRow(
-                label: String(localized: "Right", comment: "Earbud side label"),
-                percent: Int(snap.rightBattery),
-                charging: snap.rightCharging,
-                placement: snap.rightInCase ? String(localized: "in case", comment: "Earbud placement label") : nil
-            )
-            if snap.caseChargingKnown {
-                BatteryRow(
-                    label: String(localized: "Case", comment: "Battery case label"),
-                    percent: Int(snap.caseBattery),
-                    charging: snap.caseCharging,
-                    placement: nil
-                )
+            HStack(alignment: .top, spacing: 10) {
+                ForEach(presentation.components) { component in
+                    PopupBatteryCard(component: component)
+                }
             }
-        }
-    }
-
-    private func ancControl(_ snap: BudsViewModel.BudsSnapshot) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("Noise Control", comment: "ANC section title").font(.subheadline)
             HStack(spacing: 2) {
-                noiseModeButton(.off, title: String(localized: "Off"), snapshot: snap)
-                noiseModeButton(.active, title: String(localized: "ANC"), snapshot: snap)
-                noiseModeButton(.aware, title: String(localized: "Transparency"), snapshot: snap)
-                if snap.supportsAdaptiveAnc {
-                    noiseModeButton(.adaptive, title: String(localized: "Adaptive"), snapshot: snap)
+                ForEach(presentation.modes, id: \.rawValue) { mode in
+                    noiseButton(mode)
                 }
             }
             .padding(3)
-            .background(.quaternary, in: RoundedRectangle(cornerRadius: 9))
-            // Firmware refuses ANC writes while both buds are docked.
-            .disabled(snap.bothInCase)
+            .background(.primary.opacity(0.06), in: Capsule())
+
+            if let writeError {
+                HStack(alignment: .top, spacing: 6) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                    Text(writeError).fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    Button(action: clearError) { Image(systemName: "xmark") }
+                        .buttonStyle(.borderless)
+                }
+                .font(.caption)
+                .foregroundStyle(.orange)
+                .padding(8)
+                .background(.orange.opacity(0.1), in: RoundedRectangle(cornerRadius: 6))
+            }
+            HStack(spacing: 12) {
+                Spacer()
+                if presentation.canRing {
+                    Menu {
+                        Button("Ring both") { ring(.both) }
+                        Button("Ring left only") { ring(.left) }
+                        Button("Ring right only") { ring(.right) }
+                        Divider()
+                        Button("Stop ringing") { ring(.stop) }
+                    } label: { Image(systemName: "bell") }
+                    .menuStyle(.borderlessButton)
+                    .menuIndicator(.hidden)
+                    .fixedSize()
+                    .help("Find my buds")
+                }
+                Button {
+                    NotificationCenter.default.post(name: .openPixelBudsSettings, object: nil)
+                } label: { Image(systemName: "gearshape") }
+                .buttonStyle(.borderless)
+                .help("Settings…")
+            }
+            .controlSize(.small)
         }
+        .padding(16)
+        .frame(width: 360)
     }
 
-    private func noiseModeButton(_ mode: MaestroPw_AncState, title: String,
-                                 snapshot: BudsViewModel.BudsSnapshot) -> some View {
-        let selected = snapshot.anc == mode
-        return Button {
-            ancBinding(snapshot).wrappedValue = mode
-        } label: {
+    private func noiseButton(_ mode: MaestroPw_AncState) -> some View {
+        let selected = presentation.selectedAnc == mode
+        let enabled = presentation.ancEnabled
+        let title: String = switch mode {
+        case .off: "Off"
+        case .active: "ANC"
+        case .aware: "Transparency"
+        case .adaptive: "Adaptive"
+        default: ""
+        }
+        return Button { setAnc(mode) } label: {
             VStack(spacing: 4) {
                 Image(nsImage: NoiseControlIcon.image(for: mode)!)
-                    .resizable()
-                    .frame(width: 22, height: 22)
+                    .resizable().frame(width: 22, height: 22)
                     .accessibilityHidden(true)
-                Text(title)
-                    .font(.caption)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                Text(title).font(.caption2).lineLimit(1).minimumScaleFactor(0.8)
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 7)
-            .contentShape(Rectangle())
+            .padding(.vertical, 9)
+            .foregroundStyle(enabled && selected ? Color.accentColor : Color.primary.opacity(enabled ? 0.8 : 0.5))
             .background {
                 if selected {
-                    RoundedRectangle(cornerRadius: 6)
-                        .fill(Color.accentColor.opacity(0.16))
+                    Capsule().fill(enabled ? Color.accentColor.opacity(0.16) : Color.primary.opacity(0.13))
                 }
             }
+            .contentShape(Capsule())
         }
         .buttonStyle(.plain)
+        .disabled(!enabled)
         .accessibilityLabel(title)
         .accessibilityAddTraits(selected ? [.isSelected] : [])
-        .help(title)
-    }
-
-    /// Informational banner shown when both buds are sitting in the case.
-    /// Most settings writes will fail with status 9 in that state, so we tell
-    /// the user upfront instead of letting them discover it through errors.
-    private var inCaseHint: some View {
-        HStack(alignment: .top, spacing: 6) {
-            Image(systemName: "info.circle")
-                .foregroundStyle(.secondary)
-                .imageScale(.small)
-            Text("Buds are in the case. Take one out and wear it to change settings.", comment: "In-case hint banner")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-        }
-        .padding(8)
-        .background(
-            RoundedRectangle(cornerRadius: 6)
-                .fill(Color.secondary.opacity(0.08))
-        )
-    }
-
-    private func ancBinding(_ snap: BudsViewModel.BudsSnapshot) -> Binding<MaestroPw_AncState> {
-        Binding(
-            get: { snap.anc },
-            set: { model.setAnc($0) }
-        )
-    }
-
-    private var footer: some View {
-        HStack(spacing: 8) {
-            if let s = model.snapshot {
-                Text("Updated \(s.updatedAt, format: .dateTime.hour().minute().second())")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-            }
-            Spacer()
-            if model.snapshot?.canRingBuds == true {
-                findMenu
-            }
-            Button {
-                model.forceReconnect()
-            } label: {
-                Image(systemName: "arrow.clockwise")
-            }
-            .buttonStyle(.borderless)
-            .controlSize(.small)
-            .help("Reconnect")
-            Button {
-                NotificationCenter.default.post(name: .openPixelBudsSettings, object: nil)
-            } label: {
-                Image(systemName: "gearshape")
-            }
-            .buttonStyle(.borderless)
-            .controlSize(.small)
-            .help("Settings…")
-            Button(String(localized: "Quit", comment: "Quit application button")) {
-                NSApplication.shared.terminate(nil)
-            }
-            .buttonStyle(.borderless)
-            .controlSize(.small)
-        }
-    }
-
-    /// Drop-down for the GFPS "ring my buds" command. Only renders when the
-    /// secondary GFPS channel actually opened. We keep a separate Stop entry
-    /// because the buds keep beeping until they hear a tap or our stop frame.
-    private var findMenu: some View {
-        Menu {
-            Button(String(localized: "Ring both", comment: "Ring both buds menu item")) { model.ringBuds(.both) }
-            Button(String(localized: "Ring left only", comment: "Ring left bud menu item")) { model.ringBuds(.left) }
-            Button(String(localized: "Ring right only", comment: "Ring right bud menu item")) { model.ringBuds(.right) }
-            Divider()
-            Button(String(localized: "Stop ringing", comment: "Stop ring menu item")) { model.ringBuds(.stop) }
-        } label: {
-            Image(systemName: "bell")
-        }
-        .menuStyle(.borderlessButton)
-        .menuIndicator(.hidden)
-        .fixedSize()
-        .controlSize(.small)
-        .help("Find my buds")
     }
 }
 
-private struct BatteryRow: View {
-    let label: String
-    let percent: Int
-    let charging: Bool
-    let placement: String?
+private struct PopupBatteryCard: View {
+    let component: PopupComponent
 
     var body: some View {
-        HStack {
-            Text(label).frame(width: 50, alignment: .leading)
-            BatteryBar(percent: percent, charging: charging)
-            HStack(spacing: 4) {
-                Text("\(percent)%")
-                    .font(.system(.body, design: .monospaced))
-                if charging {
-                    Image(systemName: "bolt.fill").foregroundStyle(.green).imageScale(.small)
+        VStack(spacing: 6) {
+            Text(component.kind.rawValue).font(.caption).foregroundStyle(.secondary)
+            Image(nsImage: component.image)
+                .resizable().scaledToFit()
+                .frame(height: 108)
+                .saturation(component.available ? 1 : 0)
+                .opacity(component.available ? 1 : 0.4)
+                .accessibilityHidden(true)
+            Text(component.status.label)
+                .font(.system(size: 10))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            GeometryReader { geometry in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.primary.opacity(0.08))
+                    Capsule().fill(barColor.opacity(0.65))
+                        .frame(width: geometry.size.width * CGFloat(component.percent ?? 0) / 100)
+                    Text(component.batteryLabel)
+                        .font(.system(size: 11, weight: .semibold, design: .rounded))
+                        .foregroundStyle(Color.primary)
+                        .frame(maxWidth: .infinity)
                 }
-                if let placement {
-                    Text(placement).font(.caption2).foregroundStyle(.secondary)
-                }
+                .clipShape(Capsule())
             }
-            .frame(width: 90, alignment: .trailing)
+            .frame(height: 18)
+            .accessibilityLabel("\(component.kind.rawValue) battery \(component.batteryLabel)")
         }
-    }
-}
-
-private struct BatteryBar: View {
-    let percent: Int
-    let charging: Bool
-
-    private var fraction: CGFloat {
-        CGFloat(max(0, min(100, percent))) / 100.0
+        .frame(maxWidth: .infinity)
     }
 
-    private var color: Color {
-        if percent < 20 { return .red }
-        if percent < 40 { return .yellow }
-        return .green
-    }
-
-    var body: some View {
-        GeometryReader { geo in
-            ZStack(alignment: .leading) {
-                RoundedRectangle(cornerRadius: 3)
-                    .fill(.quaternary)
-                RoundedRectangle(cornerRadius: 3)
-                    .fill(color)
-                    .frame(width: geo.size.width * fraction)
-            }
-        }
-        .frame(height: 10)
+    private var barColor: Color {
+        guard component.available, let percent = component.percent else { return .secondary }
+        return percent < 20 ? .red : .green
     }
 }
