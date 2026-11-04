@@ -25,6 +25,7 @@ final class OutputSpectrumNativeCapture: OutputSpectrumCapture, @unchecked Senda
     private var aggregate = AudioObjectID(kAudioObjectUnknown)
     private var ioProc: AudioDeviceIOProcID?
     private var timer: DispatchSourceTimer?
+    private var formatListener: AudioObjectPropertyListenerBlock?
 
     func start(deliver: @escaping @Sendable (Result<[Double], Error>) -> Void) async throws {
         try Task.checkCancellation()
@@ -66,10 +67,26 @@ final class OutputSpectrumNativeCapture: OutputSpectrumCapture, @unchecked Senda
         description.isPrivate = true
         description.muteBehavior = .unmuted
         try check(AudioHardwareCreateProcessTap(description, &tap), "Create audio tap")
-        var format = AudioStreamBasicDescription()
-        var size = UInt32(MemoryLayout.size(ofValue: format))
-        var address = AudioObjectPropertyAddress(mSelector: kAudioTapPropertyFormat, mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
-        try check(AudioObjectGetPropertyData(tap, &address, 0, nil, &size, &format), "Read audio format")
+        let format = try readFormat()
+        let observedTap = tap
+        let listener: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
+            guard let self, self.tap == observedTap, !self.isCancelled else { return }
+            do {
+                guard OutputSpectrumFormat.hasChanged(from: format, to: try self.readFormat()) else { return }
+                deliver(.failure(OutputSpectrumError(message: "Audio format changed. Try again.")))
+            } catch {
+                deliver(.failure(error))
+            }
+            // Listener callbacks run on control, never the synchronous IO queue.
+            self.close()
+        }
+        var address = Self.formatAddress
+        try check(AudioObjectAddPropertyListenerBlock(tap, &address, Self.control, listener), "Watch audio format")
+        formatListener = listener
+        // Covers a change between the initial read and listener registration.
+        guard !OutputSpectrumFormat.hasChanged(from: format, to: try readFormat()) else {
+            throw OutputSpectrumError(message: "Audio format changed. Try again.")
+        }
         guard format.mFormatID == kAudioFormatLinearPCM,
               format.mFormatFlags & kAudioFormatFlagIsFloat != 0,
               format.mBitsPerChannel == 32, format.mChannelsPerFrame == 1,
@@ -101,7 +118,26 @@ final class OutputSpectrumNativeCapture: OutputSpectrumCapture, @unchecked Senda
         timer.resume()
     }
 
+    private static var formatAddress: AudioObjectPropertyAddress {
+        AudioObjectPropertyAddress(mSelector: kAudioTapPropertyFormat,
+                                   mScope: kAudioObjectPropertyScopeGlobal,
+                                   mElement: kAudioObjectPropertyElementMain)
+    }
+
+    private func readFormat() throws -> AudioStreamBasicDescription {
+        var format = AudioStreamBasicDescription()
+        var size = UInt32(MemoryLayout.size(ofValue: format))
+        var address = Self.formatAddress
+        try check(AudioObjectGetPropertyData(tap, &address, 0, nil, &size, &format), "Read audio format")
+        return format
+    }
+
     private func close() {
+        if let formatListener, tap != kAudioObjectUnknown {
+            var address = Self.formatAddress
+            AudioObjectRemovePropertyListenerBlock(tap, &address, Self.control, formatListener)
+        }
+        formatListener = nil
         timer?.cancel()
         timer = nil
         if aggregate != kAudioObjectUnknown, let ioProc {
@@ -170,5 +206,15 @@ final class OutputSpectrumSamples {
         } else {
             deliver(.success(levels))
         }
+    }
+}
+
+/// Compare semantic fields only; reserved bytes are not part of the audio format.
+enum OutputSpectrumFormat {
+    static func hasChanged(from old: AudioStreamBasicDescription, to new: AudioStreamBasicDescription) -> Bool {
+        old.mSampleRate != new.mSampleRate || old.mFormatID != new.mFormatID ||
+        old.mFormatFlags != new.mFormatFlags || old.mBytesPerPacket != new.mBytesPerPacket ||
+        old.mFramesPerPacket != new.mFramesPerPacket || old.mBytesPerFrame != new.mBytesPerFrame ||
+        old.mChannelsPerFrame != new.mChannelsPerFrame || old.mBitsPerChannel != new.mBitsPerChannel
     }
 }
