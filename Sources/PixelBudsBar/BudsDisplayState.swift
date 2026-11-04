@@ -23,6 +23,7 @@ struct BudsDisplayState: Equatable, Codable {
 
     enum ComponentStatus: String {
         case disconnected = "Disconnected"
+        case updating = "Updating"
         case connected = "Connected"
         case charging = "Charging"
         case chargingInCase = "Charging in case"

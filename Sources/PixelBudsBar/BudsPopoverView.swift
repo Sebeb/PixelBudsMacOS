@@ -7,7 +7,8 @@ struct BudsPopoverView: View {
     var body: some View {
         PopupContentView(
             presentation: PopupPresentation(snapshot: model.snapshot, retained: model.lastKnown,
-                                            connection: model.connectionState),
+                                            connection: model.connectionState,
+                                            nativeConnected: model.pairedDevices.first { $0.id == model.selectedDeviceID }?.connected == true),
             writeError: model.lastWriteError,
             setAnc: model.setAnc,
             clearError: model.clearWriteError,

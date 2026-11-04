@@ -157,9 +157,10 @@ you click the gear button:
 
 `runLiveSession()` is a `while !Task.isCancelled` loop. Each iteration:
 
-1. Calls `runOneSession()` — opens the connection, fetches initial
-   settings, subscribes to runtime + settings change streams, and runs a
-   liveness heartbeat. Returns when any of those tasks finishes (drop).
+1. Calls `runOneSession()`: opens the connection, publishes initial runtime,
+   subscribes to runtime + settings change streams, and runs sequential optional
+   hydration plus a liveness heartbeat. Returns on a stream end or heartbeat
+   failure; completing hydration leaves the session running.
 2. Tears down the dead connection.
 3. Computes a backoff (1s, 2s, 4s, 8s, 10s cap) and sleeps.
 4. Loops.
@@ -524,3 +525,18 @@ menu selection, keyboard handling and disabled state still come from `Picker`.
 The popup noise selector shares one matched-geometry capsule between selected
 buttons. Canonical model selection changes animate over 220 ms; Reduce Motion
 disables this animation. There is no separate optimistic selection state.
+
+### Progressive session startup
+
+The first runtime read publishes battery and placement immediately and marks the
+control session connected. ANC and optional settings do not gate that publication.
+A finite hydration child reads missing fields sequentially alongside the primary
+runtime and settings subscriptions. Hydration completion does not end the session;
+only stream termination or heartbeat failure does. Initial hydration, popover
+refresh, and undocking refresh share a per-connection gate. Each optional result
+rechecks connection identity, cancellation, and whether its field is still missing,
+so subscription updates and user actions take precedence over an in-flight read.
+
+While connecting, popup components show Updating with any address-scoped cached
+levels dimmed. A natively connected selected pair shows Syncing in the header;
+that OS connection does not enable controls or establish live component state.
