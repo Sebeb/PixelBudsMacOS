@@ -92,6 +92,7 @@ struct SettingsView: View {
                 Toggle("Show noise-control icon", isOn: $noiseSymbols)
             }
             Section("Application") {
+                RaycastInstallView()
                 Toggle(isOn: Binding(
                     get: { model.backgroundMonitoringEnabled },
                     set: { model.setBackgroundMonitoring($0) }

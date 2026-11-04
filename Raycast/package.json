@@ -1,0 +1,74 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "pixel-buds-bar",
+  "title": "Pixel Buds Bar",
+  "description": "Control noise modes and find your connected Pixel Buds through Pixel Buds Bar.",
+  "icon": "icon.png",
+  "author": "kashamalaga",
+  "categories": [
+    "System"
+  ],
+  "license": "MIT",
+  "commands": [
+    {
+      "name": "noise-cancellation",
+      "title": "Noise Cancellation",
+      "description": "Noise Cancellation using the Pixel Buds Bar connection.",
+      "mode": "no-view"
+    },
+    {
+      "name": "transparency",
+      "title": "Transparency",
+      "description": "Transparency using the Pixel Buds Bar connection.",
+      "mode": "no-view"
+    },
+    {
+      "name": "off",
+      "title": "Noise Control Off",
+      "description": "Noise Control Off using the Pixel Buds Bar connection.",
+      "mode": "no-view"
+    },
+    {
+      "name": "adaptive",
+      "title": "Adaptive Noise Control",
+      "description": "Adaptive Noise Control using the Pixel Buds Bar connection.",
+      "mode": "no-view"
+    },
+    {
+      "name": "ring-both",
+      "title": "Ring Both Buds",
+      "description": "Ring Both Buds using the Pixel Buds Bar connection.",
+      "mode": "no-view"
+    },
+    {
+      "name": "ring-left",
+      "title": "Ring Left Bud",
+      "description": "Ring Left Bud using the Pixel Buds Bar connection.",
+      "mode": "no-view"
+    },
+    {
+      "name": "ring-right",
+      "title": "Ring Right Bud",
+      "description": "Ring Right Bud using the Pixel Buds Bar connection.",
+      "mode": "no-view"
+    },
+    {
+      "name": "stop-ringing",
+      "title": "Stop Ringing",
+      "description": "Stop Ringing using the Pixel Buds Bar connection.",
+      "mode": "no-view"
+    }
+  ],
+  "dependencies": {
+    "@raycast/api": "2.10.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.0.0"
+  },
+  "scripts": {
+    "build": "ray build -e dist",
+    "bundle": "ray bundle",
+    "test": "node --test tests/*.cjs"
+  }
+}
