@@ -43,15 +43,26 @@ final class StatusPopup: NSObject, NSWindowDelegate {
         _ = contentViewController?.view
         contentViewController?.view.layoutSubtreeIfNeeded()
         guard positionPanel() else { return }
-        // AppKit clears the pressed highlight when mouse tracking ends.
-        (button as? NSButton)?.state = .on
         panel.makeKeyAndOrderFront(nil)
         installDismissalMonitors()
+        updateAnchorHighlight()
     }
 
     func updatePosition() {
         guard isShown else { return }
         if !positionPanel() { performClose(nil) }
+        updateAnchorHighlight()
+    }
+
+    private func updateAnchorHighlight() {
+        guard let anchor else { return }
+        // Popup selection must outlive AppKit's temporary pressed highlight.
+        anchor.wantsLayer = true
+        anchor.layer?.cornerRadius = 5
+        anchor.effectiveAppearance.performAsCurrentDrawingAppearance {
+            anchor.layer?.backgroundColor = isShown
+                ? NSColor.unemphasizedSelectedContentBackgroundColor.cgColor : nil
+        }
     }
 
     @discardableResult
@@ -74,8 +85,8 @@ final class StatusPopup: NSObject, NSWindowDelegate {
     }
 
     func performClose(_ sender: Any?) {
-        (anchor as? NSButton)?.state = .off
         panel.orderOut(sender)
+        updateAnchorHighlight()
         if let localMonitor { NSEvent.removeMonitor(localMonitor) }
         if let globalMonitor { NSEvent.removeMonitor(globalMonitor) }
         if let spaceObserver { NSWorkspace.shared.notificationCenter.removeObserver(spaceObserver) }
