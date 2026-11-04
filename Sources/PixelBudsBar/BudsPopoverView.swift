@@ -293,7 +293,7 @@ private struct PopupBatteryCard: View {
 
     @ViewBuilder
     private func chargingHighlight(width: CGFloat) -> some View {
-        if isCharging && !reduceMotion {
+        if isCharging, let percent = component.percent, percent < 100, !reduceMotion {
             TimelineView(.animation(minimumInterval: 1.0 / 30)) { context in
                 let highlightWidth = max(18, width * 0.5)
                 let phase = context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1.8) / 1.8
