@@ -63,3 +63,31 @@ struct SettingsPage<Content: View>: View {
         }
     }
 }
+
+/// Keep native menu behavior while giving the row its own leading label.
+struct SettingsPicker<Selection: Hashable, Content: View>: View {
+    let title: LocalizedStringKey
+    @Binding var selection: Selection
+    let content: Content
+
+    init(_ title: LocalizedStringKey, selection: Binding<Selection>, @ViewBuilder content: () -> Content) {
+        self.title = title
+        _selection = selection
+        self.content = content()
+    }
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Text(title)
+            Spacer(minLength: 8)
+            Picker(title, selection: $selection) { content }
+                .labelsHidden()
+                .pickerStyle(.menu)
+                .buttonStyle(.borderless)
+                .controlSize(.regular)
+                .fixedSize()
+                .accessibilityLabel(Text(title))
+        }
+        .font(.body)
+    }
+}

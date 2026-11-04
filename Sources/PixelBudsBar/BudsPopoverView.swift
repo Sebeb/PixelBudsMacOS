@@ -28,6 +28,9 @@ struct BudsPopoverView: View {
 }
 
 struct PopupContentView: View {
+    @Namespace private var noiseSelection
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     let presentation: PopupPresentation
     var writeError: String? = nil
     var setAnc: (MaestroPw_AncState) -> Void = { _ in }
@@ -105,6 +108,7 @@ struct PopupContentView: View {
             }
             .padding(3)
             .background(.primary.opacity(0.06), in: Capsule())
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: presentation.selectedAnc)
 
             if let writeError {
                 HStack(alignment: .top, spacing: 6) {
@@ -174,6 +178,7 @@ struct PopupContentView: View {
             .background {
                 if selected {
                     Capsule().fill(enabled ? Color.accentColor.opacity(0.16) : Color.primary.opacity(0.13))
+                        .matchedGeometryEffect(id: "noiseSelection", in: noiseSelection)
                 }
             }
             .contentShape(Capsule())
