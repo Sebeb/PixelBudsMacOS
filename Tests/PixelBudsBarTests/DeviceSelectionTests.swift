@@ -1,4 +1,6 @@
 import XCTest
+import GoogleProvider
+import HeadphoneCore
 @testable import PixelBudsBar
 
 @MainActor
@@ -161,9 +163,17 @@ final class DeviceSelectionTests: XCTestCase {
     }
 
     func testProductIDIdentifiesModelWithoutPersonalName() {
-        XCTAssertEqual(BudsConnection.Model.from(productID: 0x3004), .gen1)
-        XCTAssertEqual(BudsConnection.Model.from(productID: 0x3005), .gen2)
-        XCTAssertEqual(BudsConnection.Model.from(productID: nil), .unknown)
-        XCTAssertEqual(BudsConnection.Model.from(productID: 0xffff), .unknown)
+        XCTAssertEqual(providerModel(productID: 0x3004).displayName, "Pixel Buds Pro")
+        XCTAssertEqual(providerModel(productID: 0x3005).displayName, "Pixel Buds Pro 2")
+        XCTAssertEqual(providerModel(productID: nil), .unknown)
+        XCTAssertEqual(providerModel(productID: 0xffff), .unknown)
     }
+}
+
+private func providerModel(productID: Int?) -> PresentationModel {
+    guard let productID else { return .unknown }
+    let identity = DeviceIdentity(id: "fixture", name: "Personal name", manufacturerID: "00e0", productID: String(format: "%04x", productID))
+    guard let rule = GoogleProfiles.manifest.matchingRules.first(where: { $0.matches(identity) }),
+          let profile = GoogleProfiles.manifest.models.first(where: { $0.id == rule.modelID }) else { return .unknown }
+    return PresentationModel(profile: profile)
 }

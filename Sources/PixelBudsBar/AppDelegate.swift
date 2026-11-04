@@ -2,7 +2,7 @@ import AppKit
 import Combine
 import IOBluetooth
 import KeyboardShortcuts
-import MaestroIOBluetooth
+import HeadphoneCore
 import OSLog
 import SwiftUI
 
@@ -36,7 +36,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
 
     /// Retains the IOBluetooth baseband-connect subscription. When the buds
     /// re-establish their ACL link (e.g. multipoint focus handed back from the
-    /// phone), this fires and we rebuild the Maestro session immediately
+    /// phone), this fires and we rebuild the provider session immediately
     /// instead of waiting on the blind backoff loop in BudsViewModel.
     private var budsConnectNotification: IOBluetoothUserNotification?
 
@@ -102,8 +102,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
         // until then KeyboardShortcuts ignores it silently.
         KeyboardShortcuts.onKeyUp(for: .ringBuds) { [weak self] in
             guard let self else { return }
-            // Only attempt the ring if the GFPS channel actually opened —
-            // otherwise we'd just produce a confusing write error in the UI.
+            // Shortcuts use the same live Find availability as the popup.
             guard self.model.snapshot?.canRingBuds == true else { return }
             self.model.ringBuds(.both)
         }
@@ -161,7 +160,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
 
         // Funnel each new snapshot into the low-battery notifier. Distinct
         // values only, so a noisy stream of identical snapshots doesn't
-        // matter — the notifier already has hysteresis but skipping the
+        // matter , the notifier already has hysteresis but skipping the
         // re-evaluation entirely is cheaper.
         model.$snapshot
             .compactMap { $0 }
@@ -174,7 +173,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
     }
 
     /// Subscribe to system-wide Bluetooth baseband connect events. IOBluetooth
-    /// delivers these on the registering thread's run loop — we register from
+    /// delivers these on the registering thread's run loop , we register from
     /// the main run loop here, so `budsBasebandConnected` is invoked on main.
     private func observeBluetoothReconnects() {
         budsConnectNotification = IOBluetoothDevice.register(
@@ -185,9 +184,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
 
     /// Fires whenever *any* Bluetooth device establishes a baseband connection.
     /// We filter to our Pixel Buds and, when we're not already healthy, force a
-    /// fresh Maestro session. A baseband (re)connect after a multipoint handoff
+    /// fresh provider session. A baseband (re)connect after a multipoint handoff
     /// almost always means our RFCOMM control channel went stale, so this is the
-    /// moment to rebuild it — and it un-wedges the case where the backoff loop
+    /// moment to rebuild it , and it un-wedges the case where the backoff loop
     /// has been failing to re-acquire the channel while the phone held primary.
     @objc private func budsBasebandConnected(
         _ notification: IOBluetoothUserNotification,
@@ -196,8 +195,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
         model.refreshPairedDevices()
         guard device.addressString == model.selectedDeviceID else { return }
         // Only intervene when we're idle or wedged in an error. We must NOT
-        // interrupt an in-progress connect (`.connecting`) — that includes the
-        // very first connect at launch, which races this notification — nor a
+        // interrupt an in-progress connect (`.connecting`) , that includes the
+        // very first connect at launch, which races this notification , nor a
         // healthy `.connected` session (its own stream-drop handling covers
         // blips). Forcing a reconnect mid-open would cancel the in-flight open
         // and churn for nothing.
@@ -205,7 +204,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
         case .connecting, .connected:
             return
         case .idle, .error:
-            log.info("buds baseband connected while \(String(describing: self.model.connectionState)) — forcing Maestro reconnect")
+            log.info("buds baseband connected while \(String(describing: self.model.connectionState)) , restarting provider session")
             model.forceReconnect()
         }
     }
@@ -215,17 +214,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
     private func refreshStatusItem() {
         let connected = model.connectionState == .connected
         let display = model.lastKnown
-        let artwork = DeviceArtwork.resolved(reported: display?.reportedModelID,
-                                             selected: display?.selectedArtworkID, model: display?.model ?? .unknown)
-        let components = StatusDisplay.components(
-            left: display?.leftBattery, leftKnown: display?.leftBattery != nil,
-            right: display?.rightBattery, rightKnown: display?.rightBattery != nil,
-            caseLevel: display?.caseBattery, caseKnown: display?.caseBattery != nil, model: display?.model ?? .unknown,
-            artwork: artwork,
-            leftAvailable: connected && model.snapshot?.leftBatteryKnown == true,
-            rightAvailable: connected && model.snapshot?.rightBatteryKnown == true,
-            caseAvailable: connected && model.snapshot?.caseChargingKnown == true
-        )
+        let components = connected ? model.snapshot?.neutral.map {
+            StatusDisplay.components(snapshot: $0, resourcesURL: model.snapshot?.resourcesURL,
+                variant: DeviceArtwork.resolved(profile: $0.profile, reported: $0.artworkVariantID,
+                    selected: model.effectiveArtworkSelection, resourcesURL: model.selectedResourcesURL)?.variant)
+        } ?? [] : []
         let preferredMode = StatusBatteryMode(rawValue: UserDefaults.standard.string(forKey: StatusDisplay.batteryKey) ?? "") ?? StatusDisplay.defaultBatteryMode
         let now = ProcessInfo.processInfo.systemUptime
         let autohide = StatusAutohideMode(rawValue: UserDefaults.standard.string(forKey: StatusDisplay.autohideKey) ?? "") ?? .off
@@ -252,7 +245,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
                                       noiseIsCurrent: noiseIsCurrent, showDeviceIcons: showDeviceIcons,
                                       noiseIsDimmed: noiseIsDimmed)
         }
-        var description = "Pixel Buds"
+        var description = model.snapshot?.deviceName ?? model.lastKnown?.deviceName ?? "Headphones"
         if model.nativeConnected && !connected {
             description += ", syncing"
         } else {

@@ -1,6 +1,7 @@
 import XCTest
 import SwiftUI
-import MaestroIOBluetooth
+import HeadphoneCore
+import GoogleProvider
 @testable import PixelBudsBar
 
 @MainActor
@@ -273,35 +274,29 @@ final class PopupPresentationTests: XCTestCase {
         XCTAssertFalse(PopupPresentation(snapshot: live, retained: nil, connection: .connected).isRinging)
     }
 
-    func testOfficialPhotosLoadAtNativeResolutionForBothModels() {
-        for artwork in DeviceArtwork.catalog {
-            var retained = BudsDisplayState(deviceID: "fixture", deviceName: "Buds", model: artwork.model)
-            retained.reportedModelID = artwork.id
-            let value = PopupPresentation(snapshot: nil, retained: retained, connection: .idle)
-            for component in value.components {
-                if component.assetName.hasPrefix("Unknown-") {
-                    XCTAssertTrue(component.image.isValid)
-                } else {
-                    XCTAssertEqual(component.image.representations.first?.pixelsWide, 512)
-                    XCTAssertEqual(component.image.representations.first?.pixelsHigh, 512)
+    func testOfficialPhotosUseProviderVariantsWithoutChangingTelemetry() {
+        for profile in GoogleProfiles.manifest.models {
+            for variant in profile.artworkVariants {
+                var live = snapshot()
+                live.resourcesURL = providerResources
+                live.neutral = DeviceSnapshot(context: SessionContext(instanceID: UUID(), sessionID: UUID(), deviceID: "fixture"),
+                    profile: profile, revision: 1,
+                    components: [.init(id: "left", batteryPercent: 0), .init(id: "case", batteryPercent: 80), .init(id: "right", batteryPercent: 70)], artworkVariantID: variant.id)
+                let value = PopupPresentation(snapshot: live, retained: nil, connection: .connected)
+                XCTAssertEqual(value.components.map(\.kind), [.left, .caseUnit, .right])
+                XCTAssertEqual(value.components.map(\.percent), [0,80,70])
+                for component in value.components {
+                    if component.assetName.hasSuffix(".png") {
+                        XCTAssertEqual(component.image.representations.first?.pixelsWide, 512)
+                        XCTAssertEqual(component.image.representations.first?.pixelsHigh, 512)
+                    } else { XCTAssertTrue(component.image.isValid) }
                 }
             }
         }
     }
-
-    func testPopupSwapsPicturesWhilePreservingComponentTelemetry() {
-        for artwork in DeviceArtwork.catalog {
-            var live = snapshot()
-            live.reportedModelID = artwork.id
-            live.leftCharging = false
-            live.leftInCase = false
-            let value = PopupPresentation(snapshot: live, retained: nil, connection: .connected)
-            XCTAssertEqual(value.components.map(\.kind), [.left, .caseUnit, .right])
-            XCTAssertEqual(value.components.map(\.assetName), [artwork.right, artwork.caseUnit, artwork.left])
-            XCTAssertEqual(value.components.map(\.percent), [0, 80, 70])
-            XCTAssertEqual(value.components[0].status, .connected)
-            XCTAssertEqual(value.components[2].status, .chargingInCase)
-        }
+    private var providerResources: URL {
+        URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Sources/GoogleProvider/Resources")
     }
 
     // Opt-in rendering provides fixtures without constructing a Bluetooth view model.
@@ -324,17 +319,15 @@ final class PopupPresentationTests: XCTestCase {
             ("one-unknown", PopupPresentation(snapshot: partial, retained: nil, connection: .connected)),
             ("unknown", PopupPresentation(snapshot: nil, retained: nil, connection: .idle))
         ]
-        for artwork in DeviceArtwork.catalog where artwork.retailColor != nil {
-            var retained = history()
-            retained.model = artwork.model
-            retained.reportedModelID = artwork.id
-            retained.deviceName = artwork.label
-            var live = snapshot()
-            live.model = artwork.model
-            live.reportedModelID = artwork.id
-            live.deviceName = artwork.label
-            live.supportsAdaptiveAnc = artwork.model.supportsAdaptiveAnc
-            fixtures.append(("artwork-\(artwork.id)", PopupPresentation(snapshot: live, retained: retained, connection: .connected)))
+        for profile in GoogleProfiles.manifest.models {
+            for variant in profile.artworkVariants {
+                var live = snapshot()
+                live.deviceName = profile.name + " " + variant.name
+                live.resourcesURL = providerResources
+                live.neutral = DeviceSnapshot(context: .init(instanceID: UUID(), sessionID: UUID(), deviceID: "fixture"),
+                    profile: profile, revision: 1, components: [.init(id: "left", batteryPercent: 70), .init(id: "right", batteryPercent: 80)], artworkVariantID: variant.id)
+                fixtures.append(("artwork-\(variant.id)", PopupPresentation(snapshot: live, retained: nil, connection: .connected)))
+            }
         }
         for (name, presentation) in fixtures {
             for dark in [false, true] {

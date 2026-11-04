@@ -3,7 +3,7 @@ import Foundation
 struct PairedBuds: Identifiable, Equatable {
     let id: String
     let name: String
-    let model: BudsConnection.Model
+    let model: PresentationModel
     let connected: Bool
 }
 

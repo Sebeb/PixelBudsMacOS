@@ -1,6 +1,7 @@
 import XCTest
 @testable import GoogleProvider
 import HeadphoneCore
+import Maestro
 
 final class GoogleProfilesTests: XCTestCase {
     func testProfilesSeparateModelCapabilityFromArtworkIdentity() {
@@ -12,4 +13,14 @@ final class GoogleProfilesTests: XCTestCase {
         XCTAssertEqual(first.features.first { $0.id == GoogleProfiles.otts }?.access, .readOnly)
         XCTAssertTrue(second.components.allSatisfy { $0.popupArtwork != nil && $0.menuBarArtwork != nil })
     }
+    func testBalanceMappingAndUnknownGestureRemainExplicit() {
+        XCTAssertEqual(GoogleProvider.balance(200), -100)
+        XCTAssertEqual(GoogleProvider.balance(199), 100)
+        XCTAssertEqual(GoogleProvider.balance(0), 0)
+        var control = MaestroPw_GestureControl()
+        control.left.type.value = .UNRECOGNIZED(999)
+        control.right.type.value = .actionTargetAssistantQuery
+        XCTAssertEqual(GoogleProvider.gestures(control), .assignments(["left": "unknown", "right": "assistant"]))
+    }
+
 }

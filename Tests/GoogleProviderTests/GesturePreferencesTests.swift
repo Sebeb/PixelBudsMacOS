@@ -1,6 +1,6 @@
 import XCTest
-import MaestroIOBluetooth
-@testable import PixelBudsBar
+import Maestro
+@testable import GoogleProvider
 
 final class GesturePreferencesTests: XCTestCase {
     func testCycleVisibilityRequiresTouchAndEitherNoiseControlGesture() {

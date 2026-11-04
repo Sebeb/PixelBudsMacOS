@@ -21,8 +21,8 @@ public enum GoogleProfiles {
             + (secondGeneration ? [.init(id: "adaptive", name: "Adaptive", category: "adaptive")] : [])
         let components = [("left", ComponentRole.left, "Left"), ("case", .caseUnit, "Case"), ("right", .right, "Right")].map { id, role, name in
             ComponentDescriptor(id: id, role: role, name: name,
-                menuBarArtwork: .init(path: role == .caseUnit ? "PixelBudsCase.svg" : "PixelBud\(name).svg", isTemplate: true, accessibilityLabel: name),
-                popupArtwork: .init(path: "PixelBudsPro\(secondGeneration ? "2" : "")-\(name).png", accessibilityLabel: name))
+                menuBarArtwork: .init(path: role == .caseUnit ? "PixelBudsCase.svg" : "PixelBud\(secondGeneration ? "" : "Gen1")\(name == "Left" ? "Right" : "Left").svg", isTemplate: true, accessibilityLabel: name),
+                popupArtwork: .init(path: "PixelBudsPro\(secondGeneration ? "2" : "")-\(name == "Left" ? "Right" : name == "Right" ? "Left" : name).png", accessibilityLabel: name))
         }
         var features = [FeatureDescriptor(id: CommonFeature.noiseControl, name: "Noise Control", verification: .verified, access: .readWrite, editor: .choice,
                                          choices: modes.map { .init(id: $0.id, name: $0.name) }, noiseModes: modes),
@@ -50,7 +50,8 @@ public enum GoogleProfiles {
             name: secondGeneration ? "Pixel Buds Pro 2" : "Pixel Buds Pro", verification: .verified,
             components: components, features: features,
             menuBarArtwork: .init(path: "BudsTemplate.png", isTemplate: true, accessibilityLabel: "Pixel Buds"),
-            popupArtwork: components[1].popupArtwork)
+            popupArtwork: components[1].popupArtwork,
+            artworkVariants: GoogleArtwork.records.filter { $0.modelID == id + (secondGeneration ? ".pro2" : ".pro") }.map(\.variant))
     }
     public static let manifest = ExtensionManifest(id: id, publisherID: "com.pixelbuds", name: "Google", version: .init(1,0,0),
         transportServices: [maestroService, gfpsService], executable: "GoogleExtension",

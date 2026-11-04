@@ -1,5 +1,5 @@
 import XCTest
-import MaestroIOBluetooth
+import HeadphoneCore
 @testable import PixelBudsBar
 
 @MainActor
@@ -8,8 +8,8 @@ final class NoiseControlQueueTests: XCTestCase {
     private let session = Session()
 
     func testDockedChoicesCoalesceAndUndockingFlushesWithoutHeadEvents() async {
-        var writes: [MaestroPw_AncState] = []
-        var selection: MaestroPw_AncState?
+        var writes: [NoiseMode] = []
+        var selection: NoiseMode?
         let sent = expectation(description: "latest choice applied")
         let queue = NoiseControlQueue<Session>(retryDelay: .milliseconds(10), write: { _, state in writes.append(state) },
             selectionChanged: { selection = $0 }, succeeded: { _ in sent.fulfill() },
@@ -43,7 +43,7 @@ final class NoiseControlQueueTests: XCTestCase {
         let sent = expectation(description: "choice applied without a sensor event")
         let queue = NoiseControlQueue<Session>(retryDelay: .milliseconds(10), write: { _, _ in
             attempts += 1
-            if attempts == 1 { throw RpcError.serverError(status: 9) }
+            if attempts == 1 { throw ProviderCommandError(description: "Not ready", retryable: true) }
         }, selectionChanged: { _ in }, succeeded: { _ in sent.fulfill() },
             failed: { _ in XCTFail("Precondition rejection must remain queued") })
         queue.update(session: session, bothInCase: false)
@@ -67,12 +67,12 @@ final class NoiseControlQueueTests: XCTestCase {
     }
 
     func testRetriesUseLatestChoiceWithoutAdditionalTelemetry() async {
-        var writes: [MaestroPw_AncState] = []
+        var writes: [NoiseMode] = []
         let attempted = expectation(description: "initial attempt")
         let sent = expectation(description: "queued choice applied")
         let queue = NoiseControlQueue<Session>(retryDelay: .milliseconds(10), write: { _, state in
             writes.append(state)
-            if writes.count == 1 { attempted.fulfill(); throw RpcError.serverError(status: 9) }
+            if writes.count == 1 { attempted.fulfill(); throw ProviderCommandError(description: "Not ready", retryable: true) }
         }, selectionChanged: { _ in }, succeeded: { _ in sent.fulfill() },
             failed: { _ in XCTFail("Rejection should be queued") })
         queue.update(session: session, bothInCase: false)
@@ -90,7 +90,7 @@ final class NoiseControlQueueTests: XCTestCase {
         let queue = NoiseControlQueue<Session>(retryDelay: .milliseconds(10), write: { _, _ in
             attempts += 1
             attempted.fulfill()
-            throw RpcError.serverError(status: 9)
+            throw ProviderCommandError(description: "Not ready", retryable: true)
         }, selectionChanged: { _ in }, succeeded: { _ in XCTFail("Unexpected success") },
             failed: { _ in XCTFail("Rejection should remain queued") })
         queue.update(session: session, bothInCase: false)
@@ -108,7 +108,7 @@ final class NoiseControlQueueTests: XCTestCase {
     }
 
     func testWritesAreSerializedAndKeepLatestSelectionDuringOlderCompletion() async {
-        var writes: [MaestroPw_AncState] = []
+        var writes: [NoiseMode] = []
         var resume: CheckedContinuation<Void, Never>?
         let started = expectation(description: "first write suspended")
         let finished = expectation(description: "both writes completed")
@@ -161,7 +161,7 @@ final class NoiseControlQueueTests: XCTestCase {
     func testRealErrorsClearPendingAndReportFailure() async {
         for status: UInt32 in [12, 3] {
             let failed = expectation(description: "write failure reported")
-            let queue = NoiseControlQueue<Session>(retryDelay: .milliseconds(10), write: { _, _ in throw RpcError.serverError(status: status) },
+            let queue = NoiseControlQueue<Session>(retryDelay: .milliseconds(10), write: { _, _ in throw ProviderCommandError(description: "Device rejected", retryable: [9,14].contains(status)) },
                 selectionChanged: { _ in }, succeeded: { _ in XCTFail("Unexpected success") },
                 failed: { _ in failed.fulfill() })
             queue.update(session: session, bothInCase: false)
@@ -170,4 +170,34 @@ final class NoiseControlQueueTests: XCTestCase {
             XCTAssertNil(queue.pending)
         }
     }
+    func testAwaitingCallerIsSupersededByLatestChoiceAndNewCallerConfirms() async throws {
+        final class Session {}
+        let session = Session()
+        var written: [NoiseMode] = []
+        let queue = NoiseControlQueue<Session>(write: { _, value in written.append(value) },
+            selectionChanged: { _ in }, succeeded: { _ in }, failed: { _ in })
+        queue.update(session: session, bothInCase: true)
+        let old = Task { try await queue.selectAndWait(.active, deadline: Date().addingTimeInterval(1)) }
+        await Task.yield()
+        let latest = Task { try await queue.selectAndWait(.aware, deadline: Date().addingTimeInterval(1)) }
+        await Task.yield()
+        do { try await old.value; XCTFail("Old caller must receive superseded") } catch {}
+        queue.update(session: session, bothInCase: false)
+        try await latest.value
+        XCTAssertEqual(written, [.aware])
+    }
+    func testExpiredExternalCommandIsNeverReplayedWhenUndocked() async throws {
+        final class Session {}
+        let session = Session()
+        var writes = 0
+        let queue = NoiseControlQueue<Session>(write: { _, _ in writes += 1 },
+            selectionChanged: { _ in }, succeeded: { _ in }, failed: { _ in })
+        queue.update(session: session, bothInCase: true)
+        do { try await queue.selectAndWait(.active, deadline: Date().addingTimeInterval(0.02)); XCTFail() } catch {}
+        queue.update(session: session, bothInCase: false)
+        try await Task.sleep(for: .milliseconds(20))
+        XCTAssertEqual(writes, 0)
+        XCTAssertNil(queue.pending)
+    }
+
 }

@@ -13,8 +13,8 @@
 #   NOTARIZE_PASSWORD   App-specific password for notarytool
 #
 # Outputs:
-#   build/PixelBudsBar.app          — always produced
-#   build/PixelBudsBar.dmg          — produced when CODESIGN_IDENTITY is set
+#   build/PixelBudsBar.app          , always produced
+#   build/PixelBudsBar.dmg          , produced when CODESIGN_IDENTITY is set
 #
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -31,6 +31,7 @@ DMG_PATH="$ROOT/build/PixelBudsBar.dmg"
 # ── 1. Build ──────────────────────────────────────────────────────────────────
 echo "→ Building PixelBudsBar ($CONFIG)…"
 swift build -c "$CONFIG" --product PixelBudsBar
+./Scripts/build-google-extension.sh "$CONFIG"
 
 BIN_PATH="$(swift build -c "$CONFIG" --product PixelBudsBar --show-bin-path)/PixelBudsBar"
 [[ -x "$BIN_PATH" ]] || { echo "✗ Binary not found at $BIN_PATH"; exit 1; }
@@ -47,7 +48,7 @@ cp "$BIN_PATH" "$APP_DIR/Contents/MacOS/PixelBudsBar"
 # SwiftPM accessors search Contents/Resources, including dependencies such
 # as KeyboardShortcuts' recorder localization. Keep every generated bundle.
 BIN_DIR="$(dirname "$BIN_PATH")"
-for resource_bundle in "$BIN_DIR"/*.bundle; do
+for resource_bundle in "$BIN_DIR"/PixelBudsMacOS_PixelBudsBar.bundle "$BIN_DIR"/KeyboardShortcuts_KeyboardShortcuts.bundle; do
     [[ -d "$resource_bundle" ]] || continue
     cp -R "$resource_bundle" "$APP_DIR/Contents/Resources/"
 done
@@ -70,6 +71,10 @@ for f in "$ROOT/Sources/PixelBudsBar/Resources"/*; do
     fi
 done
 
+# The seed is a separately built provider artifact, never linked into the host.
+mkdir -p "$APP_DIR/Contents/Resources/SeedExtensions"
+cp -R "$ROOT/build/GoogleExtension.app" "$APP_DIR/Contents/Resources/SeedExtensions/"
+
 # ── 3. Compile the layered app icon ───────────────────────────────────────────
 echo "→ Compiling Icon Composer artwork…"
 ICON_TEMP_DIR="$(mktemp -d)"
@@ -90,7 +95,7 @@ rm -rf "$ICON_TEMP_DIR"
 # arm64+x86_64 slice and embed it in Contents/Frameworks/.
 SPARKLE_XCFW="$(find "$ROOT/.build/artifacts" -name "Sparkle.xcframework" 2>/dev/null | head -1)"
 if [[ -z "$SPARKLE_XCFW" ]]; then
-    echo "→ Sparkle not yet resolved — running swift package resolve…"
+    echo "→ Sparkle not yet resolved , running swift package resolve…"
     swift package resolve
     SPARKLE_XCFW="$(find "$ROOT/.build/artifacts" -name "Sparkle.xcframework" 2>/dev/null | head -1)"
 fi
@@ -102,10 +107,10 @@ if [[ -n "$SPARKLE_XCFW" ]]; then
     if [[ -n "$SPARKLE_FW" ]]; then
         cp -R "$SPARKLE_FW" "$APP_DIR/Contents/Frameworks/Sparkle.framework"
     else
-        echo "  ⚠ Could not find Sparkle.framework slice inside $SPARKLE_XCFW — skipping embed"
+        echo "  ⚠ Could not find Sparkle.framework slice inside $SPARKLE_XCFW , skipping embed"
     fi
 else
-    echo "  ⚠ Sparkle XCFramework not found — update checks will not work"
+    echo "  ⚠ Sparkle XCFramework not found , update checks will not work"
 fi
 
 # ── 5. Code-sign ──────────────────────────────────────────────────────────────

@@ -33,7 +33,7 @@ public func ioReturnString(_ r: IOReturn) -> String {
     String(format: "0x%08X", UInt32(bitPattern: r))
 }
 
-/// Bridges IOBluetoothRFCOMMChannel into a MaestroTransport.
+/// Exposes an RFCOMM byte stream with serialized, bounded writes.
 /// Acts as the channel's delegate from the moment of opening so we get
 /// openComplete + data callbacks immediately. Construct via `open(on:)`.
 public final class RFCOMMChannel: NSObject, IOBluetoothRFCOMMChannelDelegate, @unchecked Sendable {
@@ -44,6 +44,9 @@ public final class RFCOMMChannel: NSObject, IOBluetoothRFCOMMChannelDelegate, @u
     /// Guards `openContinuation` so the open-complete delegate, the timeout
     /// child, and a cancellation handler can't double-resume or leak it.
     private let openLock = NSLock()
+    private var earlyOpenResult: Result<Void, Error>?
+    private var openResolved = false
+    private let closeLock = NSLock()
     private var closeContinuation: CheckedContinuation<Void, Never>?
     /// Dedicated serial queue so concurrent send() invocations from the actor
     /// don't race writeSync (IOBluetoothRFCOMMChannel is not thread-safe).
@@ -57,9 +60,7 @@ public final class RFCOMMChannel: NSObject, IOBluetoothRFCOMMChannelDelegate, @u
     }
 
     /// Opens an RFCOMM channel on the given device with self as the delegate.
-    /// `serviceUUID` defaults to Maestro; callers wanting GFPS (or another
-    /// service) pass that UUID's 16 bytes instead , the adapter itself is
-    /// service-agnostic, only the framing layered on top differs.
+    /// Callers provide the service UUID; framing belongs to the provider.
     /// Returns once `rfcommChannelOpenComplete` fires successfully, or throws on timeout.
     public func open(
         on device: IOBluetoothDevice,
@@ -141,6 +142,12 @@ public final class RFCOMMChannel: NSObject, IOBluetoothRFCOMMChannelDelegate, @u
                                 cont.resume(throwing: CancellationError())
                                 return
                             }
+                            if let result = self.earlyOpenResult {
+                                self.earlyOpenResult = nil
+                                self.openLock.unlock()
+                                cont.resume(with: result)
+                                return
+                            }
                             self.openContinuation = cont
                             self.openLock.unlock()
                         }
@@ -159,8 +166,7 @@ public final class RFCOMMChannel: NSObject, IOBluetoothRFCOMMChannelDelegate, @u
             // We created the channel object but never completed the handshake
             // (timeout or cancellation). Release it so IOBluetooth doesn't keep
             // a half-open channel around for the next open to collide with.
-            ch.close()
-            self.channel = nil
+            await close()
             throw error
         }
     }
@@ -170,7 +176,10 @@ public final class RFCOMMChannel: NSObject, IOBluetoothRFCOMMChannelDelegate, @u
     /// cancellation handler concurrently , the lock guarantees a single resume.
     private func resolveOpen(_ result: Result<Void, Error>) {
         openLock.lock()
+        guard !openResolved else { openLock.unlock(); return }
+        openResolved = true
         let cont = openContinuation
+        if cont == nil { earlyOpenResult = result }
         openContinuation = nil
         openLock.unlock()
         cont?.resume(with: result)
@@ -187,7 +196,9 @@ public final class RFCOMMChannel: NSObject, IOBluetoothRFCOMMChannelDelegate, @u
         channel = nil
 
         await withCheckedContinuation { (cont: CheckedContinuation<Void, Never>) in
+            closeLock.lock()
             closeContinuation = cont
+            closeLock.unlock()
             let r = ch.close()
             if r != kIOReturnSuccess {
                 // Synchronous failure , no delegate will fire.
@@ -204,9 +215,11 @@ public final class RFCOMMChannel: NSObject, IOBluetoothRFCOMMChannelDelegate, @u
     }
 
     private func resolveCloseIfPending() {
-        guard let cont = closeContinuation else { return }
+        closeLock.lock()
+        let cont = closeContinuation
         closeContinuation = nil
-        cont.resume()
+        closeLock.unlock()
+        cont?.resume()
     }
 
     public var inbound: AsyncStream<Data> { inboundStream }

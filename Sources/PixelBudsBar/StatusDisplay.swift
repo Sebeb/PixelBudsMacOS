@@ -1,5 +1,5 @@
 import AppKit
-import MaestroIOBluetooth
+import HeadphoneCore
 
 enum StatusBatteryMode: String, CaseIterable {
     case percentage, verticalBar, horizontalBar, hidden
@@ -88,30 +88,14 @@ enum StatusDisplay {
         let right: String
     }
 
-    static func deviceIcons(model: BudsConnection.Model, artwork: DeviceArtwork? = nil) -> DeviceIcons {
-        let bud: String
-        // Older winged models share a functional .unknown classification, but
-        // verified Fast Pair identity still establishes their physical shape.
-        switch artwork?.name ?? model.displayName {
-        case "Pixel Buds Pro":
-            bud = "PixelBudGen1"
-        case "Pixel Buds Pro 2":
-            bud = "PixelBud"
-        case "Pixel Buds":
-            bud = "PixelBud2020"
-        case "Pixel Buds A-Series":
-            bud = "PixelBudWing"
-        default:
-            bud = "PixelBudUnknown"
-        }
-        // Swap only the artwork so tips face inward; battery identity stays physical.
-        return DeviceIcons(left: bud + "Right", caseUnit: "PixelBudsCase", right: bud + "Left")
+    static func deviceIcons(model: PresentationModel, artwork: DeviceArtwork? = nil) -> DeviceIcons {
+        DeviceIcons(left: "Placeholder-Right", caseUnit: "Placeholder-Case", right: "Placeholder-Left")
     }
 
     // Battery state is the available presence signal. Placement alone cannot
     // establish component connectivity, and zero is a valid reported level.
     static func components(left: Int32?, leftKnown: Bool, right: Int32?, rightKnown: Bool,
-                           caseLevel: Int32?, caseKnown: Bool, model: BudsConnection.Model = .unknown,
+                           caseLevel: Int32?, caseKnown: Bool, model: PresentationModel = .unknown,
                            artwork: DeviceArtwork? = nil,
                            leftAvailable: Bool = true, rightAvailable: Bool = true, caseAvailable: Bool = true) -> [Component] {
         var result: [Component] = []
@@ -122,12 +106,19 @@ enum StatusDisplay {
         return result
     }
 
+    static func components(snapshot: DeviceSnapshot, resourcesURL: URL?, variant: ArtworkVariant? = nil) -> [Component] {
+        snapshot.profile.components.compactMap { descriptor in
+            guard let state = snapshot.components.first(where: { $0.id == descriptor.id }),
+                  let percent = state.batteryPercent else { return nil }
+            let reference = variant?.components.first { $0.id == descriptor.id }?.menuBarArtwork ?? descriptor.menuBarArtwork
+            let path = reference.flatMap { resourcesURL?.appendingPathComponent($0.path).path }
+            return Component(label: descriptor.name, assetName: path ?? "Placeholder-Right", level: Int32(percent))
+        }
+    }
+
     private static let componentImages: [String: NSImage] = {
         var images: [String: NSImage] = [:]
-        for name in ["PixelBudLeft", "PixelBudsCase", "PixelBudRight", "PixelBudGen1Left", "PixelBudGen1Right",
-                     "PixelBudWingLeft", "PixelBudWingRight",
-                     "PixelBud2020Left", "PixelBud2020Right",
-                     "PixelBudUnknownLeft", "PixelBudUnknownRight"] {
+        for name in ["Placeholder-Left", "Placeholder-Right", "Placeholder-Case"] {
             let url = Bundle.main.url(forResource: name, withExtension: "svg")
                 ?? Bundle.module.url(forResource: name, withExtension: "svg")!
             let image = NSImage(contentsOf: url)!
@@ -138,7 +129,13 @@ enum StatusDisplay {
         return images
     }()
 
-    static func componentImage(named name: String) -> NSImage? { componentImages[name] }
+    static func componentImage(named name: String) -> NSImage? {
+        if name.hasPrefix("/"), let image = NSImage(contentsOfFile: name) {
+            image.size = NSSize(width: 18, height: 18); image.isTemplate = true
+            return image
+        }
+        return componentImages[name] ?? componentImages["Placeholder-Right"]
+    }
 
     static func noiseIsDimmed(snapshot: BudsViewModel.BudsSnapshot?) -> Bool {
         guard let snapshot, !snapshot.bothInCase else { return true }
@@ -148,7 +145,7 @@ enum StatusDisplay {
     }
 
     static func image(components: [Component], mode: StatusBatteryMode,
-                      noiseState: MaestroPw_AncState?, showNoiseIcon: Bool,
+                      noiseState: NoiseMode?, showNoiseIcon: Bool,
                       noiseIsCurrent: Bool = true, showDeviceIcons: Bool = true,
                       noiseIsDimmed: Bool = false) -> NSImage {
         let noiseIcon = showNoiseIcon && noiseIsCurrent ? NoiseControlIcon.image(for: noiseState) : nil
@@ -191,7 +188,7 @@ enum StatusDisplay {
                 x += noiseWidth
             }
             if showDeviceIcons && components.isEmpty {
-                drawGlyph(componentImage(named: "PixelBudsCase")!, at: x)
+                drawGlyph(componentImage(named: "Placeholder-Case")!, at: x)
             }
             for (index, component) in visibleComponents.enumerated() {
                 drawGlyph(componentImage(named: component.assetName)!, at: x,

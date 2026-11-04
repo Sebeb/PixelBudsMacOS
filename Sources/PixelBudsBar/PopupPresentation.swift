@@ -1,17 +1,15 @@
 import AppKit
-import MaestroIOBluetooth
+import HeadphoneCore
 
 struct PopupComponent: Identifiable {
-    enum Kind: String, CaseIterable {
-        case left = "Left", caseUnit = "Case", right = "Right"
-
-        var pictureKind: Kind {
-            switch self {
-            case .left: return .right
-            case .caseUnit: return .caseUnit
-            case .right: return .left
-            }
-        }
+    struct Kind: RawRepresentable, Hashable, CaseIterable {
+        var rawValue: String
+        static let left = Self(rawValue: "Left")
+        static let right = Self(rawValue: "Right")
+        static let caseUnit = Self(rawValue: "Case")
+        static let headset = Self(rawValue: "Headset")
+        static let allCases = [left, caseUnit, right]
+        var pictureKind: Kind { self == .left ? .right : self == .right ? .left : self }
     }
     let kind: Kind
     let percent: Int32?
@@ -22,9 +20,11 @@ struct PopupComponent: Identifiable {
     var batteryLabel: String { percent.map { "\($0)%" } ?? "\u{2014}" }
 
     var image: NSImage {
+        if assetName.hasPrefix("/"), let image = NSImage(contentsOfFile: assetName) { return image }
         if let url = DeviceArtwork.resourceURL(assetName, extension: "png"),
            let image = NSImage(contentsOf: url) { return image }
-        let url = DeviceArtwork.resourceURL("Placeholder-\(kind.pictureKind.rawValue)", extension: "svg")!
+        let url = DeviceArtwork.resourceURL("Placeholder-\(kind.pictureKind.rawValue)", extension: "svg")
+            ?? DeviceArtwork.resourceURL("Placeholder-Case", extension: "svg")!
         let image = NSImage(contentsOf: url)!
         image.isTemplate = true
         return image
@@ -38,21 +38,29 @@ struct PopupPresentation {
     let connection: BudsViewModel.ConnectionState
 
     var nativeConnected: Bool = false
-    var pendingAnc: MaestroPw_AncState? = nil
+    var pendingAnc: NoiseMode? = nil
+    var resourcesURL: URL? = nil
 
     var connected: Bool { connection == .connected && snapshot != nil }
     private var live: BudsViewModel.BudsSnapshot? { connected ? snapshot : nil }
-    var deviceName: String { live?.deviceName ?? retained?.deviceName ?? "Pixel Buds" }
-    var deviceModel: BudsConnection.Model {
-        if let id = live?.reportedModelID ?? retained?.reportedModelID, let artwork = DeviceArtwork.find(id) { return artwork.model }
+    var deviceName: String { live?.deviceName ?? retained?.deviceName ?? "Headphones" }
+    var deviceModel: PresentationModel {
         if let model = live?.model, model != .unknown { return model }
         return retained?.model ?? .unknown
     }
     var artwork: DeviceArtwork? {
-        DeviceArtwork.resolved(reported: live?.reportedModelID ?? retained?.reportedModelID,
-                               selected: retained?.selectedArtworkID, model: deviceModel)
+        guard let profile = live?.neutral?.profile ?? retained?.neutral?.profile else { return nil }
+        return DeviceArtwork.resolved(profile: profile,
+            reported: live?.neutral?.artworkVariantID ?? retained?.neutral?.artworkVariantID ?? retained?.reportedModelID.map(String.init),
+            selected: retained?.selectedVariantID ?? retained?.selectedArtworkID.map(String.init),
+            resourcesURL: live?.resourcesURL ?? resourcesURL)
     }
     var codec: String? { live?.activeCodec }
+    var findTargets: [ChoiceDescriptor] {
+        guard let profile = live?.neutral?.profile else { return [] }
+        let ids = profile.features.first { $0.id == CommonFeature.find }?.componentIDs ?? []
+        return profile.components.filter { ids.contains($0.id) }.map { .init(id: $0.id, name: $0.name) }
+    }
     var canRing: Bool { live?.canRingBuds == true }
     var isRinging: Bool { canRing && (live?.ringingComponents ?? 0) != 0 }
     var updating: Bool { nativeConnected && !connected }
@@ -65,17 +73,42 @@ struct PopupPresentation {
         case .error: return "Error"
         }
     }
-    var selectedAnc: MaestroPw_AncState? {
+    var selectedAnc: NoiseMode? {
         if connected, let pendingAnc { return pendingAnc }
-        if let mode = live?.anc, NoiseControlIcon.assetName(for: mode) != nil { return mode }
+        if let mode = live?.anc, mode != .unknown { return mode }
         return retained?.anc
     }
-    var ancEnabled: Bool { connected }
-    var modes: [MaestroPw_AncState] {
-        [.off, .active, .aware] + ((live?.supportsAdaptiveAnc == true || deviceModel == .gen2) ? [.adaptive] : [])
+    var ancEnabled: Bool {
+        guard connected else { return false }
+        if let neutral = live?.neutral {
+            return neutral.features.first { $0.id == CommonFeature.noiseControl }?.availability == .ready
+        }
+        return true
+    }
+    var modes: [NoiseMode] {
+        if let profile = live?.neutral?.profile ?? retained?.neutral?.profile {
+            return (profile.features.first { $0.id == CommonFeature.noiseControl }?.noiseModes ?? []).map {
+                NoiseMode(id: $0.id, name: $0.name, category: $0.category)
+            }
+        }
+        return [.off, .active, .aware] + (deviceModel.supportsAdaptiveAnc ? [.adaptive] : [])
     }
     var components: [PopupComponent] {
-        PopupComponent.Kind.allCases.map { kind in
+        if let value = live?.neutral ?? retained?.neutral {
+            return value.profile.components.map { descriptor in
+                let state = value.components.first { $0.id == descriptor.id }
+                let kind: PopupComponent.Kind = descriptor.role == .left ? .left : descriptor.role == .right ? .right : descriptor.role == .caseUnit ? .caseUnit : .init(rawValue: descriptor.name)
+                let variantReference = artwork?.variant.components.first { $0.id == descriptor.id }?.popupArtwork
+                let reference = variantReference ?? descriptor.popupArtwork
+                let path = reference.flatMap { (live?.resourcesURL ?? resourcesURL)?.appendingPathComponent($0.path).path }
+                return PopupComponent(kind: kind, percent: state?.batteryPercent.map(Int32.init),
+                    status: updating ? .updating : BudsDisplayState.status(connected: connected,
+                        batteryKnown: state?.batteryPercent != nil, charging: state?.charging == true,
+                        inCase: state?.placement == .docked, inEar: state?.wearing == true),
+                    assetName: path ?? "Unknown-\(kind.rawValue)")
+            }
+        }
+        return PopupComponent.Kind.allCases.map { kind in
             let known: Bool
             let current: Int32?
             let cached: Int32?
@@ -93,7 +126,7 @@ struct PopupPresentation {
                 current = live?.rightBattery; cached = retained?.rightBattery
                 charging = live?.rightCharging == true; inCase = live?.rightInCase == true
                 inEar = live?.rightInEar == .inEar
-            case .caseUnit:
+            default:
                 known = live?.caseChargingKnown == true
                 current = live?.caseBattery; cached = retained?.caseBattery
                 charging = live?.caseCharging == true; inCase = false; inEar = false
@@ -101,7 +134,7 @@ struct PopupPresentation {
             return PopupComponent(kind: kind, percent: known ? current : cached,
                                   status: nativeConnected && !connected ? .updating : BudsDisplayState.status(connected: connected, batteryKnown: known,
                                       charging: charging, inCase: inCase, inEar: inEar),
-                                  assetName: artwork?.asset(for: kind.pictureKind) ?? "Unknown-\(kind.rawValue)")
+                                  assetName: "Unknown-\(kind.rawValue)")
         }
     }
 }

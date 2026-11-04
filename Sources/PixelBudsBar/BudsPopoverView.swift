@@ -1,5 +1,5 @@
 import SwiftUI
-import MaestroIOBluetooth
+import HeadphoneCore
 
 struct BudsPopoverView: View {
     @ObservedObject var model: BudsViewModel
@@ -10,11 +10,12 @@ struct BudsPopoverView: View {
             presentation: PopupPresentation(snapshot: model.snapshot, retained: model.lastKnown,
                                             connection: model.connectionState,
                                             nativeConnected: model.nativeConnected,
-                                            pendingAnc: model.pendingAnc),
+                                            pendingAnc: model.pendingAnc, resourcesURL: model.selectedResourcesURL),
             writeError: model.lastWriteError,
             setAnc: model.setAnc,
             clearError: model.clearWriteError,
             ring: model.ringBuds,
+            find: model.findComponents,
             devices: model.pairedDevices,
             deviceArtworks: model.deviceArtworks,
             selectedDeviceID: model.selectedDeviceID,
@@ -40,9 +41,10 @@ struct PopupContentView: View {
 
     let presentation: PopupPresentation
     var writeError: String? = nil
-    var setAnc: (MaestroPw_AncState) -> Void = { _ in }
+    var setAnc: (NoiseMode) -> Void = { _ in }
     var clearError: () -> Void = {}
-    var ring: (GFPSChannel.RingTarget) -> Void = { _ in }
+    var ring: (FindTarget) -> Void = { _ in }
+    var find: ([String], Bool) -> Void = { _, _ in }
 
     var devices: [PairedBuds] = []
     var deviceArtworks: [String: DeviceArtwork] = [:]
@@ -93,7 +95,7 @@ struct PopupContentView: View {
                                             .accessibilityHidden(true)
                                         VStack(alignment: .leading, spacing: 3) {
                                             Text(device.name).font(.body.weight(.medium))
-                                            Text(deviceArtworks[device.id]?.name ?? device.model.displayName).font(.caption).foregroundStyle(.secondary)
+                                            Text(device.model.displayName).font(.caption).foregroundStyle(.secondary)
                                         }
                                         .frame(maxWidth: .infinity, alignment: .leading)
                                         ConnectionPill(label: device.id == selectedDeviceID ? presentation.statusLabel :
@@ -166,7 +168,7 @@ struct PopupContentView: View {
                 .help("More")
                 Spacer()
                 if presentation.canRing {
-                    RingControl(isRinging: presentation.isRinging, ring: ring)
+                    RingControl(isRinging: presentation.isRinging, targets: presentation.findTargets, find: find)
                 }
                 Button {
                     NotificationCenter.default.post(name: .openPixelBudsSettings, object: nil)
@@ -189,19 +191,13 @@ struct PopupContentView: View {
                        assetName: deviceArtworks[device.id]?.left ?? "Unknown-Left").image
     }
 
-    private func noiseButton(_ mode: MaestroPw_AncState) -> some View {
+    private func noiseButton(_ mode: NoiseMode) -> some View {
         let selected = presentation.selectedAnc == mode
         let enabled = presentation.ancEnabled
-        let title: String = switch mode {
-        case .off: "Off"
-        case .active: "ANC"
-        case .aware: "Transparency"
-        case .adaptive: "Adaptive"
-        default: ""
-        }
+        let title = mode.name
         return Button { setAnc(mode) } label: {
             VStack(spacing: 4) {
-                Image(nsImage: NoiseControlIcon.image(for: mode)!)
+                Image(nsImage: NoiseControlIcon.image(for: mode) ?? NSImage(systemSymbolName: "waveform", accessibilityDescription: mode.name)!)
                     .resizable().frame(width: 22, height: 22)
                     .accessibilityHidden(true)
                 Text(title).font(.caption2).lineLimit(1).minimumScaleFactor(0.8)
@@ -347,37 +343,23 @@ private struct PopupBatteryCard: View {
 
 struct RingControl: View {
     let isRinging: Bool
-    var ring: (GFPSChannel.RingTarget) -> Void
+    let targets: [ChoiceDescriptor]
+    var find: ([String], Bool) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var hovering = false
-
     var body: some View {
         Group {
             if isRinging {
-                Button { ring(.stop) } label: {
-                    TimelineView(.animation(minimumInterval: 1.0 / 30, paused: hovering || reduceMotion)) { context in
-                        Image(systemName: hovering ? "bell.slash.fill" : "bell.fill")
-                            .foregroundStyle(hovering ? Color.red : Color.blue)
-                            .shadow(color: hovering ? .clear : .blue.opacity(0.6), radius: 4)
-                            .rotationEffect(.degrees(hovering || reduceMotion ? 0 : sin(context.date.timeIntervalSinceReferenceDate * 20) * 7))
-                    }
-                }
-                .buttonStyle(.borderless)
-                .accessibilityLabel("Stop ringing")
-                .help("Stop ringing")
-                .onHover { hovering = $0 }
-                .onDisappear { hovering = false }
+                Button { find(targets.map(\.id), false) } label: { Image(systemName: "bell.slash.fill") }
+                    .buttonStyle(.borderless).accessibilityLabel("Stop ringing").help("Stop ringing")
             } else {
                 Menu {
-                    Button("Ring both") { ring(.both) }
-                    Button("Ring left") { ring(.left) }
-                    Button("Ring right") { ring(.right) }
+                    if targets.count > 1 { Button("Ring all") { find(targets.map(\.id), true) } }
+                    ForEach(targets, id: \.id) { target in
+                        Button("Ring " + target.name) { find([target.id], true) }
+                    }
                 } label: { Image(systemName: "bell") }
-                .menuStyle(.borderlessButton)
-                .menuIndicator(.hidden)
-                .fixedSize()
-                .accessibilityLabel("Ring")
-                .help("Find my buds")
+                .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+                .accessibilityLabel("Find").help("Find")
             }
         }
     }

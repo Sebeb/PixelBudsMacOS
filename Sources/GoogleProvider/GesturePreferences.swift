@@ -1,4 +1,4 @@
-import MaestroIOBluetooth
+import Maestro
 
 enum GesturePreferences {
     static func showsHoldActions(touchControls: Bool?) -> Bool {

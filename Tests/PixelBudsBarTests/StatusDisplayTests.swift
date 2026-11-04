@@ -1,6 +1,7 @@
 import AppKit
 import XCTest
-import MaestroIOBluetooth
+import GoogleProvider
+import HeadphoneCore
 @testable import PixelBudsBar
 
 final class StatusDisplayTests: XCTestCase {
@@ -12,7 +13,7 @@ final class StatusDisplayTests: XCTestCase {
             deviceName: "Pixel Buds Pro 2", supportsAdaptiveAnc: true)
         for earState: BudsViewModel.InEarState in [.unknown, .outOfEar, .inEar] {
             snapshot.leftInEar = earState
-            for mode: MaestroPw_AncState in [.off, .active, .aware, .adaptive] {
+            for mode: NoiseMode in [.off, .active, .aware, .adaptive] {
                 snapshot.anc = mode
                 XCTAssertFalse(StatusDisplay.noiseIsDimmed(snapshot: snapshot))
             }
@@ -34,7 +35,7 @@ final class StatusDisplayTests: XCTestCase {
                 for level: Int32 in [14, 80] {
                     let components = [StatusDisplay.Component(label: "Left", assetName: "PixelBudLeft", level: level)]
                     for mode in StatusBatteryMode.allCases {
-                        for state: MaestroPw_AncState in [.off, .active, .aware, .adaptive] {
+                        for state: NoiseMode in [.off, .active, .aware, .adaptive] {
                             let normal = StatusDisplay.image(components: components, mode: mode,
                                                              noiseState: state, showNoiseIcon: true)
                             let dimmed = StatusDisplay.image(components: components, mode: mode,
@@ -86,7 +87,7 @@ final class StatusDisplayTests: XCTestCase {
         XCTAssertTrue(unavailable.isEmpty)
         let fallback = StatusDisplay.image(components: unavailable, mode: .percentage,
                                            noiseState: .active, showNoiseIcon: true, noiseIsCurrent: false)
-        let caseOnly = StatusDisplay.image(components: [StatusDisplay.Component(label: "Case", assetName: "PixelBudsCase", level: 50)],
+        let caseOnly = StatusDisplay.image(components: [StatusDisplay.Component(label: "Case", assetName: "Placeholder-Case", level: 50)],
                                            mode: .hidden, noiseState: nil, showNoiseIcon: false)
         XCTAssertEqual(fallback.size, NSSize(width: 22, height: 22))
         XCTAssertTrue(fallback.isTemplate)
@@ -107,7 +108,7 @@ final class StatusDisplayTests: XCTestCase {
         var rendered: [(String, Data)] = []
         for appearanceName in [NSAppearance.Name.aqua, .darkAqua] {
             NSAppearance(named: appearanceName)!.performAsCurrentDrawingAppearance {
-                for model: BudsConnection.Model in [.gen1, .gen2] {
+                for model: PresentationModel in [.gen1, .gen2] {
                     for mode in StatusBatteryMode.allCases {
                         let components = StatusDisplay.components(left: 14, leftKnown: true, right: 80, rightKnown: true,
                                                                   caseLevel: 55, caseKnown: true, model: model)
@@ -162,7 +163,7 @@ final class StatusDisplayTests: XCTestCase {
                                                       caseLevel: nil, caseKnown: false)
             let baseline = StatusDisplay.image(components: components, mode: mode,
                                                noiseState: nil, showNoiseIcon: false).size.width
-            for state: MaestroPw_AncState in [.off, .active, .aware, .adaptive] {
+            for state: NoiseMode in [.off, .active, .aware, .adaptive] {
                 XCTAssertEqual(StatusDisplay.image(components: components, mode: mode,
                                                    noiseState: state, showNoiseIcon: false).size.width, baseline)
                 XCTAssertEqual(StatusDisplay.image(components: components, mode: mode,
@@ -212,35 +213,24 @@ final class StatusDisplayTests: XCTestCase {
     func testSingleComponentAndMissingCase() {
         let components = StatusDisplay.components(left: nil, leftKnown: false, right: 42, rightKnown: true,
                                                   caseLevel: nil, caseKnown: false)
-        XCTAssertEqual(components.map(\.assetName), ["PixelBudUnknownLeft"])
+        XCTAssertEqual(components.map(\.assetName), ["Placeholder-Left"])
     }
 
-    func testVerifiedHardwareUsesInwardBudsAndSharedCase() {
-        let families: [(UInt32, String, String)] = [
-            (10999712, "PixelBudGen1", "PixelBudsCase"),
-            (12934265, "PixelBud", "PixelBudsCase"),
-            (9895602, "PixelBud2020", "PixelBudsCase"),
-            (7441431, "PixelBudWing", "PixelBudsCase")
-        ]
-        for (id, bud, caseUnit) in families {
-            let components = StatusDisplay.components(left: 70, leftKnown: true, right: 80, rightKnown: true,
-                caseLevel: 90, caseKnown: true, artwork: DeviceArtwork.find(id))
-            XCTAssertEqual(components.map(\.assetName), [bud + "Right", caseUnit, bud + "Left"])
-            XCTAssertEqual(components.map(\.label), ["Left", "Case", "Right"])
-            XCTAssertEqual(components.map(\.level), [70, 90, 80])
-            for component in components {
-                let image = StatusDisplay.componentImage(named: component.assetName)
-                XCTAssertTrue(image?.isTemplate == true, component.assetName)
-                XCTAssertNotNil(image?.cgImage(forProposedRect: nil, context: nil, hints: nil), component.assetName)
-            }
-        }
-        XCTAssertEqual(StatusDisplay.deviceIcons(model: .gen1).caseUnit, "PixelBudsCase")
-        XCTAssertEqual(StatusDisplay.deviceIcons(model: .gen2).left, "PixelBudRight")
-        XCTAssertEqual(StatusDisplay.deviceIcons(model: .unknown).left, "PixelBudUnknownRight")
+    func testProviderComponentArtworkIsUsedWithoutManufacturerSwitches() {
+        let context = SessionContext(instanceID: UUID(), sessionID: UUID(), deviceID: "fixture")
+        let profile = ModelProfile(id: "headset", manufacturer: "Fixture", name: "Headset", verification: .untested,
+            components: [.init(id: "headset", role: .headset, name: "Headset", menuBarArtwork: .init(path: "icon.svg", isTemplate: true, accessibilityLabel: "Headset"))], features: [])
+        let snapshot = DeviceSnapshot(context: context, profile: profile, revision: 1,
+            components: [.init(id: "headset", batteryPercent: 0)])
+        let components = StatusDisplay.components(snapshot: snapshot, resourcesURL: URL(fileURLWithPath: "/fixture"))
+        XCTAssertEqual(components.map(\.label), ["Headset"])
+        XCTAssertEqual(components.map(\.level), [0])
+        XCTAssertEqual(components.map(\.assetName), ["/fixture/icon.svg"])
+        XCTAssertTrue(StatusDisplay.componentImage(named: "missing")?.isTemplate == true)
     }
 
     func testSharedNoiseModeMappingAndSVGRendering() {
-        let expected: [(MaestroPw_AncState, String)] = [
+        let expected: [(NoiseMode, String)] = [
             (.off, "NoiseOff"), (.active, "NoiseCancellation"),
             (.aware, "NoiseTransparency"), (.adaptive, "NoiseAdaptive")
         ]
@@ -257,7 +247,7 @@ final class StatusDisplayTests: XCTestCase {
             XCTAssertGreaterThan(opaquePixels, 10, name)
         }
         XCTAssertNil(NoiseControlIcon.image(for: nil))
-        XCTAssertNil(NoiseControlIcon.assetName(for: .UNRECOGNIZED(99)))
+        XCTAssertNil(NoiseControlIcon.assetName(for: .init(id: "vendor.unknown", name: "Unknown", category: "unknown")))
     }
 }
 
@@ -270,7 +260,7 @@ final class DeviceDisplayStateTests: XCTestCase {
         XCTAssertEqual(state.rightBattery, 70)
         XCTAssertEqual(state.caseBattery, 60)
         XCTAssertEqual(state.anc, .active)
-        state.update(left: 12, right: nil, caseLevel: nil, anc: .UNRECOGNIZED(999))
+        state.update(left: 12, right: nil, caseLevel: nil, anc: .init(id: "vendor.unknown", name: "Unknown", category: "unknown"))
         XCTAssertEqual(state.leftBattery, 12)
         XCTAssertEqual(state.anc, .active)
     }
@@ -349,13 +339,21 @@ final class DeviceDisplayStateTests: XCTestCase {
     }
 
     func testModelDetectionAndDistinctGenerationAssets() {
-        XCTAssertEqual(BudsConnection.Model.from(productID: 0x3005), .gen2)
-        XCTAssertEqual(BudsConnection.Model.from(productID: 0x3004), .gen1)
-        XCTAssertEqual(BudsConnection.Model.from(productID: nil), .unknown)
+        XCTAssertEqual(providerModel(productID: 0x3005).displayName, "Pixel Buds Pro 2")
+        XCTAssertEqual(providerModel(productID: 0x3004).displayName, "Pixel Buds Pro")
+        XCTAssertEqual(providerModel(productID: nil), .unknown)
         let components = StatusDisplay.components(left: 40, leftKnown: true, right: 50, rightKnown: true, caseLevel: nil, caseKnown: false, model: .gen1)
-        XCTAssertEqual(components.map(\.assetName), ["PixelBudGen1Right", "PixelBudGen1Left"])
+        XCTAssertEqual(components.map(\.assetName), ["Placeholder-Right", "Placeholder-Left"])
         for component in components {
             XCTAssertNotNil(StatusDisplay.componentImage(named: component.assetName)?.cgImage(forProposedRect: nil, context: nil, hints: nil))
         }
     }
+}
+
+private func providerModel(productID: Int?) -> PresentationModel {
+    guard let productID else { return .unknown }
+    let identity = DeviceIdentity(id: "fixture", name: "Personal name", manufacturerID: "00e0", productID: String(format: "%04x", productID))
+    guard let rule = GoogleProfiles.manifest.matchingRules.first(where: { $0.matches(identity) }),
+          let profile = GoogleProfiles.manifest.models.first(where: { $0.id == rule.modelID }) else { return .unknown }
+    return PresentationModel(profile: profile)
 }

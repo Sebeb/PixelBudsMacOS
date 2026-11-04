@@ -1,20 +1,28 @@
 import Foundation
-import MaestroIOBluetooth
+import HeadphoneCore
 
 /// Display-only history, scoped to a Bluetooth address. Never authorizes actions.
 struct BudsDisplayState: Equatable, Codable {
+    var neutral: DeviceSnapshot? = nil
     var deviceID: String
     var deviceName: String
-    var model: BudsConnection.Model
+    var model: PresentationModel
     var reportedModelID: UInt32?
     var selectedArtworkID: UInt32?
+    var selectedVariantID: String?
     var leftBattery: Int32?
     var rightBattery: Int32?
     var caseBattery: Int32?
     private var ancRaw: Int?
-    var anc: MaestroPw_AncState? { ancRaw.flatMap(MaestroPw_AncState.init(rawValue:)) }
+    var anc: NoiseMode? {
+        if let neutral, case .choice(let id) = neutral.features.first(where: { $0.id == CommonFeature.noiseControl })?.value,
+           let mode = neutral.profile.features.first(where: { $0.id == CommonFeature.noiseControl })?.noiseModes.first(where: { $0.id == id }) {
+            return NoiseMode(id: mode.id, name: mode.name, category: mode.category)
+        }
+        return ancRaw.flatMap(NoiseMode.init(rawValue:))
+    }
 
-    mutating func update(left: Int32?, right: Int32?, caseLevel: Int32?, anc: MaestroPw_AncState?) {
+    mutating func update(left: Int32?, right: Int32?, caseLevel: Int32?, anc: NoiseMode?) {
         if let left { leftBattery = left }
         if let right { rightBattery = right }
         if let caseLevel { caseBattery = caseLevel }

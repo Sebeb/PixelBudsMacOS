@@ -1,6 +1,6 @@
 import Foundation
 import IOKit
-import MaestroIOBluetooth
+import HeadphoneCore
 import XCTest
 @testable import PixelBudsBar
 
@@ -33,7 +33,7 @@ final class SessionHeartbeatTests: XCTestCase {
     }
 
     func testClosureTimeoutAndCancellationStillEndHeartbeatImmediately() async {
-        let failures: [Error] = [RpcError.transportClosed,
+        let failures: [Error] = [ProviderCommandError(description: "Closed"),
             NSError(domain: "RFCOMMTransport", code: Int(kIOReturnTimeout)), CancellationError()]
         for failure in failures {
             var heartbeat = SessionHeartbeat()

@@ -9,9 +9,8 @@ rm -rf "$PROVIDER_APP"
 mkdir -p "$PROVIDER_APP/Contents/MacOS" "$PROVIDER_APP/Contents/Resources"
 cp "$BIN_DIR/GoogleExtension" "$PROVIDER_APP/Contents/MacOS/GoogleExtension"
 "$BIN_DIR/GoogleExtension" --manifest > "$PROVIDER_APP/Contents/Resources/extension-manifest.json"
-for asset in Sources/PixelBudsBar/Resources/{PixelBud*,FastPair-*,DeviceArtwork.json,BudsTemplate.png}; do
-    [[ -f "$asset" ]] && cp "$asset" "$PROVIDER_APP/Contents/Resources/"
-done
+cp -R Sources/GoogleProvider/Resources/. "$PROVIDER_APP/Contents/Resources/"
+cp Sources/PixelBudsBar/Resources/Placeholder-Case.svg "$PROVIDER_APP/Contents/Resources/"
 cat > "$PROVIDER_APP/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

@@ -26,9 +26,10 @@ let package = Package(
     ],
     targets: [
         .target(name: "BluetoothIO", dependencies: ["ExtensionProtocol"], linkerSettings: [.linkedFramework("IOBluetooth")]),
-        .target(name: "GoogleProvider", dependencies: ["Maestro", "ManufacturerSDK"]),
+        .target(name: "GoogleProvider", dependencies: ["Maestro", "ManufacturerSDK"], exclude: ["Resources"]),
         .executableTarget(name: "GoogleExtension", dependencies: ["GoogleProvider"]),
         .testTarget(name: "GoogleProviderTests", dependencies: ["GoogleProvider", "ExtensionRuntime", "GoogleExtension"]),
+        .testTarget(name: "BluetoothIOTests", dependencies: ["BluetoothIO"]),
         .target(name: "HeadphoneCore"),
         .target(name: "ExtensionProtocol", dependencies: ["HeadphoneCore"]),
         .target(name: "ExtensionRuntime", dependencies: ["ExtensionProtocol"]),
@@ -67,7 +68,7 @@ let package = Package(
         ),
         .testTarget(
             name: "PixelBudsBarTests",
-            dependencies: ["PixelBudsBar"],
+            dependencies: ["PixelBudsBar", "GoogleProvider", "ExtensionFixture"],
             path: "Tests/PixelBudsBarTests"
         ),
         .executableTarget(
@@ -86,9 +87,7 @@ let package = Package(
         .executableTarget(
             name: "PixelBudsBar",
             dependencies: [
-                "HeadphoneCore",
-                "ExtensionRuntime",
-                "MaestroIOBluetooth",
+                "BluetoothIO", "ExtensionRuntime", "HeadphoneCore",
                 .product(name: "KeyboardShortcuts", package: "KeyboardShortcuts"),
                 .product(name: "Sparkle", package: "Sparkle"),
             ],
