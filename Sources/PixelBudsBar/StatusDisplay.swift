@@ -18,7 +18,10 @@ enum StatusDisplay {
     static let batteryKey = "pixelBudsBar.statusBattery"
     static let noiseKey = "pixelBudsBar.statusNoiseSymbols"
 
-    static let lowBatteryRedKey = "pixelBudsBar.statusLowBatteryRed"
+    static let autohideBatteryKey = "pixelBudsBar.statusAutohideBattery"
+    static let imageHeight: CGFloat = 22
+    static let iconWidth: CGFloat = 22
+    static let noiseWidth: CGFloat = 24
     static let hideDisconnectedKey = "pixelBudsBar.hideDisconnected"
     static let defaultBatteryMode: StatusBatteryMode = .verticalBar
 
@@ -30,10 +33,10 @@ enum StatusDisplay {
         }
     }
 
-    static func warns(level: Int32, enabled: Bool) -> Bool { enabled && level < 15 }
+    static func warns(level: Int32) -> Bool { level < 15 }
 
     static func horizontalBarRect(at x: CGFloat) -> NSRect {
-        NSRect(x: x + 2, y: 0.5, width: 14, height: 3)
+        NSRect(x: x + 2, y: 0.5, width: 18, height: 3)
     }
 
     struct Component: Equatable {
@@ -70,10 +73,10 @@ enum StatusDisplay {
     static func componentImage(named name: String) -> NSImage? { componentImages[name] }
 
     static func image(components: [Component], mode: StatusBatteryMode,
-                      noiseState: MaestroPw_AncState?, showNoiseIcon: Bool, lowBatteryRed: Bool = true,
+                      noiseState: MaestroPw_AncState?, showNoiseIcon: Bool,
                       noiseIsCurrent: Bool = true) -> NSImage {
         let noiseIcon = showNoiseIcon && noiseIsCurrent ? NoiseControlIcon.image(for: noiseState) : nil
-        let font = NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .regular)
+        let font = NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .regular)
         let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: NSColor.labelColor]
         let batteryWidths = components.map { component -> CGFloat in
             switch mode {
@@ -83,59 +86,64 @@ enum StatusDisplay {
             case .hidden: return 0
             }
         }
-        let width = components.isEmpty ? 18 : zip(components, batteryWidths).reduce(CGFloat(0)) { $0 + 19 + $1.1 }
-        let size = NSSize(width: width + (noiseIcon == nil ? 0 : 19), height: 18)
-        let colored = components.contains { warns(level: $0.level, enabled: lowBatteryRed) }
+        let width = components.isEmpty ? iconWidth : zip(components, batteryWidths).reduce(CGFloat(0)) { $0 + iconWidth + 2 + $1.1 }
+        let size = NSSize(width: width + (noiseIcon == nil ? 0 : noiseWidth), height: imageHeight)
+        let colored = components.contains { warns(level: $0.level) }
         let image = NSImage(size: size, flipped: false) { _ in
             func drawGlyph(_ glyph: NSImage, at x: CGFloat, warning: Bool = false, aboveBar: Bool = false) {
                 let fitted = glyph.size
-                let scale = min(17 / fitted.width, (aboveBar ? 13 : 16) / fitted.height)
-                let rect = NSRect(x: x + (18 - fitted.width * scale) / 2,
-                                  y: aboveBar ? 4 + (14 - fitted.height * scale) / 2 : (18 - fitted.height * scale) / 2,
+                let scale = min(21 / fitted.width, (aboveBar ? 17 : 20) / fitted.height)
+                let rect = NSRect(x: x + (iconWidth - fitted.width * scale) / 2,
+                                  y: aboveBar ? 4.5 + (17 - fitted.height * scale) / 2 : (imageHeight - fitted.height * scale) / 2,
                                   width: fitted.width * scale, height: fitted.height * scale)
-                // Explicit tint is required once a single red glyph makes the composite non-template.
-                let tinted = NSImage(size: glyph.size)
-                tinted.lockFocus()
-                glyph.draw(in: NSRect(origin: .zero, size: glyph.size))
+                // Tint in the destination context so enlarged SVGs remain sharp.
+                let context = NSGraphicsContext.current!.cgContext
+                context.saveGState()
+                context.beginTransparencyLayer(auxiliaryInfo: nil)
+                glyph.draw(in: rect)
                 (warning ? NSColor.systemRed : NSColor.labelColor).setFill()
-                NSRect(origin: .zero, size: glyph.size).fill(using: .sourceIn)
-                tinted.unlockFocus()
-                tinted.draw(in: rect, from: .zero, operation: .sourceOver, fraction: 1)
+                rect.fill(using: .sourceIn)
+                context.endTransparencyLayer()
+                context.restoreGState()
             }
             var x: CGFloat = 0
+            if let noiseIcon {
+                drawGlyph(noiseIcon, at: x)
+                x += noiseWidth
+            }
             if components.isEmpty {
                 drawGlyph(componentImage(named: "PixelBudsCase")!, at: x)
-                x += 18
             }
             for (index, component) in components.enumerated() {
                 drawGlyph(componentImage(named: component.assetName)!, at: x,
-                          warning: warns(level: component.level, enabled: lowBatteryRed),
+                          warning: mode == .hidden && warns(level: component.level),
                           aboveBar: mode == .horizontalBar)
-                x += 18
+                x += iconWidth
+                let batteryColor = warns(level: component.level) ? NSColor.systemRed : NSColor.labelColor
                 switch mode {
                 case .percentage:
-                    ("\(component.level)%" as NSString).draw(at: NSPoint(x: x + 2, y: 2), withAttributes: attributes)
+                    var textAttributes = attributes
+                    textAttributes[.foregroundColor] = batteryColor
+                    ("\(component.level)%" as NSString).draw(at: NSPoint(x: x + 2, y: 3), withAttributes: textAttributes)
                 case .verticalBar, .horizontalBar:
                     let vertical = mode == .verticalBar
-                    let rect = vertical ? NSRect(x: x + 2, y: 2, width: 5, height: 14) : horizontalBarRect(at: x - 18)
-                    NSColor.labelColor.setStroke()
+                    let rect = vertical ? NSRect(x: x + 2, y: 3, width: 5, height: 16) : horizontalBarRect(at: x - iconWidth)
+                    batteryColor.setStroke()
                     let outline = NSBezierPath(roundedRect: rect, xRadius: 1.5, yRadius: 1.5)
                     outline.lineWidth = 1
                     outline.stroke()
                     var fill = rect.insetBy(dx: vertical ? 1.5 : 1, dy: vertical ? 1.5 : 1)
                     let fraction = CGFloat(min(100, max(0, component.level))) / 100
                     if vertical { fill.size.height *= fraction } else { fill.size.width *= fraction }
-                    NSColor.labelColor.setFill()
+                    batteryColor.setFill()
                     fill.fill()
                 case .hidden: break
                 }
-                x += batteryWidths[index] + 1
+                x += batteryWidths[index] + 2
             }
-            if let noiseIcon { drawGlyph(noiseIcon, at: x + 1) }
             return true
         }
         image.isTemplate = !colored
-        image.cacheMode = .never
         return image
     }
 }
