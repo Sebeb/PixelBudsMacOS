@@ -105,7 +105,7 @@ enum Mapping {
     }
 
     static func snapshot(context: SessionContext, profile: ModelProfile, model: GalaxyModel?, status: Status?,
-                         findActive: Bool, observedAt: Date?, revision: UInt64) -> DeviceSnapshot {
+                         observedAt: Date?, revision: UInt64) -> DeviceSnapshot {
         var components: [ComponentState] = []
         for descriptor in profile.components {
             switch descriptor.role {
@@ -123,7 +123,8 @@ enum Mapping {
             case Catalog.ambientLevelFeature: value = status.ambientLevel.map { .number(Double($0)) }
             case CommonFeature.equalizer: value = equalizerChoice(status).map(FeatureValue.choice)
             case CommonFeature.touchControls: value = status.touchLock.map { .boolean($0.touchEnabled) }
-            case CommonFeature.find: value = .boolean(findActive)
+            // Delivery of a find request proves nothing about ringing, so no value is claimed.
+            case CommonFeature.find: value = nil
             default: value = nil
             }
             return FeatureState(id: descriptor.id, value: value, availability: .ready, source: .device,

@@ -222,3 +222,98 @@ final class HelperTests: XCTestCase {
         XCTAssertTrue(fake.opened.isEmpty)
     }
 }
+
+actor Log {
+    var entries: [String] = []
+    func add(_ entry: String) { entries.append(entry) }
+}
+
+final class CommandGateTests: XCTestCase {
+    func waitQueued(_ gate: CommandGate, _ count: Int) async throws {
+        for _ in 0..<200 where await gate.queuedCount != count { try await Task.sleep(nanoseconds: 1_000_000) }
+        let queued = await gate.queuedCount
+        XCTAssertEqual(queued, count)
+    }
+
+    func testReleaseHandsOwnershipToTheQueuedWaiterBeforeANewcomer() async throws {
+        let gate = CommandGate(), log = Log()
+        let owned = await gate.acquire()
+        XCTAssertTrue(owned)
+        let b = Task {
+            guard await gate.acquire() else { return }
+            await log.add("B in"); try? await Task.sleep(nanoseconds: 30_000_000); await log.add("B out")
+            await gate.release()
+        }
+        try await waitQueued(gate, 1)
+        await gate.release()
+        // C arrives right after the release, before B has had a chance to run.
+        let c = Task {
+            guard await gate.acquire() else { return }
+            await log.add("C in"); await log.add("C out")
+            await gate.release()
+        }
+        _ = await (b.value, c.value)
+        let entries = await log.entries
+        XCTAssertEqual(entries, ["B in", "B out", "C in", "C out"])
+    }
+
+    func testCancelledWaiterLeavesTheQueueAndNeverOwnsTheGate() async throws {
+        let gate = CommandGate()
+        let owned = await gate.acquire()
+        XCTAssertTrue(owned)
+        let b = Task { await gate.acquire() }
+        try await waitQueued(gate, 1)
+        b.cancel()
+        let bOwned = await b.value
+        XCTAssertFalse(bOwned)
+        try await waitQueued(gate, 0)
+        await gate.release()
+        // The gate is free again rather than handed to the cancelled waiter.
+        let next = await gate.acquire()
+        XCTAssertTrue(next)
+        await gate.close()
+        let afterClose = Task { await gate.acquire() }
+        await gate.release()
+        let closed = await afterClose.value
+        XCTAssertFalse(closed)
+    }
+}
+
+final class QueueDeadlineTests: XCTestCase {
+    func testCommandWhoseDeadlinePassesInTheQueueIsNeverSent() async throws {
+        let fake = FakeSony()
+        fake.replay = try Capture.rx("WF-LC900-2.0.3")
+        let helper = HelperTests()
+        let process = try await helper.launch(fake)
+        defer { Task { await process.stop() } }
+        let (context, _) = try await helper.open(process, model: Catalog.v2FamilyID, services: [SonyService.v2])
+        try await Task.sleep(nanoseconds: 300_000_000)
+        // The ACK arrives after B's host deadline, so the session stays healthy throughout.
+        fake.respond = { _, seq, _ in [MDRFrame.pack(type: MDRFrame.ack, seq: 1 - seq, payload: [])] }
+        fake.replyDelay = 1.5
+        let start = fake.lock.withLock { fake.written.count }
+
+        // A waits for a slow ACK; B queues behind it with a short host deadline.
+        let a = Task {
+            try await helper.command(process, .set(featureID: Catalog.customEqualizerFeature, value: .equalizer(["band1": 3])), context)
+        }
+        try await Task.sleep(nanoseconds: 200_000_000)
+        do {
+            _ = try await process.peer.request(WireMethod.command,
+                payload: DeviceOperation.set(featureID: Catalog.customEqualizerFeature, value: .equalizer(["band1": -3])),
+                context: context, timeout: 0.5, response: CommandResult.self)
+            XCTFail("B should miss its deadline")
+        } catch {}
+        let resultA = try await a.value
+        XCTAssertNotEqual(resultA.status, .timedOut, resultA.message ?? "")
+        try await Task.sleep(nanoseconds: 2_500_000_000)
+
+        // Only A's set request (and libmdr's retransmissions of it) ever reached the device;
+        // libmdr's own follow-up reads use a different command byte.
+        let sent = fake.lock.withLock { Array(fake.written[start...]) }
+        let data = MDRFrame.unpack(sent).filter { $0.type != MDRFrame.ack }.map(\.payload)
+        let setCommand = try XCTUnwrap(data.first?.first)
+        let payloads = Set(data.filter { $0.first == setCommand })
+        XCTAssertEqual(payloads.count, 1, "a cancelled queued command was staged and sent")
+    }
+}

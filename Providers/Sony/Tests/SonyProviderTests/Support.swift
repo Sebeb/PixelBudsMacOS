@@ -64,6 +64,8 @@ final class FakeSony: HostTransportBroker, @unchecked Sendable {
     /// Called for each host DATA frame once the replay is consumed; returns device frames.
     var respond: ((_ type: UInt8, _ seq: UInt8, _ payload: [UInt8]) -> [[UInt8]])?
     var revision: UInt64 = 0
+    /// Holds device replies back, to model a slow acknowledgement.
+    var replyDelay: TimeInterval = 0
     var channel = UUID()
     var context: SessionContext?
     var deviceSeq: UInt8 = 0
@@ -93,7 +95,11 @@ final class FakeSony: HostTransportBroker, @unchecked Sendable {
             guard let respond else { return [] }
             return MDRFrame.unpack(bytes).filter { $0.type != MDRFrame.ack }.flatMap { respond($0.type, $0.seq, $0.payload) }
         }
-        Task { for reply in replies { await self.send(reply) } }
+        let delay = lock.withLock { replyDelay }
+        Task {
+            if delay > 0 { try? await Task.sleep(nanoseconds: UInt64(delay * 1e9)) }
+            for reply in replies { await self.send(reply) }
+        }
     }
 
     func close(_ channel: TransportChannel, context: SessionContext) async { lock.withLock { closed += 1 } }

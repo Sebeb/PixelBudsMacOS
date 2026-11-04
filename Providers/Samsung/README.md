@@ -38,7 +38,9 @@ plays synthetic buds:
   equalizer preset, touch controls lock and find, each per model and revision.
 - Command results: `confirmed` only on an acknowledgement echoing the value or a later
   status report showing it, `rejected` on a mismatched echo or invalid request,
-  `timedOut` on silence, `accepted` for find (ringing is not observable).
+  `timedOut` on silence, `accepted` for find (ringing is not observable, so the find
+  state never claims it). Once a command ends without its acknowledgement, later ACKs
+  for that message ID cannot be attributed and only a fresh status report confirms.
 - No channel is opened unless the device's own service list contains the UUID.
 
 ## Known gaps needing hardware
