@@ -1504,7 +1504,7 @@
           "popupArtwork" : {
             "accessibilityLabel" : "WH-H810",
             "isTemplate" : false,
-            "path" : "Artwork/WH-H810-Product.png"
+            "path" : "Artwork/WH-H810-Product.jpg"
           },
           "role" : "headset"
         }
@@ -1526,7 +1526,7 @@
       "popupArtwork" : {
         "accessibilityLabel" : "WH-H810",
         "isTemplate" : false,
-        "path" : "Artwork/WH-H810-Product.png"
+        "path" : "Artwork/WH-H810-Product.jpg"
       },
       "verification" : "untested"
     },
@@ -1588,7 +1588,7 @@
           "popupArtwork" : {
             "accessibilityLabel" : "WH-H910N",
             "isTemplate" : false,
-            "path" : "Artwork/WH-H910N-Product.png"
+            "path" : "Artwork/WH-H910N-Product.jpg"
           },
           "role" : "headset"
         }
@@ -1610,7 +1610,7 @@
       "popupArtwork" : {
         "accessibilityLabel" : "WH-H910N",
         "isTemplate" : false,
-        "path" : "Artwork/WH-H910N-Product.png"
+        "path" : "Artwork/WH-H910N-Product.jpg"
       },
       "verification" : "untested"
     },

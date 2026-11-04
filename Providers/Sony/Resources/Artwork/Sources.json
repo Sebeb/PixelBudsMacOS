@@ -538,20 +538,20 @@
   {
     "model": "WH-H810",
     "sourcePage": "https://www.sony.jp/headphone/products/WH-H810/",
-    "imageURL": "https://sony.scene7.com/is/image/sonyglobalsolutions/WH-H810_B_02?fmt=png-alpha&wid=600",
-    "bytes": 75530,
+    "imageURL": "https://www.sony.jp/products/picture/WH-H810.jpg",
+    "bytes": 110642,
     "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=52247&flag=1",
-    "resource": "Artwork/WH-H810-Product.png",
-    "sha256": "375fc987e09adc206f65fb6e7b244dd539b408ba5d1f73ae64b21c7f60339c61",
+    "resource": "Artwork/WH-H810-Product.jpg",
+    "sha256": "0abce0b762e44c31910ca103438165db710ed05142b21fa0c3c78668b58a6e44",
     "dimensions": [
-      600,
-      451
+      626,
+      470
     ],
     "hasTransparency": false,
     "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
     "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
     "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "single color product"
+    "photoPresentation": "multiple color variants, whole-device views"
   },
   {
     "model": "WH-H900N",
@@ -574,20 +574,20 @@
   {
     "model": "WH-H910N",
     "sourcePage": "https://www.sony.jp/headphone/products/WH-H910N/",
-    "imageURL": "https://sony.scene7.com/is/image/sonyglobalsolutions/WH-H910N_B_02?fmt=png-alpha&wid=600",
-    "bytes": 72878,
+    "imageURL": "https://www.sony.jp/products/picture/WH-H910N.jpg",
+    "bytes": 92882,
     "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=52253&flag=1",
-    "resource": "Artwork/WH-H910N-Product.png",
-    "sha256": "830169d1913d8dacd8ffd1dbdb9d18fd3a82344f49c9a02249b8fe39254d17d2",
+    "resource": "Artwork/WH-H910N-Product.jpg",
+    "sha256": "89aff9dcc65177a281d3076c97a562012d45cab60c069b9dc7bbc4945b05045f",
     "dimensions": [
-      600,
-      451
+      626,
+      470
     ],
     "hasTransparency": false,
     "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
     "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
     "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "single color product"
+    "photoPresentation": "multiple color variants, whole-device views"
   },
   {
     "model": "WF-SP700N",
