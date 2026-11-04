@@ -88,8 +88,13 @@ final class StatusPopup: NSObject, NSWindowDelegate {
         localMonitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown, .keyDown]) { [weak self] event in
             guard let self else { return event }
             if event.type == .keyDown {
-                if event.keyCode == 53 { self.performClose(nil); return nil }
-            } else if event.window !== self.panel {
+                if event.keyCode == 53 {
+                    if let window = event.window, window !== self.panel,
+                       Self.contains(window, in: self.panel) { return event }
+                    self.performClose(nil)
+                    return nil
+                }
+            } else if !Self.contains(event.window, in: self.panel) {
                 // Leave the status button's click to its toggle action.
                 let overAnchor = self.anchor.map { anchor in
                     anchor.window?.convertToScreen(anchor.convert(anchor.bounds, to: nil)).contains(NSEvent.mouseLocation) == true
@@ -108,7 +113,22 @@ final class StatusPopup: NSObject, NSWindowDelegate {
         }
     }
 
-    func windowDidResignKey(_ notification: Notification) { performClose(nil) }
+    static func contains(_ window: NSWindow?, in root: NSWindow) -> Bool {
+        var candidate = window
+        while let current = candidate {
+            if current === root { return true }
+            candidate = current.parent
+        }
+        return false
+    }
+
+    func windowDidResignKey(_ notification: Notification) {
+        // A SwiftUI popover becomes key after the parent resigns it.
+        DispatchQueue.main.async { [weak self] in
+            guard let self, self.isShown else { return }
+            if !Self.contains(NSApp.keyWindow, in: self.panel) { self.performClose(nil) }
+        }
+    }
 }
 
 private final class PopupPanel: NSPanel {

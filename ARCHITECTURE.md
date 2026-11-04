@@ -474,6 +474,8 @@ popover vibrancy, rounded corners and a shadow. It appears immediately four
 points below the status button/menu bar, without an arrow or transition. Its
 frame clamps to the button's screen horizontally. Outside clicks, Escape, loss
 of key status and Space changes dismiss it; clicking the status item toggles it.
+Child windows, including the device dropdown, belong to the popup for click and
+key-focus handling. Escape in a child dismisses that child first.
 SwiftUI preferred-size changes resize and reanchor the visible panel without
 animation. Only current noise state appears in the menu bar; retained selection
 continues to appear disabled in the popup.
