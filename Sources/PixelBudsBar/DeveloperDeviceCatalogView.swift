@@ -115,7 +115,12 @@ final class DeveloperDeviceCatalogWindowController: NSWindowController {
         window.title = "Device Catalog"
         let hosting = NSHostingView(rootView: DeveloperDeviceCatalogView(model: model))
         hosting.sizingOptions = []
-        window.contentView = hosting
+        // Keep the table's intrinsic column and row sizes from resizing the window.
+        let content = NSView(frame: NSRect(x: 0, y: 0, width: 1320, height: 680))
+        hosting.frame = content.bounds
+        hosting.autoresizingMask = [.width, .height]
+        content.addSubview(hosting)
+        window.contentView = content
         window.setContentSize(NSSize(width: 1320, height: 680))
         window.minSize = NSSize(width: 1000, height: 480)
         window.isReleasedWhenClosed = false

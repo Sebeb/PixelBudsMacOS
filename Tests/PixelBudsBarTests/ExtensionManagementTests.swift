@@ -220,17 +220,23 @@ final class ExtensionManagementTests: XCTestCase {
         await model.reload()
         try FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)
         for dark in [false, true] {
-            let catalog = NSHostingView(rootView: DeveloperDeviceCatalogView(model: model))
+            let catalogController = DeveloperDeviceCatalogWindowController(model: model)
+            let catalog = try XCTUnwrap(catalogController.window?.contentView)
             let providers = NSHostingView(rootView: ProviderExtensionsView(model: model))
             for (name, host, size) in [("catalog", catalog as NSView, NSSize(width: 1540, height: 650)), ("providers", providers as NSView, NSSize(width: 700, height: 400))] {
-                let window = NSWindow(contentRect: NSRect(origin: .zero, size: size), styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+                let window = name == "catalog" ? try XCTUnwrap(catalogController.window)
+                    : NSWindow(contentRect: NSRect(origin: .zero, size: size), styleMask: [.titled, .resizable], backing: .buffered, defer: false)
                 window.isReleasedWhenClosed = false
                 window.title = "Hardware-free \(name) fixture"
                 window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
-                window.contentView = host
+                if name != "catalog" { window.contentView = host }
                 window.center(); window.orderFrontRegardless()
-                try await Task.sleep(for: .milliseconds(350))
+                try await Task.sleep(for: .milliseconds(700))
                 host.layoutSubtreeIfNeeded()
+                if name == "catalog" {
+                    XCTAssertEqual(window.contentView?.bounds.width, 1320)
+                    XCTAssertEqual(window.contentView?.bounds.height, 680)
+                }
                 let capture = Process()
                 capture.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
                 capture.arguments = ["-x", "-o", "-l", String(window.windowNumber), URL(fileURLWithPath: directory).appendingPathComponent("\(name)-\(dark ? "dark" : "light").png").path]
