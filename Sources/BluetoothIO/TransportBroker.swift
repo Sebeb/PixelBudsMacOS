@@ -26,7 +26,11 @@ public struct BluetoothInventory {
 
     static func serviceIDs(in records: [IOBluetoothSDPServiceRecord]) -> [String] {
         let values = records.flatMap { record in
-            (record.getAttributeDataElement(0x0001)?.getArrayValue() as? [IOBluetoothSDPDataElement] ?? []).compactMap { element -> String? in
+            guard let classes = record.getAttributeDataElement(0x0001) else { return [String]() }
+            // macOS flattens some cached one-element service-class sequences.
+            let elements = classes.getUUIDValue() != nil ? [classes]
+                : classes.getArrayValue() as? [IOBluetoothSDPDataElement] ?? []
+            return elements.compactMap { element -> String? in
                 guard let uuid = element.getUUIDValue()?.getWithLength(16), uuid.length == 16 else { return nil }
                 let bytes = [UInt8](uuid as Data)
                 return bytes.withUnsafeBufferPointer { NSUUID(uuidBytes: $0.baseAddress!).uuidString.lowercased() }
