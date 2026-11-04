@@ -14,11 +14,23 @@ public struct BluetoothInventory {
             let product = record?.getAttributeDataElement(0x0202)?.getNumberValue()?.intValue
             return DeviceIdentity(id: id, name: device.name ?? id,
                 manufacturerID: manufacturer.map { String(format: "%04x", $0) },
-                productID: product.map { String(format: "%04x", $0) })
+                productID: product.map { String(format: "%04x", $0) },
+                serviceIDs: serviceIDs(in: device.services as? [IOBluetoothSDPServiceRecord] ?? []))
         }.sorted { $0.id < $1.id }
     }
     public static func isConnected(_ id: String) -> Bool {
         IOBluetoothDevice(addressString: id)?.isConnected() == true
+    }
+
+    static func serviceIDs(in records: [IOBluetoothSDPServiceRecord]) -> [String] {
+        let values = records.flatMap { record in
+            (record.getAttributeDataElement(0x0001)?.getArrayValue() as? [IOBluetoothSDPDataElement] ?? []).compactMap { element -> String? in
+                guard let uuid = element.getUUIDValue()?.getWithLength(16), uuid.length == 16 else { return nil }
+                let bytes = [UInt8](uuid as Data)
+                return bytes.withUnsafeBufferPointer { NSUUID(uuidBytes: $0.baseAddress!).uuidString.lowercased() }
+            }
+        }
+        return Array(Set(values)).sorted()
     }
 }
 
