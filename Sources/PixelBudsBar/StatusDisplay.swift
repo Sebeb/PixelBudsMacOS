@@ -140,6 +140,13 @@ enum StatusDisplay {
 
     static func componentImage(named name: String) -> NSImage? { componentImages[name] }
 
+    static func noiseIsDimmed(snapshot: BudsViewModel.BudsSnapshot?) -> Bool {
+        guard let snapshot, !snapshot.bothInCase else { return true }
+        // Head events are disabled because that subscription freezes other streams.
+        // Use live noise-mode availability rather than the unpopulated in-ear fields.
+        return NoiseControlIcon.assetName(for: snapshot.anc) == nil
+    }
+
     static func image(components: [Component], mode: StatusBatteryMode,
                       noiseState: MaestroPw_AncState?, showNoiseIcon: Bool,
                       noiseIsCurrent: Bool = true, showDeviceIcons: Bool = true,

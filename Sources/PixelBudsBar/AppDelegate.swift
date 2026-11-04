@@ -238,7 +238,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
         scheduleBatteryHide(at: needsHideTimer ? batteryVisibility.revealUntil : nil, now: now)
         let symbols = UserDefaults.standard.object(forKey: StatusDisplay.noiseKey) as? Bool ?? true
         let noiseIsCurrent = connected && NoiseControlIcon.assetName(for: display?.anc) != nil
-        let noiseIsDimmed = model.snapshot?.leftInEar != .inEar && model.snapshot?.rightInEar != .inEar
+        let noiseIsDimmed = StatusDisplay.noiseIsDimmed(snapshot: model.snapshot)
         setStatusInserted(!StatusDisplay.shouldHide(
             enabled: UserDefaults.standard.bool(forKey: StatusDisplay.hideDisconnectedKey), connection: model.connectionState,
             nativeConnected: model.nativeConnected)

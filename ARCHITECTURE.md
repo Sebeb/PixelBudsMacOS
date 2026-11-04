@@ -599,7 +599,9 @@ Insertion binding writeback ignores unchanged values to avoid a scene update
 loop. Appearance changes are deduplicated, and defaults observation only reacts
 to status-display preferences rather than SwiftUI's own menu-bar bookkeeping.
 While connected, the menu bar keeps the last known noise mode visible and dims
-only its icon when neither bud reports being in an ear. Retained selection continues
+only its icon when the live noise mode is unavailable or both buds are docked.
+In-ear fields cannot drive dimming because the OOBE event stream is disabled.
+Retained selection continues
 to appear disabled in the popup.
 
 The popup's More menu exposes Reconnect, Check for Updates and Quit in place of

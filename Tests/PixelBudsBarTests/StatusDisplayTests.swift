@@ -4,6 +4,30 @@ import MaestroIOBluetooth
 @testable import PixelBudsBar
 
 final class StatusDisplayTests: XCTestCase {
+    func testLiveNoiseModeRestoresBrightnessWithoutHeadEvents() {
+        var snapshot = BudsViewModel.BudsSnapshot(model: .gen2, updatedAt: Date(),
+            leftBattery: 90, leftCharging: false, rightBattery: 80, rightCharging: false,
+            caseBattery: 70, caseChargingKnown: true, caseCharging: false,
+            leftInCase: false, rightInCase: true, anc: .active,
+            deviceName: "Pixel Buds Pro 2", supportsAdaptiveAnc: true)
+        for earState: BudsViewModel.InEarState in [.unknown, .outOfEar, .inEar] {
+            snapshot.leftInEar = earState
+            for mode: MaestroPw_AncState in [.off, .active, .aware, .adaptive] {
+                snapshot.anc = mode
+                XCTAssertFalse(StatusDisplay.noiseIsDimmed(snapshot: snapshot))
+            }
+        }
+        snapshot.leftInCase = true
+        XCTAssertTrue(StatusDisplay.noiseIsDimmed(snapshot: snapshot))
+        snapshot.leftInCase = false
+        XCTAssertFalse(StatusDisplay.noiseIsDimmed(snapshot: snapshot))
+        snapshot.anc = .unknown
+        XCTAssertTrue(StatusDisplay.noiseIsDimmed(snapshot: snapshot))
+        snapshot.anc = .active
+        XCTAssertFalse(StatusDisplay.noiseIsDimmed(snapshot: snapshot))
+        XCTAssertTrue(StatusDisplay.noiseIsDimmed(snapshot: nil))
+    }
+
     func testDimmedNoiseKeepsItsSlotAndOnlyReducesNoiseOpacity() {
         for appearance in [NSAppearance.Name.aqua, .darkAqua] {
             NSAppearance(named: appearance)!.performAsCurrentDrawingAppearance {
