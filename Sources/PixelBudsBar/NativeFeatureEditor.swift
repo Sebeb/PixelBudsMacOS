@@ -1,0 +1,103 @@
+import SwiftUI
+import HeadphoneCore
+
+struct NativeFeatureEditor: View {
+    let descriptor: FeatureDescriptor
+    let state: FeatureState?
+    var connected: Bool
+    var write: (FeatureValue) -> Void
+    @State private var number: Double?
+    @State private var bands: [String: Double]?
+
+    private var enabled: Bool { connected && descriptor.verification != .unsupported && descriptor.access != .readOnly && state?.availability == .ready }
+    private var value: FeatureValue? { state?.value }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            editor
+            if case .blocked(let reason) = state?.availability { Text(reason).font(.caption).foregroundStyle(.secondary) }
+            else if case .failed(let reason) = state?.availability { Text(reason).font(.caption).foregroundStyle(.orange) }
+            else if state == nil || state?.availability == .loading {
+                HStack { ProgressView().controlSize(.small); Text("Loading…").foregroundStyle(.secondary) }
+            }
+        }
+        .disabled(!enabled)
+    }
+    @ViewBuilder private var editor: some View {
+        switch descriptor.editor {
+        case .toggle:
+            Toggle(descriptor.name, isOn: Binding(get: {
+                if case .boolean(let v) = value { return v }; return false
+            }, set: { write(.boolean($0)) }))
+            .accessibilityValue(value == nil ? "Unknown" : "")
+        case .choice:
+            Picker(descriptor.name, selection: Binding(get: {
+                if case .choice(let v) = value { return v }; return ""
+            }, set: { write(.choice($0)) })) {
+                if value == nil { Text("Unknown").tag("") }
+                ForEach(descriptor.choices, id: \.id) { Text($0.name).tag($0.id) }
+            }
+        case .multipleChoice:
+            ForEach(descriptor.choices, id: \.id) { choice in
+                let selected = choices
+                Toggle(choice.name, isOn: Binding(get: { selected.contains(choice.id) }, set: { enabled in
+                    var next = selected
+                    if enabled { next.insert(choice.id) } else { next.remove(choice.id) }
+                    if next.count >= (descriptor.minimumSelections ?? 0) { write(.choices(next.sorted())) }
+                }))
+                .disabled(selected.contains(choice.id) && selected.count <= (descriptor.minimumSelections ?? 0))
+            }
+        case .number:
+            if let range = descriptor.range {
+                let current = number ?? numericValue
+                HStack {
+                    Text(descriptor.name)
+                    Slider(value: Binding(get: { current }, set: { number = $0 }),
+                           in: range.minimum...range.maximum, step: range.step,
+                           onEditingChanged: { editing in
+                               if !editing, let number { write(.number(number)); self.number = nil }
+                           })
+                        .accessibilityLabel(descriptor.name)
+                    Text(current.formatted(.number.precision(.fractionLength(0...1)))) + Text(range.unit ?? "")
+                }
+            }
+        case .equalizer:
+            if !descriptor.choices.isEmpty {
+                Picker("Preset", selection: Binding(get: { "" }, set: { if !$0.isEmpty { write(.choice($0)) } })) {
+                    Text("Custom").tag("")
+                    ForEach(descriptor.choices, id: \.id) { Text($0.name).tag($0.id) }
+                }
+            }
+            ForEach(descriptor.eqBands, id: \.id) { band in
+                let current = bands ?? equalizerValue
+                HStack {
+                    Text(band.name).frame(width: 90, alignment: .leading)
+                    Slider(value: Binding(get: { current[band.id] ?? 0 }, set: { gain in
+                        var next = bands ?? equalizerValue; next[band.id] = gain; bands = next
+                    }), in: band.gain.minimum...band.gain.maximum, step: band.gain.step,
+                    onEditingChanged: { editing in
+                        if !editing, let bands { write(.equalizer(bands)); self.bands = nil }
+                    }).accessibilityLabel(band.name)
+                    Text((current[band.id] ?? 0).formatted(.number.precision(.fractionLength(1))))
+                        .monospacedDigit().frame(width: 35)
+                }
+            }
+        case .assignments:
+            ForEach(descriptor.gestures, id: \.id) { gesture in
+                Picker(gesture.name, selection: Binding(get: { assignments[gesture.id] ?? "" }, set: { action in
+                    var next = assignments; next[gesture.id] = action; write(.assignments(next))
+                })) {
+                    if assignments[gesture.id] == nil { Text("Unknown").tag("") }
+                    ForEach(gesture.actions, id: \.id) { Text($0.name).tag($0.id) }
+                }
+            }
+        case .text:
+            if case .text(let text) = value { Text(text).textSelection(.enabled) }
+            else { Text("Unknown").foregroundStyle(.secondary) }
+        case .action: EmptyView()
+        }
+    }
+    private var choices: Set<String> { if case .choices(let ids) = value { return Set(ids) }; return [] }
+    private var numericValue: Double { if case .number(let n) = value { return n }; return descriptor.range?.minimum ?? 0 }
+    private var equalizerValue: [String: Double] { if case .equalizer(let gains) = value { return gains }; return [:] }
+    private var assignments: [String: String] { if case .assignments(let assignments) = value { return assignments }; return [:] }
+}

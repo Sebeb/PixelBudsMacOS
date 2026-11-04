@@ -13,6 +13,7 @@ public actor GoogleProvider: ManufacturerProvider {
     private var ringing: GFPSRinging?
     private var tasks: [Task<Void, Never>] = []
     private var hydrating = false
+    private var hydrationRequested = false
     private var statusRevision: UInt64 = 0
     public init() {}
 
@@ -32,7 +33,7 @@ public actor GoogleProvider: ManufacturerProvider {
             let service = MaestroService(connection: connection, channel: channel)
             self.service = service
             // The one initial runtime read precedes the sole long-lived subscription.
-            let runtime = try await service.currentRuntimeInfo()
+            let runtime = try await googleDeadline { try await service.currentRuntimeInfo() }
             try Task.checkCancellation()
             snapshot = DeviceSnapshot(context: request.context, profile: profile, revision: 1,
                 components: profile.components.map { .init(id: $0.id) },
@@ -98,7 +99,7 @@ public actor GoogleProvider: ManufacturerProvider {
                 group.addTask {
                     while !Task.isCancelled {
                         try await Task.sleep(for: .seconds(15))
-                        _ = try await service.getSoftwareInfo()
+                        _ = try await googleDeadline { try await service.getSoftwareInfo() }
                     }
                 }
                 defer { group.cancelAll() }
@@ -143,7 +144,7 @@ public actor GoogleProvider: ManufacturerProvider {
                 for await state in ringing.states {
                     guard self.current(context) else { return }
                     if let state {
-                        self.put(GoogleProfiles.ringing, .choices([state & 2 != 0 ? "left" : nil, state & 1 != 0 ? "right" : nil].compactMap { $0 }))
+                        self.put(CommonFeature.find, .choices([state & 2 != 0 ? "left" : nil, state & 1 != 0 ? "right" : nil].compactMap { $0 }))
                     } else {
                         self.put(CommonFeature.find, nil, availability: .blocked(reason: "Find channel unavailable"))
                         self.ringing = nil
@@ -154,7 +155,7 @@ public actor GoogleProvider: ManufacturerProvider {
             var parser = GFPSModelIDParser()
             for await bytes in wire.inbound {
                 guard current(context) else { return }
-                for id in parser.receive(bytes) { put(GoogleProfiles.identity, .text(String(id))) }
+                for id in parser.receive(bytes) { snapshot?.artworkVariantID = String(id); put(GoogleProfiles.identity, .text(String(id))) }
                 await ringing.receive(bytes)
                 await publish()
             }
@@ -201,15 +202,24 @@ public actor GoogleProvider: ManufacturerProvider {
         .choices([(value.active, "cancellation"), (value.off, "off"), (value.aware, "transparency"), (value.adaptive, "adaptive")].filter { $0.0 }.map { $0.1 })
     }
     static func gestures(_ value: MaestroPw_GestureControl) -> FeatureValue {
-        .assignments(["left": value.left.type.value == .actionTargetAncControl ? "noiseControl" : "assistant",
-                      "right": value.right.type.value == .actionTargetAncControl ? "noiseControl" : "assistant"])
+        func action(_ value: MaestroPw_RegularActionTarget) -> String {
+            switch value {
+            case .actionTargetAncControl: return "noiseControl"
+            case .actionTargetAssistantQuery: return "assistant"
+            default: return "unknown"
+            }
+        }
+        return .assignments(["left": action(value.left.type.value), "right": action(value.right.type.value)])
     }
     static func balance(_ raw: Int32) -> Double { raw % 2 == 0 ? -Double(raw / 2) : Double((raw + 1) / 2) }
 
     private func hydrate(context: SessionContext) async {
-        guard current(context), !hydrating, let service else { return }
+        guard current(context), let service else { return }
+        if hydrating { hydrationRequested = true; return }
         hydrating = true
         defer { hydrating = false }
+        repeat {
+        hydrationRequested = false
         await fill(CommonFeature.noiseControl, context: context) { let v = try await service.getAncState(); return Self.noise(v) }
         await fill(CommonFeature.conversationDetection, context: context) { let v = try await service.getSpeechDetection(); return .boolean(v) }
         await fill(CommonFeature.multipoint, context: context) { let v = try await service.getMultipointEnabled(); return .boolean(v) }
@@ -223,8 +233,8 @@ public actor GoogleProvider: ManufacturerProvider {
         await fill(CommonFeature.mono, context: context) { let v = try await service.getSumToMono(); return .boolean(v) }
         await fill(CommonFeature.hearingNotifications, context: context) { let v = try await service.getVolumeExposureNotifications(); return .boolean(v) }
         await fill(GoogleProfiles.otts, context: context) { let v = try await service.getOttsMode(); return .boolean(v) }
-        if current(context), let software = try? await service.getSoftwareInfo(),
-           current(context), let hardware = try? await service.getHardwareInfo(), current(context) {
+        if current(context), let software = try? await googleDeadline(3, operation: { try await service.getSoftwareInfo() }),
+           current(context), let hardware = try? await googleDeadline(3, operation: { try await service.getHardwareInfo() }), current(context) {
             for index in snapshot!.components.indices {
                 let id = snapshot!.components[index].id
                 snapshot!.components[index].firmware = id == "left" ? software.firmware.left.versionString : id == "right" ? software.firmware.right.versionString : software.firmware.case.versionString
@@ -232,10 +242,11 @@ public actor GoogleProvider: ManufacturerProvider {
             }
             await publish()
         }
+        } while hydrationRequested && current(context)
     }
-    private func fill(_ id: String, context: SessionContext, read: () async throws -> FeatureValue?) async {
+    private func fill(_ id: String, context: SessionContext, read: @escaping @Sendable () async throws -> FeatureValue?) async {
         guard current(context), let before = snapshot?.features.first(where: { $0.id == id }), before.value == nil else { return }
-        let result = try? await read()
+        let result = try? await googleDeadline(3, operation: read)
         guard current(context), let after = snapshot?.features.first(where: { $0.id == id }),
               after.revision == before.revision, let value = result else { return }
         put(id, value)
@@ -261,19 +272,25 @@ public actor GoogleProvider: ManufacturerProvider {
             guard let descriptor = snapshot?.profile.features.first(where: { $0.id == id }), descriptor.access != .readOnly else {
                 return CommandResult(status: .rejected, message: "Setting is read-only or unsupported")
             }
+            let startingRevision = snapshot?.features.first { $0.id == id }?.revision
             do {
                 do { try await retryWrite(id, value, service: service, context: context) }
                 catch {
                     guard current(context), let channel = MaestroChannel.alternativeBudChannel(for: service.channel), let connection else { throw error }
                     let alternate = MaestroService(connection: connection, channel: channel)
-                    _ = try? await alternate.getSoftwareInfo()
+                    _ = try? await googleDeadline(2) { try await alternate.getSoftwareInfo() }
                     try await retryWrite(id, value, service: alternate, context: context)
                     guard current(context) else { throw IPCError.staleSession }
                     self.service = alternate
                 }
                 guard current(context) else { throw IPCError.staleSession }
                 // A successful unary RPC response is device acceptance, not just a byte write.
-                put(id, value)
+                if snapshot?.features.first(where: { $0.id == id })?.revision == startingRevision {
+                    if id == CommonFeature.equalizer, case .choice(let presetID) = value,
+                       let preset = GoogleProfiles.presets.first(where: { $0.0 == presetID }) {
+                        put(id, .equalizer(Dictionary(uniqueKeysWithValues: zip(GoogleProfiles.bandIDs, preset.2))))
+                    } else { put(id, value) }
+                }
                 await publish()
                 return CommandResult(status: .confirmed)
             } catch {
@@ -282,7 +299,10 @@ public actor GoogleProvider: ManufacturerProvider {
                 if case RpcError.serverError(9) = error { message = "Device rejected the change. Try again in a moment or use the device gesture." }
                 else if case RpcError.serverError(12) = error { message = "This firmware does not support this setting." }
                 else { message = String(describing: error) }
-                return CommandResult(status: .rejected, message: message)
+                let retryable: Bool
+                if case RpcError.serverError(let status) = error { retryable = status == 9 || status == 14 }
+                else { retryable = false }
+                return CommandResult(status: .rejected, message: message, retryable: retryable)
             }
         }
     }

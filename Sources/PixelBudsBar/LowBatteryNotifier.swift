@@ -22,6 +22,7 @@ final class LowBatteryNotifier {
     private var leftArmed = true
     private var rightArmed = true
     private var caseArmed = true
+    private var armedByComponent: [String: Bool] = [:]
 
     /// First time we'd fire, we ask macOS for permission. We do it lazily
     /// (rather than at app launch) so users who never see a low reading
@@ -29,17 +30,26 @@ final class LowBatteryNotifier {
     private var requestedAuthorization = false
 
     func process(snapshot: BudsViewModel.BudsSnapshot) {
+        if let value = snapshot.neutral {
+            for descriptor in value.profile.components {
+                guard let state = value.components.first(where: { $0.id == descriptor.id }),
+                      let level = state.batteryPercent, state.charging != true else { continue }
+                let id = value.context.deviceID + "." + descriptor.id
+                armedByComponent[id] = step(level: level, armed: armedByComponent[id] ?? true, label: descriptor.name)
+            }
+            return
+        }
         // Skip a bud while it's actively charging. The user already knows
         // they docked it; firing a "low battery" right after they put it
         // in the case is the opposite of useful.
-        if !snapshot.leftCharging {
+        if snapshot.leftBatteryKnown && !snapshot.leftCharging {
             leftArmed = step(
                 level: Int(snapshot.leftBattery),
                 armed: leftArmed,
                 label: String(localized: "Left bud")
             )
         }
-        if !snapshot.rightCharging {
+        if snapshot.rightBatteryKnown && !snapshot.rightCharging {
             rightArmed = step(
                 level: Int(snapshot.rightBattery),
                 armed: rightArmed,
@@ -74,7 +84,7 @@ final class LowBatteryNotifier {
         ensureAuthorization()
         let content = UNMutableNotificationContent()
         content.title = String(localized: "\(label) battery low")
-        content.body = String(localized: "\(level)% remaining — consider charging soon.")
+        content.body = String(localized: "\(level)% remaining , consider charging soon.")
         content.sound = .default
         // Use a stable identifier per source so re-firing (in the rare case
         // hysteresis re-arms and the level dips again) replaces the previous

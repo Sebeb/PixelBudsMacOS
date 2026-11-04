@@ -7,7 +7,7 @@ import KeyboardShortcuts
 /// No defaults are set — the recorder UI in Settings starts blank and the
 /// user opts in by picking a combination they like.
 extension KeyboardShortcuts.Name {
-    /// Fires the GFPS "Ring both" command. Useful when the buds are buried
+    /// Finds the selected device's supported components. Useful when the buds are buried
     /// under a couch cushion and the Mac is across the room.
     static let ringBuds = Self("ringBuds")
 }

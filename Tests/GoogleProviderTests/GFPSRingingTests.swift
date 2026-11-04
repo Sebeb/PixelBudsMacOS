@@ -1,5 +1,5 @@
 import XCTest
-@testable import PixelBudsBar
+@testable import GoogleProvider
 
 final class GFPSRingingTests: XCTestCase {
     private func frame(_ payload: [UInt8]) -> Data { frame(4, 1, payload) }

@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 import XCTest
-import MaestroIOBluetooth
+import HeadphoneCore
 @testable import PixelBudsBar
 
 @MainActor
@@ -13,14 +13,14 @@ final class NoiseControlNativeTests: XCTestCase {
         _ = NSApplication.shared
         final class Session {}
         let session = Session()
-        var pending: MaestroPw_AncState?
-        var writes: [MaestroPw_AncState] = []
+        var pending: NoiseMode?
+        var writes: [NoiseMode] = []
         var ready = false
         var rejectedAttempts = 0
         let queue = NoiseControlQueue<Session>(retryDelay: .milliseconds(50), write: { _, state in
             guard ready else {
                 rejectedAttempts += 1
-                throw RpcError.serverError(status: 9)
+                throw ProviderCommandError(description: "Not ready", retryable: true)
             }
             writes.append(state)
         },
@@ -46,7 +46,7 @@ final class NoiseControlNativeTests: XCTestCase {
         defer { window.close() }
         func pump() { RunLoop.current.run(until: Date().addingTimeInterval(0.2)) }
         pump()
-        let choices: [(CGFloat, MaestroPw_AncState)] = [(139, .active), (221, .aware), (303, .adaptive), (57, .off)]
+        let choices: [(CGFloat, NoiseMode)] = [(139, .active), (221, .aware), (303, .adaptive), (57, .off)]
         for (x, state) in choices {
             for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
                 let event = try XCTUnwrap(NSEvent.mouseEvent(with: type,

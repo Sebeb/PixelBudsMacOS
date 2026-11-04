@@ -30,7 +30,7 @@ public protocol BrokerChannel: Sendable {
 extension RFCOMMChannel: BrokerChannel {}
 
 public actor BluetoothTransportBroker: HostTransportBroker {
-    public typealias ChannelFactory = @Sendable (String, String, Bool) async throws -> any BrokerChannel
+    public typealias ChannelFactory = @Sendable (String, TransportOpen, Bool) async throws -> any BrokerChannel
     public typealias EventSink = @Sendable (String, Data, SessionContext) async throws -> Void
     private let factory: ChannelFactory
     private var context: SessionContext?
@@ -40,7 +40,9 @@ public actor BluetoothTransportBroker: HostTransportBroker {
     private var readers: [UUID: Task<Void, Never>] = [:]
     private var sink: EventSink?
 
-    public init(factory: @escaping ChannelFactory = BluetoothTransportBroker.openPlatformChannel) {
+    public init(factory: @escaping ChannelFactory = { deviceID, request, proactive in
+        try await BluetoothTransportBroker.openPlatformChannel(deviceID: deviceID, request: request, proactive: proactive)
+    }) {
         self.factory = factory
     }
     public func authorize(_ context: SessionContext, services: [String], explicitlyConnect: Bool,
@@ -56,7 +58,7 @@ public actor BluetoothTransportBroker: HostTransportBroker {
         // Only the host's explicit Connect grants a single proactive open.
         let proactive = explicitConnectAvailable
         explicitConnectAvailable = false
-        let channel = try await factory(context.deviceID, request.serviceID, proactive)
+        let channel = try await factory(context.deviceID, request, proactive)
         guard self.context == context, !Task.isCancelled else {
             await channel.close()
             throw IPCError.staleSession
@@ -102,15 +104,15 @@ public actor BluetoothTransportBroker: HostTransportBroker {
         readers.removeValue(forKey: id)
         try? await sink?(WireMethod.transportLost, JSONEncoder().encode(TransportChannel(id: id)), context)
     }
-    public static func openPlatformChannel(deviceID: String, serviceID: String, proactive: Bool) async throws -> any BrokerChannel {
+    public static func openPlatformChannel(deviceID: String, request: TransportOpen, proactive: Bool) async throws -> any BrokerChannel {
         guard let device = IOBluetoothDevice(addressString: deviceID),
-              let uuid = UUID(uuidString: serviceID) else { throw IPCError.remote("Invalid Bluetooth service") }
+              let uuid = UUID(uuidString: request.serviceID) else { throw IPCError.remote("Invalid Bluetooth service") }
         var raw = uuid.uuid
         let bytes = withUnsafeBytes(of: &raw) { Array($0) }
         let channel = RFCOMMChannel()
         do {
-            try await channel.open(on: device, timeout: 10, serviceUUID: bytes,
-                                   refreshSDPIfMissing: true, requireConnected: !proactive)
+            try await channel.open(on: device, timeout: request.optional ? 4 : 10, serviceUUID: bytes,
+                                   refreshSDPIfMissing: !request.optional, requireConnected: !proactive)
             return channel
         } catch { await channel.close(); throw error }
     }
