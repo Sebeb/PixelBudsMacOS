@@ -15,6 +15,7 @@ public actor PipePeer {
     private var pending: [UUID: CheckedContinuation<WireEnvelope, Error>] = [:]
     private var deadlines: [UUID: Task<Void, Never>] = [:]
     private var incoming: [UUID: Task<Void, Never>] = [:]
+    private var incomingDeadlines: [UUID: Task<Void, Never>] = [:]
     private var activeContext: SessionContext?
     private var revisions: [String: UInt64] = [:]
     private var handler: Handler?
@@ -62,8 +63,11 @@ public actor PipePeer {
     }
     public func setSession(_ context: SessionContext?, preservingRequest: UUID? = nil) {
         activeContext = context; revisions.removeAll()
-        for id in Array(pending.keys) { finish(id, result: .failure(IPCError.staleSession)) }
-        for (id, task) in incoming where id != preservingRequest { task.cancel(); incoming.removeValue(forKey: id) }
+        for id in Array(pending.keys) { cancel(id, error: IPCError.staleSession) }
+        for (id, task) in incoming where id != preservingRequest {
+            task.cancel(); incoming.removeValue(forKey: id)
+            incomingDeadlines.removeValue(forKey: id)?.cancel()
+        }
     }
     public func request<T: Encodable & Sendable, R: Decodable & Sendable>(
         _ method: String, payload: T, context: SessionContext? = nil,
@@ -111,7 +115,9 @@ public actor PipePeer {
         try? input.close(); try? output.close()
         for id in Array(pending.keys) { finish(id, result: .failure(error)) }
         for task in incoming.values { task.cancel() }
-        incoming.removeAll(); eventSink.finish(throwing: error)
+        incoming.removeAll()
+        for task in incomingDeadlines.values { task.cancel() }
+        incomingDeadlines.removeAll(); eventSink.finish(throwing: error)
         for waiter in closedWaiters { waiter.resume() }
         closedWaiters.removeAll(); onClose()
     }
@@ -150,9 +156,21 @@ public actor PipePeer {
         }
         switch message.kind {
         case .response:
-            finish(message.id, result: message.error.map { .failure(IPCError.remote($0)) } ?? .success(message))
+            if let error = message.error {
+                let failure: Error
+                switch message.errorCode {
+                case "timedOut": failure = IPCError.timedOut
+                case "staleSession": failure = IPCError.staleSession
+                case "cancelled": failure = CancellationError()
+                case "incompatible": failure = IPCError.incompatible
+                case "overloaded": failure = IPCError.overloaded
+                default: failure = IPCError.remote(error)
+                }
+                finish(message.id, result: .failure(failure))
+            } else { finish(message.id, result: .success(message)) }
         case .cancel:
             incoming.removeValue(forKey: message.id)?.cancel()
+            incomingDeadlines.removeValue(forKey: message.id)?.cancel()
         case .event:
             guard let revision = message.revision, message.context != nil else { close(IPCError.malformedFrame); return }
             if let previous = revisions[message.method], revision <= previous { return }
@@ -162,6 +180,12 @@ public actor PipePeer {
             guard incoming.count < 128, incoming[message.id] == nil else { close(IPCError.overloaded); return }
             guard let handler else { reply(message, result: .failure(IPCError.remote("Unknown method"))); return }
             if let deadline = message.deadline, deadline <= Date() { reply(message, result: .failure(IPCError.timedOut)); return }
+            let remaining = message.deadline?.timeIntervalSinceNow ?? 10
+            incomingDeadlines[message.id] = Task { [weak self] in
+                do { try await Task.sleep(nanoseconds: UInt64(max(0, min(remaining, 86400)) * 1_000_000_000)) }
+                catch { return }
+                await self?.expireIncoming(message)
+            }
             incoming[message.id] = Task { [weak self] in
                 let result: Result<Data, Error>
                 do { result = .success(try await handler(message)) } catch { result = .failure(error) }
@@ -170,8 +194,16 @@ public actor PipePeer {
             }
         }
     }
+    private func expireIncoming(_ message: WireEnvelope) {
+        guard let task = incoming.removeValue(forKey: message.id) else { return }
+        task.cancel(); incomingDeadlines.removeValue(forKey: message.id)
+        if !closed, message.context == nil || message.context == activeContext {
+            reply(message, result: .failure(IPCError.timedOut))
+        }
+    }
     private func completeIncoming(_ message: WireEnvelope, result: Result<Data, Error>) {
         incoming.removeValue(forKey: message.id)
+        incomingDeadlines.removeValue(forKey: message.id)?.cancel()
         guard !closed, message.context == nil || message.context == activeContext else { return }
         reply(message, result: result)
     }
@@ -180,7 +212,18 @@ public actor PipePeer {
                                    kind: .response, method: request.method)
         switch result {
         case .success(let data): message.payload = data
-        case .failure(let error): message.error = String(describing: error)
+        case .failure(let error):
+            message.error = String(describing: error)
+            if error is CancellationError { message.errorCode = "cancelled" }
+            else if let error = error as? IPCError {
+                switch error {
+                case .timedOut: message.errorCode = "timedOut"
+                case .staleSession: message.errorCode = "staleSession"
+                case .incompatible: message.errorCode = "incompatible"
+                case .overloaded: message.errorCode = "overloaded"
+                default: break
+                }
+            }
         }
         enqueue(message)
     }

@@ -57,13 +57,16 @@ public struct VerifiedCatalog: Sendable {
     public let catalog: ExtensionCatalog
     public let isExpired: Bool
     public func release(extensionID: String, version: ExtensionVersion) throws -> VerifiedRelease {
-        guard !isExpired, let release = catalog.releases.first(where: { $0.extensionID == extensionID && $0.version == version }) else {
+        guard !isExpired, catalog.expiresAt > Date(), let release = catalog.releases.first(where: { $0.extensionID == extensionID && $0.version == version }) else {
             throw InstallationError.catalogUnavailable
         }
-        return VerifiedRelease(release: release)
+        return VerifiedRelease(release: release, expiresAt: catalog.expiresAt)
     }
 }
-public struct VerifiedRelease: Sendable { public let release: CatalogRelease }
+public struct VerifiedRelease: Sendable {
+    public let release: CatalogRelease
+    public let expiresAt: Date
+}
 
 /// No feed is invented. Without a configured source refresh reports catalogUnavailable.
 public actor CatalogStore {
