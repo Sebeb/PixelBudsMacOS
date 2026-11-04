@@ -50,18 +50,9 @@ enum StatusDisplay {
 
     static func componentImage(named name: String) -> NSImage? { componentImages[name] }
 
-    static func noiseSymbol(_ state: MaestroPw_AncState?) -> String? {
-        switch state {
-        case .active: return "waveform.slash"
-        case .aware: return "waveform"
-        case .adaptive: return "waveform.badge.magnifyingglass"
-        case .off: return "speaker.slash"
-        default: return nil
-        }
-    }
-
     static func image(components: [Component], mode: StatusBatteryMode,
-                      noiseSymbol: String?, dot: NSColor?) -> NSImage {
+                      noiseState: MaestroPw_AncState?, showNoiseIcon: Bool) -> NSImage {
+        let noiseIcon = showNoiseIcon ? NoiseControlIcon.image(for: noiseState) : nil
         let font = NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .regular)
         let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: NSColor.labelColor]
         let batteryWidths = components.map { component -> CGFloat in
@@ -73,7 +64,7 @@ enum StatusDisplay {
             }
         }
         let width = components.isEmpty ? 18 : zip(components, batteryWidths).reduce(CGFloat(0)) { $0 + 19 + $1.1 }
-        let size = NSSize(width: width + (noiseSymbol == nil && dot == nil ? 0 : 19), height: 18)
+        let size = NSSize(width: width + (noiseIcon == nil ? 0 : 19), height: 18)
         let image = NSImage(size: size, flipped: false) { _ in
             func drawGlyph(_ glyph: NSImage, at x: CGFloat) {
                 let fitted = glyph.size
@@ -81,16 +72,7 @@ enum StatusDisplay {
                 let rect = NSRect(x: x + (18 - fitted.width * scale) / 2,
                                   y: (18 - fitted.height * scale) / 2,
                                   width: fitted.width * scale, height: fitted.height * scale)
-                // Colored dots require a non-template composite, so explicitly
-                // tint the symbol alpha without recoloring adjacent content.
-                let context = NSGraphicsContext.current!.cgContext
-                context.saveGState()
-                context.beginTransparencyLayer(auxiliaryInfo: nil)
                 glyph.draw(in: rect)
-                NSColor.labelColor.setFill()
-                rect.fill(using: .sourceIn)
-                context.endTransparencyLayer()
-                context.restoreGState()
             }
             func symbol(_ name: String, at x: CGFloat) {
                 drawGlyph(NSImage(systemSymbolName: name, accessibilityDescription: nil)!, at: x)
@@ -123,14 +105,10 @@ enum StatusDisplay {
                 }
                 x += batteryWidths[index] + 1
             }
-            if let noiseSymbol { symbol(noiseSymbol, at: x + 1) }
-            if let dot {
-                dot.setFill()
-                NSBezierPath(ovalIn: NSRect(x: x + 5, y: 5, width: 8, height: 8)).fill()
-            }
+            if let noiseIcon { drawGlyph(noiseIcon, at: x + 1) }
             return true
         }
-        image.isTemplate = dot == nil
+        image.isTemplate = true
         image.cacheMode = .never
         return image
     }

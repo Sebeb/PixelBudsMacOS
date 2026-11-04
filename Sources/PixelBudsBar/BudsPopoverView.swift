@@ -160,20 +160,51 @@ struct BudsPopoverView: View {
     private func ancControl(_ snap: BudsViewModel.BudsSnapshot) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Noise Control", comment: "ANC section title").font(.subheadline)
-            Picker("", selection: ancBinding(snap)) {
-                Text("Off", comment: "ANC mode off").tag(MaestroPw_AncState.off)
-                Text("ANC", comment: "ANC mode active — noise cancellation").tag(MaestroPw_AncState.active)
-                Text("Transparency", comment: "ANC mode aware/transparency").tag(MaestroPw_AncState.aware)
+            HStack(spacing: 2) {
+                noiseModeButton(.off, title: String(localized: "Off"), snapshot: snap)
+                noiseModeButton(.active, title: String(localized: "ANC"), snapshot: snap)
+                noiseModeButton(.aware, title: String(localized: "Transparency"), snapshot: snap)
                 if snap.supportsAdaptiveAnc {
-                    Text("Adaptive", comment: "ANC mode adaptive").tag(MaestroPw_AncState.adaptive)
+                    noiseModeButton(.adaptive, title: String(localized: "Adaptive"), snapshot: snap)
                 }
             }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            // Firmware refuses ANC writes while both buds are docked, so we
-            // disable the picker and let the in-case banner explain why.
+            .padding(3)
+            .background(.quaternary, in: RoundedRectangle(cornerRadius: 9))
+            // Firmware refuses ANC writes while both buds are docked.
             .disabled(snap.bothInCase)
         }
+    }
+
+    private func noiseModeButton(_ mode: MaestroPw_AncState, title: String,
+                                 snapshot: BudsViewModel.BudsSnapshot) -> some View {
+        let selected = snapshot.anc == mode
+        return Button {
+            ancBinding(snapshot).wrappedValue = mode
+        } label: {
+            VStack(spacing: 4) {
+                Image(nsImage: NoiseControlIcon.image(for: mode)!)
+                    .resizable()
+                    .frame(width: 22, height: 22)
+                    .accessibilityHidden(true)
+                Text(title)
+                    .font(.caption)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 7)
+            .contentShape(Rectangle())
+            .background {
+                if selected {
+                    RoundedRectangle(cornerRadius: 6)
+                        .fill(Color.accentColor.opacity(0.16))
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(title)
+        .accessibilityAddTraits(selected ? [.isSelected] : [])
+        .help(title)
     }
 
     /// Informational banner shown when both buds are sitting in the case.

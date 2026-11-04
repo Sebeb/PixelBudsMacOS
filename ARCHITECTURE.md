@@ -378,8 +378,8 @@ changes.
 case, right-bud order. The white-on-transparent vectors depict mirrored stemless
 buds with round touch surfaces and small eartips/wings, plus an open oval case.
 AppKit loads the SVGs directly from flat app resources (or the SwiftPM bundle in
-tests), sizes them to 18 points, and applies native template tinting. Colored-dot
-composites tint the same vector alpha masks to the current label color. Each component appears only when the current connected session
+tests), sizes them to 18 points, and applies native template tinting. Each
+component appears only when the current connected session
 reports a known battery state for it. This means reported availability, not
 independent Bluetooth connectivity: the protocol exposes no per-component link
 state. In-case buds may appear, and case telemetry may remain reported while the
@@ -392,13 +392,22 @@ Connection errors restore a monochrome exclamation-mark circle.
 General settings persist battery display as percentage (default), vertical bar,
 horizontal bar, or hidden. Each visible component has its own reading or bar.
 Hidden removes battery indicators but keeps the component symbols. Noise-control
-symbols are enabled by default; disabling the option restores blue, green, and
-purple dots for active, awareness, and adaptive modes. Off has no colored dot.
+icons are enabled by default; disabling "Show noise-control icon" removes the
+noise status and its layout slot. The existing statusNoiseSymbols preference key
+retains its boolean meaning without migration. Unknown modes also reserve no slot.
 The status tooltip retains all reported percentages regardless of display mode.
-Colored-dot composites tint each symbol's alpha with the current label color;
-template composites keep native menu-bar tinting. A bitmap regression test checks
-that non-template glyph pixels remain light in dark appearance and dark in light
-appearance.
+All status composites are templates with native menu-bar tinting.
+
+`NoiseControlIcon` maps each mode to one shared hand-authored SVG, loaded from
+flat app resources or the SwiftPM bundle. An ear sits inside a solid ring for
+cancellation, a broken ring for off, a dotted ring for transparency, and a
+half-solid, half-dotted ring for adaptive. The popup always uses these same icons,
+independently of the menu-bar preference. Equal-width buttons show icons and short
+labels with a subtle accent selection background, accessible mode names and
+selection traits. They write through the existing ANC binding, include Adaptive
+only when supported, and disable while both buds are in the case.
+
 `StatusDisplayTests` covers unknown telemetry, zero-percent availability,
-component ordering, single-bud readings, SVG loading and rendering, native
-noise-control symbol availability, and distinct noise-control symbols.
+component ordering, single-bud readings, SVG loading and nonempty rendering,
+shared noise-mode mapping, hidden and enabled noise layout slots, and template
+composites in both light and dark appearances.
