@@ -20,7 +20,7 @@ enum StatusDisplay {
 
     struct Component: Equatable {
         let label: String
-        let symbol: String
+        let assetName: String
         let level: Int32
     }
 
@@ -29,11 +29,26 @@ enum StatusDisplay {
     static func components(left: Int32?, leftKnown: Bool, right: Int32?, rightKnown: Bool,
                            caseLevel: Int32?, caseKnown: Bool) -> [Component] {
         var result: [Component] = []
-        if leftKnown, let left { result.append(Component(label: "Left", symbol: "earbud.left", level: left)) }
-        if caseKnown, let caseLevel { result.append(Component(label: "Case", symbol: "earbuds.case", level: caseLevel)) }
-        if rightKnown, let right { result.append(Component(label: "Right", symbol: "earbud.right", level: right)) }
+        if leftKnown, let left { result.append(Component(label: "Left", assetName: "PixelBudLeft", level: left)) }
+        if caseKnown, let caseLevel { result.append(Component(label: "Case", assetName: "PixelBudsCase", level: caseLevel)) }
+        if rightKnown, let right { result.append(Component(label: "Right", assetName: "PixelBudRight", level: right)) }
         return result
     }
+
+    private static let componentImages: [String: NSImage] = {
+        var images: [String: NSImage] = [:]
+        for name in ["PixelBudLeft", "PixelBudsCase", "PixelBudRight"] {
+            let url = Bundle.main.url(forResource: name, withExtension: "svg")
+                ?? Bundle.module.url(forResource: name, withExtension: "svg")!
+            let image = NSImage(contentsOf: url)!
+            image.size = NSSize(width: 18, height: 18)
+            image.isTemplate = true
+            images[name] = image
+        }
+        return images
+    }()
+
+    static func componentImage(named name: String) -> NSImage? { componentImages[name] }
 
     static func noiseSymbol(_ state: MaestroPw_AncState?) -> String? {
         switch state {
@@ -60,9 +75,7 @@ enum StatusDisplay {
         let width = components.isEmpty ? 18 : zip(components, batteryWidths).reduce(CGFloat(0)) { $0 + 19 + $1.1 }
         let size = NSSize(width: width + (noiseSymbol == nil && dot == nil ? 0 : 19), height: 18)
         let image = NSImage(size: size, flipped: false) { _ in
-            func symbol(_ name: String, at x: CGFloat) {
-                let glyph = NSImage(systemSymbolName: name, accessibilityDescription: nil)
-                    ?? NSImage(systemSymbolName: "headphones", accessibilityDescription: nil)!
+            func drawGlyph(_ glyph: NSImage, at x: CGFloat) {
                 let fitted = glyph.size
                 let scale = min(17 / fitted.width, 16 / fitted.height)
                 let rect = NSRect(x: x + (18 - fitted.width * scale) / 2,
@@ -79,13 +92,16 @@ enum StatusDisplay {
                 context.endTransparencyLayer()
                 context.restoreGState()
             }
+            func symbol(_ name: String, at x: CGFloat) {
+                drawGlyph(NSImage(systemSymbolName: name, accessibilityDescription: nil)!, at: x)
+            }
             var x: CGFloat = 0
             if components.isEmpty {
                 symbol("headphones", at: x)
                 x += 18
             }
             for (index, component) in components.enumerated() {
-                symbol(component.symbol, at: x)
+                drawGlyph(componentImage(named: component.assetName)!, at: x)
                 x += 18
                 switch mode {
                 case .percentage:

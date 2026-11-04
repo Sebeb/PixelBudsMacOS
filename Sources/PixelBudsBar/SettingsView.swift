@@ -4,22 +4,13 @@ import MaestroIOBluetooth
 
 // MARK: - Tab enum
 
-private enum SettingsTab: String, CaseIterable, Identifiable {
+enum SettingsTab: String, CaseIterable {
     case general  = "General"
     case controls = "Controls"
     case audio    = "Audio"
     case about    = "About"
 
-    var id: String { rawValue }
-
-    var localizedLabel: LocalizedStringKey {
-        switch self {
-        case .general:  return "General"
-        case .controls: return "Controls"
-        case .audio:    return "Audio"
-        case .about:    return "About"
-        }
-    }
+    var title: String { NSLocalizedString(rawValue, comment: "Settings pane title") }
 
     var icon: String {
         switch self {
@@ -40,26 +31,12 @@ struct SettingsView: View {
     @AppStorage(AppDelegate.autoOpenOnLaunchKey) private var autoOpenOnLaunch = true
     @AppStorage(StatusDisplay.batteryKey) private var batteryMode = StatusBatteryMode.percentage.rawValue
     @AppStorage(StatusDisplay.noiseKey) private var noiseSymbols = true
-    @State private var selectedTab: SettingsTab? = .general
+    let tab: SettingsTab
 
     var body: some View {
-        NavigationSplitView {
-            // `id: \.self` is the key bit: it makes the row identity match
-            // the selection binding type (SettingsTab?) so clicks actually
-            // update $selectedTab. Without it the shorthand picks up
-            // Identifiable.ID (String) and clicks compile but never track.
-            List(SettingsTab.allCases, id: \.self, selection: $selectedTab) { tab in
-                Label(tab.localizedLabel, systemImage: tab.icon)
-                    .padding(.vertical, 2)
-            }
-            .navigationSplitViewColumnWidth(min: 150, ideal: 175, max: 220)
-        } detail: {
-            detailContent
-                .frame(minWidth: 480, minHeight: 480)
-        }
-        .navigationSplitViewStyle(.balanced)
-        .frame(width: 720, height: 580)
-        .onAppear { loginItem.refresh() }
+        detailContent
+            .frame(width: 600, height: 520)
+            .onAppear { loginItem.refresh() }
     }
 
     // MARK: Detail scaffold
@@ -70,7 +47,7 @@ struct SettingsView: View {
             // Persistent non-scrolling area: connection state (when notable) + banners
             statusAndBanners
             // Per-tab scrollable content
-            switch selectedTab ?? .general {
+            switch tab {
             case .general:  generalTab
             case .controls: controlsTab
             case .audio:    audioTab

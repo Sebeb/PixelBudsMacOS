@@ -360,16 +360,26 @@ that same window. The File menu routes Command-W through the responder chain's
 action can finish before AppKit switches surfaces. The settings connection ticket
 is acquired before closing the popover.
 
-The settings content is fixed at 720 by 580 points with native title and close
-controls. Resizing and full screen are disabled, and the window centers on every
-presentation. Each tab's Form scrolls within the fixed content area. After
-attaching the hosting controller, AppKit reapplies the fixed content size with
-matching minimum and maximum sizes: attachment can replace the constructor's
-initial rectangle with an unconstrained fitting size before the split view lays
-out. Preferred-content-size updates are disabled to keep the geometry stable.
+The settings window uses an `NSTabViewController` with native toolbar tabs and
+preference toolbar styling. General, Controls, Audio, and About each have an
+icon and label, and the window title follows the selected pane. Each pane hosts
+`SettingsView(tab:)` and shares the model, login-item manager, and stored
+application preferences. All panes use the same fixed 600 by 520 content
+size; their Forms scroll within that area.
 
-`StatusDisplay` renders native monochrome template symbols in left-bud, case,
-right-bud order. Each component appears only when the current connected session
+The window has native title and close controls. Resizing and full screen are
+disabled, and the window centers on every presentation. After attaching the tab
+controller, AppKit reapplies the fixed content size with matching minimum and
+maximum sizes. Each hosting controller disables automatic fitting-size updates
+and declares the same preferred content size to prevent tab-switch geometry
+changes.
+
+`StatusDisplay` renders hand-authored Pixel Buds Pro 2 SVG templates in left-bud,
+case, right-bud order. The white-on-transparent vectors depict mirrored stemless
+buds with round touch surfaces and small eartips/wings, plus an open oval case.
+AppKit loads the SVGs directly from flat app resources (or the SwiftPM bundle in
+tests), sizes them to 18 points, and applies native template tinting. Colored-dot
+composites tint the same vector alpha masks to the current label color. Each component appears only when the current connected session
 reports a known battery state for it. This means reported availability, not
 independent Bluetooth connectivity: the protocol exposes no per-component link
 state. In-case buds may appear, and case telemetry may remain reported while the
@@ -390,4 +400,5 @@ template composites keep native menu-bar tinting. A bitmap regression test check
 that non-template glyph pixels remain light in dark appearance and dark in light
 appearance.
 `StatusDisplayTests` covers unknown telemetry, zero-percent availability,
-component ordering, single-bud readings, and distinct noise-control symbols.
+component ordering, single-bud readings, SVG loading and rendering, native
+noise-control symbol availability, and distinct noise-control symbols.
