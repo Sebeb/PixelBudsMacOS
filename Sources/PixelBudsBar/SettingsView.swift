@@ -97,7 +97,7 @@ struct SettingsView: View {
             }
             if let retained = model.lastKnown, retained.reportedModelID == nil {
                 SettingsSection("Appearance") {
-                    Picker("Device color", selection: Binding<UInt32?>(
+                    SettingsPicker("Device color", selection: Binding<UInt32?>(
                         get: { model.effectiveArtworkSelection },
                         set: { model.selectArtwork($0) }
                     )) {
