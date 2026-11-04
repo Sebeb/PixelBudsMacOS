@@ -82,17 +82,51 @@ Key bits:
    Ring command
         │
         ▼
-   Message Stream frame  (group 0x04, code 0x01, length 2B BE, data 1B)
+   Message Stream frame  (group 0x04, code 0x01, length 2B BE, target + optional timeout)
         │
         ▼
    RFCOMM channel (UUID df21fe2c-2515-4fdb-8886-f12c4d67927c)
 ```
 
-GFPS in Pixel Buds Pro travels on RFCOMM (not the BLE GATT
-characteristics most other GFPS implementations use). This is a happy
-accident: the same `RFCOMMTransportAdapter` already knows how to open a
-channel by SDP UUID, so the only new code is the Message Stream frame
-builder in `GFPSChannel.swift`.
+Earbud ringing uses the local RFCOMM Message Stream through
+`GFPSChannel.swift` and the existing `RFCOMMTransportAdapter`. The
+`GFPSRinging` actor reassembles fragmented/coalesced frames, serializes ring
+requests, and waits for the matching action ACK or NAK. A transport write
+alone never starts the UI animation. ACK state and incoming Ring events
+supply the canonical component bitmask; remote Ring events are acknowledged.
+A NAK reports failure while preserving its supplied current state. Unrelated
+ACKs are ignored. Bare ACKs confirm the accepted pending target, unless a newer device report
+has arrived since that request started. A report revision prevents a late bare
+ACK from resurrecting a target already stopped remotely.
+
+Start requests include a 60-second device timeout. A reported timeout, or
+the requested timeout when an ACK confirms the requested target, also bounds
+the local indicator. Remote reports without a timeout stay active until a
+subsequent state report or channel loss. Missing ACKs after one second retire
+the logical ring channel because the wire format has no request IDs and a
+late ACK could otherwise complete a later command. Cancellation, transport
+failure, GFPS closure, and session teardown clear current ring knowledge;
+old-session observers cannot modify a replacement connection. Ring failures
+use the shared write-error banner, not Maestro connection state.
+
+The popup and right-click menus offer left and right individually. Confirmed
+ringing replaces the right-click submenu with Stop ringing and the popup menu
+with a direct Stop button. The active bell glows blue and wiggles, with motion
+suppressed for Reduce Motion; hover displays a red slashed bell. The global
+shortcut and Raycast ring-both API remain available.
+
+Case ringing is deferred. The case bit belongs to the authenticated BLE
+Find Hub Beacon Actions protocol, not the documented RFCOMM Device Action
+command. This app has no Find Hub ring key or provisioning flow, so it does
+not send an assumed case bit or expose a nonfunctional case action, even for
+Pro 2. Primary specifications:
+
+- [Device Action](https://developers.google.com/nearby/fast-pair/specifications/extensions/deviceaction)
+- [Acknowledgements](https://developers.google.com/nearby/fast-pair/specifications/extensions/acknowledgement)
+- [Find Hub authentication and ring operation](https://developers.google.com/nearby/fast-pair/specifications/extensions/fmdn)
+
+`GFPSRingingTests` covers framing, device-confirmed state, remote stop,
+ACK/NAK matching, retry after rejection, timeout, cancellation, and closure.
 
 One reader drains the inbound stream and parses Device Information model ID
 frames (group `0x03`, code `0x01`, three big-endian bytes). It buffers the
@@ -317,7 +351,7 @@ will run after the first Gatekeeper prompt.
 - **`RFCOMMTransportAdapter`** uses a dedicated serial `DispatchQueue` for
   writes (IOBluetooth's `writeSync` isn't thread-safe).
 - **`GFPSChannel`** drains its inbound stream on a `Task.detached`. It's
-  not actor-isolated because there's nothing concurrent to serialize.
+  not actor-isolated; its `GFPSRinging` actor owns the protocol state.
 
 Cancellation propagates through `Task.isCancelled` checks at every await
 point in `runLiveSession` / `runOneSession`. When the user closes the

@@ -43,7 +43,7 @@ ring-my-buds.
 
 - Live battery for both buds + the case, with charging (⚡) and in-case indicators.
 - Noise Control toggle: **Off / Active / Aware** on Gen 1; adds **Adaptive** on Gen 2.
-- "Find my buds" — rings left, right, both, or stops ringing.
+- "Find my buds": ring left or right individually; an active bell stops ringing directly. The global shortcut can still ring both. Case ringing through Find Hub is not supported.
 - **Reconnect** button — forces a fresh connection if the link gets stuck (see Reliability below).
 - Audio codec label (AAC shown when streaming over A2DP).
 
