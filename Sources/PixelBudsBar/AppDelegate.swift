@@ -28,6 +28,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let loginItem = LoginItemManager()
     private let lowBatteryNotifier = LowBatteryNotifier()
     private let updater = UpdaterController()
+    private var raycastBridge: RaycastBridge?
 
     private var statusItem: NSStatusItem!
     private let popover = NSPopover()
@@ -50,6 +51,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     /// and connection state are visible without clicking. False starts the
     /// app silent — the icon is there, but nothing pops.
     static let autoOpenOnLaunchKey = "pixelBudsBar.autoOpenOnLaunch"
+
+    func applicationWillTerminate(_ notification: Notification) {
+        raycastBridge?.stop()
+    }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
@@ -79,6 +84,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // a long-lived connection slot now so battery alerts work without
         // requiring the popover to be open.
         model.bootstrapBackgroundMonitoring()
+
+        let bridge = RaycastBridge(model: model)
+        do {
+            try bridge.start()
+            raycastBridge = bridge
+        } catch {
+            NSLog("Raycast bridge failed: %@", error.localizedDescription)
+        }
 
         observeBluetoothReconnects()
 
