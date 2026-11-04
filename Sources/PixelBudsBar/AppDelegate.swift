@@ -237,7 +237,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
             || (autohide == .batteryIndicators && preferredMode != .hidden)
         scheduleBatteryHide(at: needsHideTimer ? batteryVisibility.revealUntil : nil, now: now)
         let symbols = UserDefaults.standard.object(forKey: StatusDisplay.noiseKey) as? Bool ?? true
-        let noiseIsCurrent = connected && NoiseControlIcon.assetName(for: model.snapshot?.anc) != nil
+        let noiseIsCurrent = connected && NoiseControlIcon.assetName(for: display?.anc) != nil
+        let noiseIsDimmed = model.snapshot?.leftInEar != .inEar && model.snapshot?.rightInEar != .inEar
         setStatusInserted(!StatusDisplay.shouldHide(
             enabled: UserDefaults.standard.bool(forKey: StatusDisplay.hideDisconnectedKey), connection: model.connectionState,
             nativeConnected: model.nativeConnected)
@@ -246,7 +247,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
         statusAppearance.performAsCurrentDrawingAppearance {
             statusImage = StatusDisplay.image(components: components, mode: mode,
                                       noiseState: display?.anc, showNoiseIcon: symbols,
-                                      noiseIsCurrent: noiseIsCurrent, showDeviceIcons: showDeviceIcons)
+                                      noiseIsCurrent: noiseIsCurrent, showDeviceIcons: showDeviceIcons,
+                                      noiseIsDimmed: noiseIsDimmed)
         }
         var description = "Pixel Buds"
         if model.nativeConnected && !connected {

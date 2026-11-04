@@ -4,6 +4,39 @@ import MaestroIOBluetooth
 @testable import PixelBudsBar
 
 final class StatusDisplayTests: XCTestCase {
+    func testDimmedNoiseKeepsItsSlotAndOnlyReducesNoiseOpacity() {
+        for appearance in [NSAppearance.Name.aqua, .darkAqua] {
+            NSAppearance(named: appearance)!.performAsCurrentDrawingAppearance {
+                for level: Int32 in [14, 80] {
+                    let components = [StatusDisplay.Component(label: "Left", assetName: "PixelBudLeft", level: level)]
+                    for mode in StatusBatteryMode.allCases {
+                        for state: MaestroPw_AncState in [.off, .active, .aware, .adaptive] {
+                            let normal = StatusDisplay.image(components: components, mode: mode,
+                                                             noiseState: state, showNoiseIcon: true)
+                            let dimmed = StatusDisplay.image(components: components, mode: mode,
+                                                             noiseState: state, showNoiseIcon: true, noiseIsDimmed: true)
+                            XCTAssertEqual(dimmed.size, normal.size)
+                            XCTAssertEqual(dimmed.isTemplate, normal.isTemplate)
+                            let a = NSBitmapImageRep(cgImage: normal.cgImage(forProposedRect: nil, context: nil, hints: nil)!)
+                            let b = NSBitmapImageRep(cgImage: dimmed.cgImage(forProposedRect: nil, context: nil, hints: nil)!)
+                            var noiseAlpha: CGFloat = 0
+                            for x in 0..<a.pixelsWide {
+                                let inNoiseSlot = CGFloat(x) / CGFloat(a.pixelsWide) * normal.size.width < StatusDisplay.noiseWidth
+                                for y in 0..<a.pixelsHigh {
+                                    let alpha = a.colorAt(x: x, y: y)!.alphaComponent
+                                    XCTAssertEqual(b.colorAt(x: x, y: y)!.alphaComponent,
+                                                   alpha * (inNoiseSlot ? 0.35 : 1), accuracy: 0.01)
+                                    if inNoiseSlot { noiseAlpha += alpha }
+                                }
+                            }
+                            XCTAssertGreaterThan(noiseAlpha, 0)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     func testHiddenDeviceIconsLeaveOnlyNoiseWithoutPlaceholderOrGap() {
         let components = [StatusDisplay.Component(label: "Left", assetName: "PixelBudLeft", level: 10)]
         for components in [components, []] {

@@ -131,7 +131,8 @@ enum StatusDisplay {
 
     static func image(components: [Component], mode: StatusBatteryMode,
                       noiseState: MaestroPw_AncState?, showNoiseIcon: Bool,
-                      noiseIsCurrent: Bool = true, showDeviceIcons: Bool = true) -> NSImage {
+                      noiseIsCurrent: Bool = true, showDeviceIcons: Bool = true,
+                      noiseIsDimmed: Bool = false) -> NSImage {
         let noiseIcon = showNoiseIcon && noiseIsCurrent ? NoiseControlIcon.image(for: noiseState) : nil
         let font = NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .regular)
         let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: NSColor.labelColor]
@@ -148,7 +149,8 @@ enum StatusDisplay {
         let size = NSSize(width: width + (noiseIcon == nil ? 0 : noiseWidth), height: imageHeight)
         let colored = visibleComponents.contains { warns(level: $0.level) }
         let image = NSImage(size: size, flipped: false) { _ in
-            func drawGlyph(_ glyph: NSImage, at x: CGFloat, warning: Bool = false, aboveBar: Bool = false) {
+            func drawGlyph(_ glyph: NSImage, at x: CGFloat, warning: Bool = false, aboveBar: Bool = false,
+                           opacity: CGFloat = 1) {
                 let fitted = glyph.size
                 let scale = min(21 / fitted.width, (aboveBar ? 17 : 20) / fitted.height)
                 let rect = NSRect(x: x + (iconWidth - fitted.width * scale) / 2,
@@ -157,6 +159,7 @@ enum StatusDisplay {
                 // Tint in the destination context so enlarged SVGs remain sharp.
                 let context = NSGraphicsContext.current!.cgContext
                 context.saveGState()
+                context.setAlpha(opacity)
                 context.beginTransparencyLayer(auxiliaryInfo: nil)
                 glyph.draw(in: rect)
                 (warning ? NSColor.systemRed : NSColor.labelColor).setFill()
@@ -166,7 +169,7 @@ enum StatusDisplay {
             }
             var x: CGFloat = 0
             if let noiseIcon {
-                drawGlyph(noiseIcon, at: x)
+                drawGlyph(noiseIcon, at: x, opacity: noiseIsDimmed ? 0.35 : 1)
                 x += noiseWidth
             }
             if showDeviceIcons && components.isEmpty {
