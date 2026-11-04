@@ -107,16 +107,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             .sink { [weak self] _ in self?.refreshStatusItem() }
             .store(in: &cancellables)
 
-        // Launch UX: pop the popover so battery / connection state are
-        // immediately visible. Two subtleties make this trickier than a
-        // straight `showPopover()`:
-        //  * AppKit needs a beat to lay out the status item, otherwise
-        //    `popover.show(relativeTo:of:)` anchors to a button whose
-        //    window isn't on screen yet and nothing renders.
-        //  * Accessory apps start inactive, so a .transient popover
-        //    dismisses itself the same run-loop tick it opens. Calling
-        //    `NSApp.activate(...)` first makes it stick until the user
-        //    clicks somewhere else.
+        // The status item needs its first layout before its screen position
+        // can anchor the launch popup.
         let defaults = UserDefaults.standard
         let autoOpenAllowed = defaults.object(forKey: Self.autoOpenOnLaunchKey) as? Bool ?? true
         if autoOpenAllowed {
@@ -154,8 +146,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     private func configurePopover() {
         let hosting = NSHostingController(rootView: BudsPopoverView(model: model))
-        // Let the popover size itself to whatever SwiftUI's intrinsic content
-        // size happens to be (depends on number of battery rows, error state, etc.)
+        // Error banners can change the panel's height while it is open.
         hosting.sizingOptions = .preferredContentSize
         popover.contentViewController = hosting
     }

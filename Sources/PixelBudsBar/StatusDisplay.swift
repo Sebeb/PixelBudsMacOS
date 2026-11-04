@@ -87,8 +87,7 @@ enum StatusDisplay {
         let size = NSSize(width: width + (noiseIcon == nil ? 0 : 19), height: 18)
         let colored = components.contains { warns(level: $0.level, enabled: lowBatteryRed) }
         let image = NSImage(size: size, flipped: false) { _ in
-            func drawGlyph(_ glyph: NSImage, at x: CGFloat, warning: Bool = false, aboveBar: Bool = false,
-                           opacity: CGFloat = 1) {
+            func drawGlyph(_ glyph: NSImage, at x: CGFloat, warning: Bool = false, aboveBar: Bool = false) {
                 let fitted = glyph.size
                 let scale = min(17 / fitted.width, (aboveBar ? 13 : 16) / fitted.height)
                 let rect = NSRect(x: x + (18 - fitted.width * scale) / 2,
@@ -101,7 +100,7 @@ enum StatusDisplay {
                 (warning ? NSColor.systemRed : NSColor.labelColor).setFill()
                 NSRect(origin: .zero, size: glyph.size).fill(using: .sourceIn)
                 tinted.unlockFocus()
-                tinted.draw(in: rect, from: .zero, operation: .sourceOver, fraction: opacity)
+                tinted.draw(in: rect, from: .zero, operation: .sourceOver, fraction: 1)
             }
             var x: CGFloat = 0
             if components.isEmpty {
