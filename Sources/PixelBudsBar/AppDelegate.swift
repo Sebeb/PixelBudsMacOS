@@ -80,9 +80,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         configurePopover()
         observeModel()
 
-        // If the user has background monitoring enabled (default ON) acquire
-        // a long-lived connection slot now so battery alerts work without
-        // requiring the popover to be open.
+        // A permanent ticket keeps battery alerts and device state current
+        // independently of visible windows.
         model.bootstrapBackgroundMonitoring()
 
         let bridge = RaycastBridge(model: model)
@@ -142,6 +141,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
     }
 
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        openSettings()
+        return true
+    }
+
     // MARK: - Setup
 
     private func configureStatusItem() {
@@ -154,6 +158,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // dispatching on both events and branching on `currentEvent.type`
         // keeps left-click behavior unchanged.
         button.sendAction(on: [.leftMouseUp, .rightMouseUp])
+        button.publisher(for: \.effectiveAppearance)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.refreshStatusItem() }
+            .store(in: &cancellables)
         refreshStatusItem()
     }
 
@@ -232,19 +240,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private func refreshStatusItem() {
         guard let button = statusItem?.button else { return }
         let connected = model.connectionState == .connected
-        let snapshot = connected ? model.snapshot : nil
+        statusItem.isVisible = !StatusDisplay.shouldHide(
+            enabled: UserDefaults.standard.bool(forKey: StatusDisplay.hideDisconnectedKey), connection: model.connectionState)
+        if !statusItem.isVisible { popover.performClose(nil) }
+        let display = model.lastKnown
         let components = StatusDisplay.components(
-            left: snapshot?.leftBattery, leftKnown: snapshot?.leftBatteryKnown == true,
-            right: snapshot?.rightBattery, rightKnown: snapshot?.rightBatteryKnown == true,
-            caseLevel: snapshot?.caseBattery, caseKnown: snapshot?.caseChargingKnown == true
+            left: display?.leftBattery, leftKnown: display?.leftBattery != nil,
+            right: display?.rightBattery, rightKnown: display?.rightBattery != nil,
+            caseLevel: display?.caseBattery, caseKnown: display?.caseBattery != nil, model: display?.model ?? .unknown,
+            leftAvailable: connected && model.snapshot?.leftBatteryKnown == true,
+            rightAvailable: connected && model.snapshot?.rightBatteryKnown == true,
+            caseAvailable: connected && model.snapshot?.caseChargingKnown == true
         )
-        let mode = StatusBatteryMode(rawValue: UserDefaults.standard.string(forKey: StatusDisplay.batteryKey) ?? "") ?? .percentage
+        let mode = StatusBatteryMode(rawValue: UserDefaults.standard.string(forKey: StatusDisplay.batteryKey) ?? "") ?? StatusDisplay.defaultBatteryMode
         let symbols = UserDefaults.standard.object(forKey: StatusDisplay.noiseKey) as? Bool ?? true
-        button.image = StatusDisplay.image(components: components, mode: mode,
-                                          noiseState: snapshot?.anc, showNoiseIcon: symbols)
-        if case .error = model.connectionState {
-            button.image = NSImage(systemSymbolName: "exclamationmark.circle", accessibilityDescription: nil)
-            button.image?.isTemplate = true
+        button.effectiveAppearance.performAsCurrentDrawingAppearance {
+            button.image = StatusDisplay.image(components: components, mode: mode,
+                                          noiseState: display?.anc, showNoiseIcon: symbols,
+                                          lowBatteryRed: UserDefaults.standard.object(forKey: StatusDisplay.lowBatteryRedKey) as? Bool ?? true,
+                                          noiseIsCurrent: connected && NoiseControlIcon.assetName(for: model.snapshot?.anc) != nil)
         }
         button.title = ""
         var description = "Pixel Buds"
@@ -254,7 +268,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         case .error(let error): description += ", " + error
         case .connected: break
         }
-        description += components.map { ", \($0.label) \($0.level)%" }.joined()
+        description += components.map { ", \($0.label) \($0.level)%\($0.isAvailable ? "" : " (last known)")" }.joined()
         button.toolTip = description
         button.setAccessibilityLabel(description)
     }
@@ -277,7 +291,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     private func showPopover() {
-        guard let button = statusItem?.button else { return }
+        guard statusItem?.isVisible == true, let button = statusItem?.button else { return }
+        model.refreshWhenPopoverOpens()
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         // Bring the popover's window to front so it doesn't render behind other apps.
         popover.contentViewController?.view.window?.makeKey()

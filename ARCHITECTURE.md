@@ -171,10 +171,8 @@ both the Mac and a phone, and focus moves between them):
   exit, closes the connection, then starts a fresh live task. Teardown is
   chained through `pendingClose` (which the new `runLiveSession` awaits
   before reopening) so the old RFCOMM channel's release can't race the new
-  open on the same channel ID. Exposed in the UI as a Reconnect button
-  (arrow.clockwise) in the popover footer, in the error view, and in the
-  right-click menu. No-op when nothing holds the connection (background
-  monitoring off **and** popover closed).
+  open on the same channel ID. Exposed in the status item’s right-click
+  menu. Background monitoring always holds a connection ticket.
 
 - **Automatic reconnect on baseband re-connect.** `AppDelegate` registers
   `IOBluetoothDevice.register(forConnectNotifications:)`. When the buds
@@ -311,7 +309,8 @@ them quickly:
   RFCOMM channel but we still held the `IOBluetoothRFCOMMChannel*`. Fix:
   nil out the reference in `rfcommChannelClosed`.
 - **Status 9 ("FAILED_PRECONDITION") on settings writes.** Pixel Buds Pro
-  reject several writes if the buds aren't in your ears. We surface a
+  can reject operations such as noise-control changes when docked. This
+  is not a blanket restriction on device settings. We surface a
   friendly message (see `RpcError.statusName`) and rely on the settings
   subscription to push the canonical value back so the UI reverts.
 - **Stuck "Error" state after a single failed write.** Old code wrote
@@ -370,7 +369,7 @@ preference toolbar styling. General, Controls, Audio, and About each have an
 icon and label, and the window title follows the selected pane. Each pane hosts
 `SettingsView(tab:)` and shares the model, login-item manager, and stored
 application preferences. All panes use the same fixed 600 by 520 content
-size; their Forms scroll within that area.
+size; their borderless settings cards scroll within that area.
 
 The window has native title and close controls. Resizing and full screen are
 disabled, and the window centers on every presentation. After attaching the tab
@@ -379,40 +378,72 @@ maximum sizes. Each hosting controller disables automatic fitting-size updates
 and declares the same preferred content size to prevent tab-switch geometry
 changes.
 
-`StatusDisplay` renders hand-authored Pixel Buds Pro 2 SVG templates in left-bud,
-case, right-bud order. The white-on-transparent vectors depict mirrored stemless
-buds with round touch surfaces and small eartips/wings, plus an open oval case.
-AppKit loads the SVGs directly from flat app resources (or the SwiftPM bundle in
-tests), sizes them to 18 points, and applies native template tinting. Each
-component appears only when the current connected session
-reports a known battery state for it. This means reported availability, not
-independent Bluetooth connectivity: the protocol exposes no per-component link
-state. In-case buds may appear, and case telemetry may remain reported while the
-case is closed. Unknown battery states are omitted, including stale nonzero
-levels. A known zero-percent reading remains visible. With no component telemetry,
-a generic headphones symbol provides a stable menu-bar target. Disconnects clear
-component readings from the status item; its tooltip describes connection state.
-Connection errors restore a monochrome exclamation-mark circle.
+`BudsDisplayState` separates display history from live settings. Battery readings
+and the last known noise mode are persisted per Bluetooth address. Unknown
+telemetry does not replace a remembered percentage with zero. The live snapshot
+is cleared when a session becomes unavailable; cached charging flags, codecs,
+settings values, and ring capability never authorize actions.
 
-General settings persist battery display as percentage (default), vertical bar,
-horizontal bar, or hidden. Each visible component has its own reading or bar.
-Hidden removes battery indicators but keeps the component symbols. Noise-control
-icons are enabled by default; disabling "Show noise-control icon" removes the
-noise status and its layout slot. The existing statusNoiseSymbols preference key
-retains its boolean meaning without migration. Unknown modes also reserve no slot.
-The status tooltip retains all reported percentages regardless of display mode.
-All status composites are templates with native menu-bar tinting.
+`PopupPresentation` combines that history with the current snapshot. The popup
+always shows left, case, and right cards, using the official Android Fast Pair
+component PNGs documented in `Reference/DEVICE_IMAGES.md`. Each card puts the
+status below its image and its percentage inside its battery bar. Unavailable
+components retain their last reading in a gray bar and desaturate their image;
+a component with no historical reading shows a dash. The protocol has no case-lid
+field, so the UI does not infer “Open” from an open-case photograph or from battery
+telemetry. Bud placement and charging are current signals, not cached claims.
 
-`NoiseControlIcon` maps each mode to one shared hand-authored SVG, loaded from
-flat app resources or the SwiftPM bundle. An ear sits inside a solid ring for
-cancellation, a broken ring for off, a dotted ring for transparency, and a
-half-solid, half-dotted ring for adaptive. The popup always uses these same icons,
-independently of the menu-bar preference. Equal-width buttons show icons and short
-labels with a subtle accent selection background, accessible mode names and
-selection traits. They write through the existing ANC binding, include Adaptive
-only when supported, and disable while both buds are in the case.
+The connection pill puts right-aligned state and optional current codec text to
+the left of its dot. The popup has no refresh, quit, or last-update controls. Its
+appearance requests a safe unary settings refresh; the existing runtime stream
+remains the sole live battery source. No second runtime subscription is opened.
+Find and Settings remain available as appropriate; ring requires current GFPS
+availability. The contextual menu retains Quit and manual Reconnect.
 
-`StatusDisplayTests` covers unknown telemetry, zero-percent availability,
-component ordering, single-bud readings, SVG loading and nonempty rendering,
-shared noise-mode mapping, hidden and enabled noise layout slots, and template
-composites in both light and dark appearances.
+`StatusDisplay` uses distinct SVG silhouettes for original Pixel Buds Pro and
+Pixel Buds Pro 2. Both model names are recognized in Bluetooth names; a fully
+personalized name cannot reliably identify the generation with the decoded
+metadata available, so it remains unknown. Each component retains its own cached
+reading, but unavailable parts are dimmed and described as last known in the
+tooltip. A known zero is a real reading, not an absence sentinel.
+
+New installations default to vertical battery bars. Stored battery choices remain
+unchanged. Horizontal bars sit under their icons within the 18-point status item;
+percentage, vertical bar, and hidden modes remain available. Low-battery tint is
+enabled by default and colors only the affected available component's icon red
+strictly below 15 percent. Bars, percentages, other components, and noise status
+retain their normal tint. Stale readings never trigger red warnings. Composites
+with a red icon explicitly tint all other glyphs for the menu-bar appearance;
+otherwise native template rendering supplies dark/light and selection tinting.
+
+The optional disconnected-icon setting hides the status item in idle/error
+states. Connecting keeps a target visible through a transient reconnect. General
+shows its relaunch-to-preferences explanation only while hiding is enabled.
+Launching an already running app opens the reusable preferences window.
+
+Background monitoring is unconditional, including for users with a legacy false
+preference. A permanent connection ticket keeps the existing retry loop alive.
+The former monitoring toggle and compatibility setter are removed.
+
+`NoiseControlIcon` maps cancellation, off, transparency, and adaptive modes to
+shared ear-and-ring SVGs. Disabling the menu-bar noise icon removes its layout
+slot without affecting the popup controls. The popup's noise group has capsule
+ends, no section title or divider, and preserves a discernible selected mode
+while disabled because of disconnection or both buds being docked.
+
+Preferences use `SettingsPage` and `SettingsSection`: rounded filled cards with
+interior row separators, no outer strokes, and section headings above. General
+and About never display a blanket case warning. The Gestures section groups the
+touch toggle, per-ear hold actions, and noise cycle. Turning touch controls off
+hides the latter two; the cycle also requires at least one ANC hold action. Its
+shared mode-icon toggles prevent deselecting an enabled mode when only two
+supported modes remain, including a binding-level guard. Other device settings
+remain usable while connected in the case; firmware rejections use the existing
+write-error banner rather than an unproven blanket prohibition.
+
+Tests cover retained identity and unknown readings, model resources, each battery
+layout, per-component red thresholds and stale dimming in both appearances,
+transient reconnect visibility, gesture dependencies and cycle limits, official
+photo loading, current-versus-retained popup state, and selected disabled noise
+controls. Stateless popup fixtures exercise charging, disconnected, unknown, and
+partially available states without opening Bluetooth channels.

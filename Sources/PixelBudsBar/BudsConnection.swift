@@ -32,7 +32,7 @@ final class BudsConnection {
         }
     }
 
-    enum Model {
+    enum Model: String, Codable {
         case gen1
         case gen2
         case unknown
@@ -41,24 +41,17 @@ final class BudsConnection {
             self == .gen2
         }
 
-        /// Identify the hardware generation from the IOBluetooth device.
-        /// Both "Pixel Buds Pro" (Gen 1) and "Pixel Buds Pro 2" (Gen 2) report
-        /// CoD 0x240404 — the CoD alone can't distinguish them. Google always
-        /// starts the default Bluetooth name with "Pixel Buds Pro 2" for Gen 2;
-        /// users may add a personal suffix ("Pixel Buds Pro 2 de Manmen") but
-        /// the product prefix stays intact, so a case-insensitive substring
-        /// check is the only reliable distinguisher available without a firmware
-        /// probe.
-        static func from(device: IOBluetoothDevice) -> Model {
-            switch UInt32(device.classOfDevice) {
-            case 0x240404:
-                let name = device.name ?? ""
-                return name.range(of: "Pixel Buds Pro 2", options: .caseInsensitive) != nil
-                    ? .gen2 : .gen1
-            default:
-                return .unknown
-            }
+        /// Personalized names can hide the generation; CoD and serials do not identify it.
+        static func from(name: String) -> Model {
+            if name.range(of: "Pixel Buds Pro 2", options: .caseInsensitive) != nil { return .gen2 }
+            if name.range(of: "Pixel Buds Pro", options: .caseInsensitive) != nil { return .gen1 }
+            return .unknown
         }
+
+        static func from(device: IOBluetoothDevice) -> Model {
+            from(name: device.name ?? "")
+        }
+
     }
 
     let device: IOBluetoothDevice

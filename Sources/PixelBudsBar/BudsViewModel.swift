@@ -15,6 +15,7 @@ final class BudsViewModel: ObservableObject {
     }
 
     struct BudsSnapshot: Equatable {
+        var model: BudsConnection.Model = .unknown
         var leftBatteryKnown: Bool = false
         var rightBatteryKnown: Bool = false
         var updatedAt: Date
@@ -85,10 +86,7 @@ final class BudsViewModel: ObservableObject {
         var leftInEar: InEarState = .unknown
         var rightInEar: InEarState = .unknown
 
-        /// True when both buds are reported sitting in the case. In this state
-        /// the firmware rejects practically every settings write (status 9 /
-        /// FAILED_PRECONDITION), so the UI surfaces a banner and grays out
-        /// the most affected control (ANC picker).
+        /// Docking blocks noise-control changes, not every device setting.
         var bothInCase: Bool { leftInCase && rightInCase }
     }
 
@@ -110,18 +108,17 @@ final class BudsViewModel: ObservableObject {
         var serialCase: String
     }
 
-    @Published private(set) var connectionState: ConnectionState = .idle
-    @Published private(set) var snapshot: BudsSnapshot?
+    @Published private(set) var connectionState: ConnectionState = .idle {
+        didSet { if connectionState != .connected { snapshot = nil } }
+    }
+    @Published private(set) var lastKnown: BudsDisplayState?
+    @Published private(set) var snapshot: BudsSnapshot? {
+        didSet { retainDisplayState() }
+    }
     /// Last error from an individual setting write (not a connection drop).
     /// Surfaced as a transient banner in the UI; the underlying connection
     /// stays open. Cleared on the next successful write or via `clearWriteError()`.
     @Published private(set) var lastWriteError: String?
-    /// When true, the AppDelegate has asked us to keep the session alive
-    /// even with no UI on screen — needed for low-battery alerts. Backed by
-    /// UserDefaults so the choice survives relaunch. Mutated via
-    /// `setBackgroundMonitoring(_:)` so we can react with side effects.
-    @Published private(set) var backgroundMonitoringEnabled: Bool
-
     private static let backgroundMonitoringKey = "pixelBudsBar.backgroundMonitoring"
 
     private var liveTask: Task<Void, Never>?
@@ -146,17 +143,46 @@ final class BudsViewModel: ObservableObject {
     /// on N→0, so popover and settings can coexist without churning the
     /// RFCOMM channel.
     private var consumerCount: Int = 0
-    /// True while we're holding a consumer slot on behalf of background
-    /// monitoring (in addition to the UI surfaces). Kept separate from the
-    /// stored toggle so we don't double-acquire if the toggle flips twice.
+    /// Prevents acquiring the permanent monitoring ticket more than once.
     private var backgroundConsumerActive: Bool = false
 
     init() {
-        // UserDefaults stores Bool as a number under-the-hood; `object(forKey:)`
-        // returns nil on first launch so we can distinguish "never set" (use
-        // the default ON) from "explicitly set to false".
-        let stored = UserDefaults.standard.object(forKey: Self.backgroundMonitoringKey) as? Bool
-        self.backgroundMonitoringEnabled = stored ?? true
+        UserDefaults.standard.removeObject(forKey: Self.backgroundMonitoringKey)
+        if let device = MaestroChannelOpener.findFirstPairedBuds(), let id = device.addressString {
+            lastKnown = BudsDisplayState.load(deviceID: id)
+        }
+    }
+
+    private func retainDisplayState() {
+        guard let s = snapshot, let id = connection?.device.addressString else { return }
+        var display = lastKnown?.deviceID == id ? lastKnown! :
+            (BudsDisplayState.load(deviceID: id) ?? BudsDisplayState(deviceID: id, deviceName: s.deviceName, model: s.model))
+        display.deviceName = s.deviceName
+        if s.model != .unknown { display.model = s.model }
+        display.update(left: s.leftBatteryKnown ? s.leftBattery : nil,
+                       right: s.rightBatteryKnown ? s.rightBattery : nil,
+                       caseLevel: s.caseChargingKnown ? s.caseBattery : nil, anc: s.anc)
+        if display != lastKnown {
+            lastKnown = display
+            display.save()
+        }
+    }
+
+    private var refreshingPopover = false
+    /// Runtime subscription is canonical. A second subscription would kill it.
+    func refreshWhenPopoverOpens() {
+        guard connectionState == .connected, let conn = connection, !refreshingPopover else { return }
+        refreshingPopover = true
+        Task { [weak self] in
+            guard let self else { return }
+            defer { self.refreshingPopover = false }
+            if let anc = try? await conn.service.getAncState(),
+               NoiseControlIcon.assetName(for: anc) != nil, self.connection === conn {
+                self.patchSnapshot { $0.anc = anc }
+            }
+            guard self.connection === conn else { return }
+            await self.refreshNilSettings()
+        }
     }
 
     /// Returns the smaller of left/right battery, or nil if no snapshot exists.
@@ -165,30 +191,11 @@ final class BudsViewModel: ObservableObject {
         return min(s.leftBattery, s.rightBattery)
     }
 
-    /// Called once at launch (from AppDelegate) so the side effect of opening
-    /// the connection is observable in the UI lifecycle, not buried in init.
-    /// If the user had background monitoring enabled (or this is first run
-    /// with the default ON), grabs a consumer slot so the session stays
-    /// alive between popover sessions.
+    /// Hold a permanent consumer ticket so monitoring continues without visible UI.
     func bootstrapBackgroundMonitoring() {
-        guard backgroundMonitoringEnabled, !backgroundConsumerActive else { return }
+        guard !backgroundConsumerActive else { return }
         backgroundConsumerActive = true
         acquireConnection()
-    }
-
-    /// Persists the user's choice and acquires/releases the background slot.
-    /// Idempotent — flipping the same value twice is a no-op.
-    func setBackgroundMonitoring(_ enabled: Bool) {
-        guard enabled != backgroundMonitoringEnabled else { return }
-        backgroundMonitoringEnabled = enabled
-        UserDefaults.standard.set(enabled, forKey: Self.backgroundMonitoringKey)
-        if enabled, !backgroundConsumerActive {
-            backgroundConsumerActive = true
-            acquireConnection()
-        } else if !enabled, backgroundConsumerActive {
-            backgroundConsumerActive = false
-            releaseConnection()
-        }
     }
 
     /// Register a UI consumer. The first acquire opens the connection;
@@ -240,8 +247,7 @@ final class BudsViewModel: ObservableObject {
     /// which the fresh `runLiveSession` awaits before reopening — so the old
     /// adapter's RFCOMM release can't race the new open on the same channelID.
     ///
-    /// No-op when nothing holds the connection (no UI open and background
-    /// monitoring off); there's nothing to reconnect to in that case.
+    /// Before monitoring has bootstrapped there is no session to reconnect.
     func forceReconnect() {
         guard consumerCount > 0 else {
             log.info("forceReconnect: ignored — no active consumer")
@@ -673,6 +679,8 @@ final class BudsViewModel: ObservableObject {
 
             let (gotSnapshot, err) = await runOneSession()
             await teardownConnection()
+            snapshot = nil
+            if connectionState == .connected { connectionState = .connecting }
             if Task.isCancelled { return }
 
             lastError = err ?? lastError
@@ -687,17 +695,11 @@ final class BudsViewModel: ObservableObject {
                 if consecutiveFailures >= maxFailuresBeforeGivingUp {
                     let message = lastError.map { String(describing: $0) }
                         ?? "Could not connect after \(maxFailuresBeforeGivingUp) attempts"
-                    if backgroundMonitoringEnabled {
-                        // Surface the error so the UI doesn't show "Connecting…"
-                        // forever, but keep retrying at the capped 10s interval —
-                        // the buds will come back when taken out of the case.
-                        connectionState = .error(message)
-                        suppressConnectingState = true
-                        consecutiveFailures = 4
-                    } else {
-                        connectionState = .error(message)
-                        return
-                    }
+                    // Keep retrying in the background without a perpetual
+                    // connecting spinner while the buds are unavailable.
+                    connectionState = .error(message)
+                    suppressConnectingState = true
+                    consecutiveFailures = 4
                 }
             }
 
@@ -729,6 +731,9 @@ final class BudsViewModel: ObservableObject {
         }
         if Task.isCancelled { return (false, nil) }
         self.connection = conn
+        if let id = conn.device.addressString, lastKnown?.deviceID != id {
+            lastKnown = BudsDisplayState.load(deviceID: id)
+        }
 
         // Channel resolution serializes RPCs internally; we await sequentially
         // so the buds don't reject parallel requests on freshly-resolved
@@ -768,6 +773,7 @@ final class BudsViewModel: ObservableObject {
         }
 
         let snap = BudsSnapshot(
+            model: conn.model,
             leftBatteryKnown: rt.batteryInfo.left.state != .unknown,
             rightBatteryKnown: rt.batteryInfo.right.state != .unknown,
             updatedAt: Date(),
@@ -903,6 +909,7 @@ final class BudsViewModel: ObservableObject {
     }
 
     private func teardownConnection() async {
+        snapshot = nil
         let conn = connection
         connection = nil
         await conn?.close()
@@ -1005,6 +1012,10 @@ final class BudsViewModel: ObservableObject {
     /// is sequential — the buds dislike bursts of parallel RPCs.
     private func refreshNilSettings() async {
         guard let connection else { return }
+        func patchSnapshot(_ mutate: (inout BudsSnapshot) -> Void) {
+            guard self.connection === connection else { return }
+            self.patchSnapshot(mutate)
+        }
         let svc = connection.service
         if snapshot?.anc == .unknown,
            let v = try? await svc.getAncState(), v != .unknown {

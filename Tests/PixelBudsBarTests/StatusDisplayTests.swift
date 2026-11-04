@@ -4,6 +4,37 @@ import MaestroIOBluetooth
 @testable import PixelBudsBar
 
 final class StatusDisplayTests: XCTestCase {
+    func testUnavailableHistoryIsDimmedAndNeverRed() {
+        let live = StatusDisplay.components(left: 4, leftKnown: true, right: nil, rightKnown: false,
+                                           caseLevel: nil, caseKnown: false)
+        let stale = StatusDisplay.components(left: 4, leftKnown: true, right: nil, rightKnown: false,
+                                            caseLevel: nil, caseKnown: false, leftAvailable: false)
+        let currentImage = StatusDisplay.image(components: live, mode: .hidden,
+                                               noiseState: nil, showNoiseIcon: false)
+        let staleImage = StatusDisplay.image(components: stale, mode: .hidden,
+                                             noiseState: nil, showNoiseIcon: false)
+        XCTAssertFalse(currentImage.isTemplate)
+        XCTAssertTrue(staleImage.isTemplate)
+        func alphaTotal(_ image: NSImage) -> CGFloat {
+            let bitmap = NSBitmapImageRep(cgImage: image.cgImage(forProposedRect: nil, context: nil, hints: nil)!)
+            return (0..<bitmap.pixelsWide).reduce(CGFloat.zero) { sum, x in
+                sum + (0..<bitmap.pixelsHigh).reduce(CGFloat.zero) { $0 + bitmap.colorAt(x: x, y: $1)!.alphaComponent }
+            }
+        }
+        XCTAssertLessThan(alphaTotal(staleImage), alphaTotal(currentImage) * 0.5)
+        XCTAssertFalse(stale[0].isAvailable)
+    }
+
+    func testHideDisconnectedKeepsIconDuringReconnect() {
+        for connection: BudsViewModel.ConnectionState in [.idle, .error("Unavailable")] {
+            XCTAssertTrue(StatusDisplay.shouldHide(enabled: true, connection: connection))
+            XCTAssertFalse(StatusDisplay.shouldHide(enabled: false, connection: connection))
+        }
+        for connection: BudsViewModel.ConnectionState in [.connecting, .connected] {
+            XCTAssertFalse(StatusDisplay.shouldHide(enabled: true, connection: connection))
+        }
+    }
+
     func testCompositesUseNativeTemplateTintInBothAppearances() {
         for appearanceName in [NSAppearance.Name.darkAqua, .aqua] {
             NSAppearance(named: appearanceName)!.performAsCurrentDrawingAppearance {
@@ -100,5 +131,91 @@ final class StatusDisplayTests: XCTestCase {
         }
         XCTAssertNil(NoiseControlIcon.image(for: nil))
         XCTAssertNil(NoiseControlIcon.assetName(for: .UNRECOGNIZED(99)))
+    }
+}
+
+final class DeviceDisplayStateTests: XCTestCase {
+    func testUnknownUpdatesRetainKnownZeroAndNoiseMode() {
+        var state = BudsDisplayState(deviceID: "A", deviceName: "Buds", model: .gen1)
+        state.update(left: 0, right: 70, caseLevel: 60, anc: .active)
+        state.update(left: nil, right: nil, caseLevel: nil, anc: .unknown)
+        XCTAssertEqual(state.leftBattery, 0)
+        XCTAssertEqual(state.rightBattery, 70)
+        XCTAssertEqual(state.caseBattery, 60)
+        XCTAssertEqual(state.anc, .active)
+        state.update(left: 12, right: nil, caseLevel: nil, anc: .UNRECOGNIZED(999))
+        XCTAssertEqual(state.leftBattery, 12)
+        XCTAssertEqual(state.anc, .active)
+    }
+
+    func testPersistenceIsScopedToDeviceIdentity() {
+        let defaults = UserDefaults(suiteName: UUID().uuidString)!
+        defer { defaults.removeObject(forKey: BudsDisplayState.cacheKey) }
+        var a = BudsDisplayState(deviceID: "A", deviceName: "First", model: .gen1)
+        a.update(left: 0, right: nil, caseLevel: nil, anc: .aware)
+        a.save(defaults: defaults)
+        XCTAssertNil(BudsDisplayState.load(deviceID: "B", defaults: defaults))
+        let b = BudsDisplayState(deviceID: "B", deviceName: "Second", model: .gen2)
+        b.save(defaults: defaults)
+        XCTAssertEqual(BudsDisplayState.load(deviceID: "A", defaults: defaults), a)
+        XCTAssertEqual(BudsDisplayState.load(deviceID: "B", defaults: defaults), b)
+    }
+
+    func testCurrentAvailabilityWinsOverRetainedValues() {
+        XCTAssertEqual(BudsDisplayState.status(connected: false, batteryKnown: true, charging: true, inCase: true), .disconnected)
+        XCTAssertEqual(BudsDisplayState.status(connected: true, batteryKnown: false, charging: true), .disconnected)
+        XCTAssertEqual(BudsDisplayState.status(connected: true, batteryKnown: true, charging: true, inCase: true), .chargingInCase)
+        XCTAssertEqual(BudsDisplayState.status(connected: true, batteryKnown: true, charging: true), .charging)
+        XCTAssertEqual(BudsDisplayState.status(connected: true, batteryKnown: true, charging: false, inCase: true), .inCase)
+        XCTAssertEqual(BudsDisplayState.status(connected: true, batteryKnown: true, charging: false, inEar: true), .inEar)
+        XCTAssertEqual(BudsDisplayState.status(connected: true, batteryKnown: true, charging: false), .connected)
+    }
+
+    func testStrictRedThresholdAndHorizontalGeometry() {
+        XCTAssertTrue(StatusDisplay.warns(level: 0, enabled: true))
+        XCTAssertTrue(StatusDisplay.warns(level: 14, enabled: true))
+        XCTAssertFalse(StatusDisplay.warns(level: 15, enabled: true))
+        XCTAssertFalse(StatusDisplay.warns(level: 0, enabled: false))
+        let bar = StatusDisplay.horizontalBarRect(at: 0)
+        XCTAssertLessThanOrEqual(bar.maxY, 4)
+        XCTAssertLessThanOrEqual(bar.maxX, 18)
+        let components = StatusDisplay.components(left: 14, leftKnown: true, right: 15, rightKnown: true, caseLevel: nil, caseKnown: false)
+        XCTAssertFalse(StatusDisplay.image(components: components, mode: .horizontalBar, noiseState: .active, showNoiseIcon: true).isTemplate)
+        XCTAssertTrue(StatusDisplay.image(components: components, mode: .horizontalBar, noiseState: .active, showNoiseIcon: true, lowBatteryRed: false).isTemplate)
+        XCTAssertEqual(StatusDisplay.image(components: components, mode: .horizontalBar, noiseState: nil, showNoiseIcon: false).size, NSSize(width: 38, height: 18))
+    }
+
+    func testWarningColorIsLimitedToAffectedIconInBothAppearances() {
+        for appearance in [NSAppearance.Name.aqua, .darkAqua] {
+            NSAppearance(named: appearance)!.performAsCurrentDrawingAppearance {
+                let components = StatusDisplay.components(left: 14, leftKnown: true, right: 80, rightKnown: true,
+                                                          caseLevel: nil, caseKnown: false)
+                let image = StatusDisplay.image(components: components, mode: .horizontalBar,
+                                                noiseState: .active, showNoiseIcon: true)
+                let bitmap = NSBitmapImageRep(cgImage: image.cgImage(forProposedRect: nil, context: nil, hints: nil)!)
+                var warningPixels = 0
+                for x in 0..<bitmap.pixelsWide {
+                    for y in 0..<bitmap.pixelsHigh {
+                        let color = bitmap.colorAt(x: x, y: y)!.usingColorSpace(.deviceRGB)!
+                        if color.alphaComponent > 0.5 && color.redComponent > color.greenComponent + 0.2 {
+                            warningPixels += 1
+                            XCTAssertLessThan(CGFloat(x) / CGFloat(bitmap.pixelsWide) * image.size.width, 18)
+                        }
+                    }
+                }
+                XCTAssertGreaterThan(warningPixels, 10)
+            }
+        }
+    }
+
+    func testModelDetectionAndDistinctGenerationAssets() {
+        XCTAssertEqual(BudsConnection.Model.from(name: "Pixel Buds Pro 2 personal"), .gen2)
+        XCTAssertEqual(BudsConnection.Model.from(name: "Pixel Buds Pro"), .gen1)
+        XCTAssertEqual(BudsConnection.Model.from(name: "Personal buds"), .unknown)
+        let components = StatusDisplay.components(left: 40, leftKnown: true, right: 50, rightKnown: true, caseLevel: nil, caseKnown: false, model: .gen1)
+        XCTAssertEqual(components.map(\.assetName), ["PixelBudGen1Left", "PixelBudGen1Right"])
+        for component in components {
+            XCTAssertNotNil(StatusDisplay.componentImage(named: component.assetName)?.cgImage(forProposedRect: nil, context: nil, hints: nil))
+        }
     }
 }
