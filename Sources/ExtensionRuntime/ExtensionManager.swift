@@ -58,11 +58,14 @@ public actor ExtensionManager {
         guard record.enabled else { throw InstallationError.disabled }
         return try verifiedBundle(id: id, version: version)
     }
-    public func installedProfiles() throws -> [ModelProfile] {
-        try registry.records.values.filter { !$0.removed }.flatMap { record -> [ModelProfile] in
-            guard let version = record.activeVersion else { return [] }
-            return try verifiedBundle(id: record.id, version: version).manifest.models
+    public func installedBundles() throws -> [ValidatedBundle] {
+        try registry.records.values.filter { !$0.removed }.sorted { $0.id < $1.id }.compactMap { record in
+            guard let version = record.activeVersion else { return nil }
+            return try verifiedBundle(id: record.id, version: version)
         }
+    }
+    public func installedProfiles() throws -> [ModelProfile] {
+        try installedBundles().flatMap { $0.manifest.models }
     }
     /// Explicit local package install/update. No remote download or unsigned feed is implied.
     @discardableResult
@@ -119,6 +122,7 @@ public actor ExtensionManager {
     }
     @discardableResult
     public func update(from package: URL, release: VerifiedRelease, healthCheck: HealthCheck? = nil) async throws -> ExtensionRecord {
+        guard release.expiresAt > Date() else { throw InstallationError.catalogUnavailable }
         let expected = release.release
         let bundle = try BundleValidator.validate(package, compatibility: compatibility)
         guard bundle.manifest == expected.manifest, try BundleDigest.sha256(package) == expected.bundleSHA256.lowercased() else {

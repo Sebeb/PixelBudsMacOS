@@ -24,9 +24,9 @@ public struct MatchRule: Codable, Equatable, Sendable {
     }
     public func matches(_ device: DeviceIdentity) -> Bool {
         guard manufacturerID != nil || productID != nil || !serviceIDs.isEmpty else { return false }
-        return (manufacturerID == nil || device.manufacturerID == manufacturerID)
-            && (productID == nil || device.productID == productID)
-            && Set(serviceIDs).isSubset(of: Set(device.serviceIDs))
+        return (manufacturerID == nil || device.manufacturerID?.lowercased() == manufacturerID?.lowercased())
+            && (productID == nil || device.productID?.lowercased() == productID?.lowercased())
+            && Set(serviceIDs.map { $0.lowercased() }).isSubset(of: Set(device.serviceIDs.map { $0.lowercased() }))
     }
 }
 

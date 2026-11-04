@@ -40,6 +40,8 @@ final class InstallerTests: XCTestCase {
         let reloaded = try self.manager()
         let rows = await reloaded.records()
         XCTAssertFalse(rows[0].enabled)
+        let disabledBundles = try await reloaded.installedBundles()
+        XCTAssertEqual(disabledBundles.map { $0.manifest.id }, [record.id])
         let observed42 = await reloaded.shouldInstallSeed(fixtureManifest())
         XCTAssertFalse(observed42)
         try await reloaded.uninstall(id: record.id)
