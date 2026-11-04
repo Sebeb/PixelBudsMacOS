@@ -67,6 +67,49 @@ final class BridgeTests: XCTestCase {
         XCTAssertTrue(discovery.features.allSatisfy { $0.verification == .experimental })
     }
 
+    func testNoiseDescriptorsUseCommonCategoriesAndDistinctCommandIDs() throws {
+        var discovery = Discovery(family: .v1)
+        discovery.noiseCancelling = true
+        discovery.ambient = true
+        let feature = try XCTUnwrap(discovery.features.first { $0.id == CommonFeature.noiseControl })
+        XCTAssertEqual(feature.noiseModes.map(\.id), ["off", "noiseCancelling", "windNoiseReduction", "ambient"])
+        XCTAssertEqual(feature.noiseModes.map(\.name), ["Off", "Noise cancelling", "Wind noise reduction", "Ambient sound"])
+        XCTAssertEqual(feature.noiseModes.map(\.category), ["off", "cancellation", "cancellation", "transparency"])
+        XCTAssertEqual(feature.choices.map(\.id), feature.noiseModes.map(\.id))
+        XCTAssertEqual(feature.choices.map(\.name), feature.noiseModes.map(\.name))
+        discovery.family = .v2
+        XCTAssertEqual(discovery.noiseModes.map(\.id), ["off", "noiseCancelling", "ambient"])
+        XCTAssertEqual(discovery.noiseModes.map(\.category), ["off", "cancellation", "transparency"])
+    }
+
+    func testModelArtworkDoesNotOverrideDiscoveredTopology() throws {
+        let model = try XCTUnwrap(Catalog.profileModel(id: "sony.wh-1000xm4"))
+        var discovery = Discovery(family: .v1)
+        XCTAssertNil(discovery.components(model: model))
+        discovery.batteryLeftRight = true
+        discovery.batteryCase = false
+        XCTAssertEqual(discovery.components(model: model)?.map(\.role), [.left, .right])
+        discovery.batteryCase = true
+        XCTAssertEqual(discovery.components(model: model)?.map(\.role), [.left, .right, .caseUnit])
+        discovery.batteryLeftRight = false
+        discovery.batterySingle = true
+        XCTAssertEqual(discovery.components(model: model)?.map(\.role), [.headset])
+        XCTAssertEqual(discovery.components(model: model)?.first?.menuBarArtwork,
+                       Catalog.profile(model).components.first?.menuBarArtwork)
+    }
+
+    func testReportedV1NoiseModeRetainsEachCommandIdentity() {
+        var noise = MDRNoiseControl()
+        noise.mode = MDRNoiseMode(SonyNoiseOff)
+        XCTAssertEqual(Values.noiseChoice(noise, family: .v1), "off")
+        noise.mode = MDRNoiseMode(SonyNoiseV1On)
+        for (level, choice) in [(UInt32(SonyNoiseV1CancellingLevel), "noiseCancelling"),
+                                (0, "windNoiseReduction"), (1, "ambient"), (20, "ambient")] {
+            noise.ambient_level = level
+            XCTAssertEqual(Values.noiseChoice(noise, family: .v1), choice)
+        }
+    }
+
     func testV2CaptureDiscovery() throws {
         let (device, discovery) = try replay("WF-LC900-2.0.3", family: .v2)
         let name = try XCTUnwrap(device.text(SonyTextModelName))
@@ -148,6 +191,9 @@ final class HelperTests: XCTestCase {
         XCTAssertEqual(snapshot.profile.id, "sony.wh-1000xm3")
         XCTAssertEqual(snapshot.profile.verification, .untested)
         XCTAssertEqual(snapshot.components.map(\.id), ["headset"])
+        let catalogProfile = Catalog.profile(try XCTUnwrap(Catalog.profileModel(id: snapshot.profile.id)))
+        XCTAssertEqual(snapshot.profile.components.first?.menuBarArtwork, catalogProfile.components.first?.menuBarArtwork)
+        XCTAssertEqual(snapshot.profile.components.first?.popupArtwork, catalogProfile.components.first?.popupArtwork)
         XCTAssertEqual(snapshot.components.first?.batteryPercent, 100)
         XCTAssertEqual(snapshot.components.first?.firmware, "4.5.2")
         XCTAssertNotNil(snapshot.features.first { $0.id == CommonFeature.noiseControl }?.value)

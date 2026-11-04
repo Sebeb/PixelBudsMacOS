@@ -132,19 +132,17 @@ struct PopupContentView: View {
                 .accessibilityHidden(!showsConnect)
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.28), value: showsConnect)
             }
-            HStack(alignment: .top, spacing: 10) {
-                ForEach(presentation.components) { component in
-                    PopupBatteryCard(component: component)
+            batteryContent
+            if !presentation.modes.isEmpty {
+                HStack(spacing: 2) {
+                    ForEach(presentation.modes) { mode in
+                        noiseButton(mode)
+                    }
                 }
+                .padding(3)
+                .background(.primary.opacity(0.06), in: Capsule())
+                .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: presentation.selectedAnc)
             }
-            HStack(spacing: 2) {
-                ForEach(presentation.modes, id: \.rawValue) { mode in
-                    noiseButton(mode)
-                }
-            }
-            .padding(3)
-            .background(.primary.opacity(0.06), in: Capsule())
-            .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: presentation.selectedAnc)
 
             if let writeError {
                 HStack(alignment: .top, spacing: 6) {
@@ -183,11 +181,45 @@ struct PopupContentView: View {
             }
             .controlSize(.small)
         }
-        .padding(16)
-        .frame(width: 360)
+        .padding(PopupArtworkLayout.padding)
+        .frame(width: PopupArtworkLayout.popupWidth)
         .onExitCommand {
             if showingDevices { showingDevices = false }
             else { dismiss() }
+        }
+    }
+
+    @ViewBuilder
+    private var batteryContent: some View {
+        let components = presentation.components
+        if let product = presentation.productImage {
+            let width = PopupArtworkLayout.imageWidth(product.size, height: PopupArtworkLayout.productHeight,
+                                                      availableWidth: PopupArtworkLayout.contentWidth)
+            VStack(spacing: 10) {
+                Image(nsImage: product).resizable().scaledToFit()
+                    .frame(width: width, height: PopupArtworkLayout.productHeight)
+                    .opacity(presentation.connected ? 1 : 0.4)
+                    .accessibilityHidden(true)
+                HStack(alignment: .top, spacing: PopupArtworkLayout.spacing) {
+                    ForEach(components) { component in
+                        PopupBatteryCard(component: component,
+                            image: presentation.componentStatusImage(id: component.id) ?? component.image,
+                            width: PopupArtworkLayout.componentWidth(count: components.count, availableWidth: width),
+                            imageHeight: 18)
+                    }
+                }
+            }
+        } else {
+            HStack(alignment: .top, spacing: PopupArtworkLayout.spacing) {
+                ForEach(components) { component in
+                    let image = component.image
+                    PopupBatteryCard(component: component, image: image,
+                        width: PopupArtworkLayout.imageWidth(image.size, height: PopupArtworkLayout.componentHeight,
+                            availableWidth: PopupArtworkLayout.componentWidth(count: components.count,
+                                availableWidth: PopupArtworkLayout.contentWidth)),
+                        imageHeight: PopupArtworkLayout.componentHeight)
+                }
+            }
         }
     }
 
@@ -205,7 +237,8 @@ struct PopupContentView: View {
                 Image(nsImage: NoiseControlIcon.image(for: mode) ?? NSImage(systemSymbolName: "waveform", accessibilityDescription: mode.name)!)
                     .resizable().frame(width: 22, height: 22)
                     .accessibilityHidden(true)
-                Text(title).font(.caption2).lineLimit(1).minimumScaleFactor(0.8)
+                Text(title).font(.caption2).lineLimit(2, reservesSpace: true)
+                    .multilineTextAlignment(.center)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 9)
@@ -265,14 +298,17 @@ struct ConnectionPill: View {
 
 private struct PopupBatteryCard: View {
     let component: PopupComponent
+    let image: NSImage
+    let width: CGFloat
+    let imageHeight: CGFloat
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(spacing: 6) {
-            Image(nsImage: component.image)
+            Image(nsImage: image)
                 .interpolation(.high)
                 .resizable().scaledToFit()
-                .frame(height: 108)
+                .frame(width: width, height: imageHeight)
                 .opacity(component.available ? 1 : 0.4)
                 .accessibilityHidden(true)
             GeometryReader { geometry in
@@ -286,7 +322,7 @@ private struct PopupBatteryCard: View {
                         .overlay { chargingHighlight(width: fillWidth) }
                         .clipShape(Capsule())
                         .frame(width: fillWidth)
-                    HStack(spacing: 3) {
+                    let label = HStack(spacing: 3) {
                         Text(component.batteryLabel)
                         if isCharging {
                             Image(systemName: "bolt.fill")
@@ -294,17 +330,24 @@ private struct PopupBatteryCard: View {
                         }
                     }
                     .font(Font(batteryFont))
-                    .foregroundStyle(component.percent == nil ? Color.primary : fitsInside ? labelColor : barColor)
                     .fixedSize()
-                    .position(x: fitsInside ? fillWidth - 7 - labelWidth / 2 : fillWidth + 5 + labelWidth / 2,
+                    .position(x: min(max(labelWidth / 2,
+                                         fitsInside ? fillWidth - 7 - labelWidth / 2 : fillWidth + 5 + labelWidth / 2),
+                                     max(labelWidth / 2, geometry.size.width - labelWidth / 2)),
                               y: geometry.size.height / 2)
+                    label.foregroundStyle(component.percent == nil ? Color.primary : barColor)
+                    label.foregroundStyle(labelColor)
+                        .mask(alignment: .leading) {
+                            Rectangle().frame(width: fillWidth)
+                        }
                 }
             }
             .frame(height: 18)
+            .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(component.kind.rawValue) battery \(component.batteryLabel)")
             .accessibilityValue(isCharging ? "Charging" : "")
         }
-        .frame(maxWidth: .infinity)
+        .frame(width: width)
     }
 
     private var batteryFont: NSFont { .monospacedDigitSystemFont(ofSize: 11, weight: .semibold) }

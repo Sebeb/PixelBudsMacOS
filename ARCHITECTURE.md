@@ -54,7 +54,11 @@ dependency suitable for development in this repository.
 `ModelProfile` describes components, features, physical inputs, matching rules
 and artwork. Components can be left/right/case, a headset, or other declared
 roles. The popup and menu bar iterate descriptors instead of creating three
-mandatory slots.
+mandatory slots. Providers can supply individual component photos or one
+whole-product photo with compact component batteries. Status silhouettes remain
+component-specific, and battery bars are bounded by artwork/column width.
+Noise controls key on stable provider IDs and use canonical categories for
+shared glyphs; manufacturer wire IDs never act as SwiftUI row identity.
 
 Features have stable namespaced IDs and typed descriptors. Shared editors cover
 toggles, choices, ranges, equalizers, gesture assignments and actions. A provider

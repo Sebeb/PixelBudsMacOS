@@ -6,6 +6,22 @@ The four foundation libraries have no IOBluetooth or manufacturer-protobuf depen
 
 `ModelProfile` is the catalog row and device capability source: model/manufacturer names, firmware range, verification, component topology, feature descriptors, input descriptors and artwork. Both the profile and each component have menu-bar and popup artwork references. References are bundle-relative resource paths; the validated installer resolves them without allowing escape. No helper or device connection is needed to read profiles.
 
+Popup artwork may be supplied per component or as one complete product image.
+When every component omits `popupArtwork`, the host renders the profile's
+`popupArtwork` once, with compact component batteries below it. Supplying
+component photos keeps the separate-component layout. Visual variants follow
+the same rule. Battery bars never exceed the rendered photo or its allotted
+component column. Menu-bar references should be monochrome template silhouettes
+that remain recognizable at 18 points.
+
+Noise-mode IDs are provider-owned strings and must be unique within a feature.
+Shared selection keys use these IDs, not legacy numeric ANC values. The standard
+semantic categories are `off`, `cancellation`, `transparency` and `adaptive`.
+For example, a provider ID `noiseCancelling` must declare category `cancellation`;
+the ID itself is not a category. Categories select shared status/popup symbols,
+while each descriptor's name distinguishes modes such as wind reduction.
+
+
 `FeatureDescriptor.editor` explicitly identifies the editor even when no value has arrived. `verification`, `access`, and live `FeatureState.availability` are distinct. A write-only field can have nil value and still be writable. `FeatureValue` covers booleans, numbers, choices, multiple choices, EQ band gains, gesture assignments and text. `choices` on an equalizer descriptor supplies native presets; `eqBands` supplies independently editable gains. Common semantic IDs are in `CommonFeature`; additional IDs start with the extension ID and a dot. A manufacturer's read-only field must remain read-only even if another model exposes a writeable equivalent.
 
 `DeviceSnapshot` carries a full profile, components, features, context and revision. Component battery zero is valid; missing charging/wearing remains unknown. A profile is not inferred from artwork or user-assigned names. `MatchRule` matches verified manufacturer/product/service identifiers only, comparing them case-insensitively. Use lowercase zero-padded four-digit hexadecimal SDP manufacturer/product values and lowercase full hyphenated service UUIDs in inventory.

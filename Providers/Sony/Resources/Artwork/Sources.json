@@ -1,0 +1,755 @@
+[
+  {
+    "model": "WH-1000XM2",
+    "sourcePage": "https://www.sony.jp/headphone/products/WH-1000XM2/",
+    "imageURL": "https://www.sony.jp/products/picture/WH-1000XM2_B.jpg",
+    "bytes": 29625,
+    "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=50404&flag=1",
+    "resource": "Artwork/WH-1000XM2-Product.jpg",
+    "sha256": "ea7bb03825636d0d5992566b9963095516176bcf30d2a9dcc8276bdbbd4790fb",
+    "dimensions": [
+      626,
+      470
+    ],
+    "hasTransparency": false,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "single color product"
+  },
+  {
+    "model": "WH-1000XM3",
+    "sourcePage": "https://www.sony.jp/headphone/products/WH-1000XM3/",
+    "imageURL": "https://www.sony.jp/products/picture/WH-1000XM3_B_01.jpg",
+    "bytes": 54107,
+    "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=51457&flag=1",
+    "resource": "Artwork/WH-1000XM3-Product.jpg",
+    "sha256": "f3821c6de00cbf16ffadef9c1a01aabb3268bc4c5b80452992419e31dff68916",
+    "dimensions": [
+      626,
+      470
+    ],
+    "hasTransparency": false,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "single color product"
+  },
+  {
+    "model": "WH-1000XM4",
+    "sourcePage": "https://www.sony.jp/headphone/products/WH-1000XM4/",
+    "imageURL": "https://www.sony.jp/products/picture/WH-1000XM4_B_01.jpg",
+    "bytes": 50472,
+    "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=52559&flag=1",
+    "resource": "Artwork/WH-1000XM4-Product.jpg",
+    "sha256": "39d6a2ced66bafb2d6ce8f22338b281c215fd8b8a6e33f7b5b6a48803bb943ce",
+    "dimensions": [
+      626,
+      470
+    ],
+    "hasTransparency": false,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "single color product"
+  },
+  {
+    "model": "WH-1000XM4C",
+    "sourcePage": "https://www.sony.co.uk/headphones/products/wh-1000xm4c/feature-3",
+    "imageURL": "https://sony.scene7.com/is/image/sonyglobalsolutions/feature-3-3-M-10?fmt=png-alpha&wid=800",
+    "bytes": 235031,
+    "resource": "Artwork/WH-1000XM4C-Product.png",
+    "sha256": "a83ddf9b7f4236906701458117c210ad09c40057579e22a5310015092b43cb9d",
+    "dimensions": [
+      800,
+      487
+    ],
+    "hasTransparency": false,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "multiple color variants",
+    "statusSharingEvidence": "Sony describes the same classic WH-1000XM4 design in the WH-1000XM4C announcement; physical band/yoke/cup silhouette retained."
+  },
+  {
+    "model": "WH-1000XM5",
+    "sourcePage": "https://www.sony.jp/headphone/products/WH-1000XM5/",
+    "imageURL": "https://www.sony.jp/products/picture/WH-1000XM5_B_01.jpg",
+    "bytes": 33710,
+    "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=54055&flag=1",
+    "resource": "Artwork/WH-1000XM5-Product.jpg",
+    "sha256": "d22fbdcfd14577c4145dae1ebfdb7c7a41d829d54e976a833e061fc5ecfa48c4",
+    "dimensions": [
+      626,
+      470
+    ],
+    "hasTransparency": false,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "single color product"
+  },
+  {
+    "model": "WH-1000XM6",
+    "sourcePage": "https://www.sony.jp/headphone/products/WH-1000XM6/",
+    "imageURL": "https://www.sony.jp/products/picture/WH-1000XM6_B_01.jpg",
+    "bytes": 72303,
+    "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=55879&flag=1",
+    "resource": "Artwork/WH-1000XM6-Product.jpg",
+    "sha256": "591c2d96a626391748f26d46cf8ae6398d6ad6d1a2118bf1d2f75ca97f88cd67",
+    "dimensions": [
+      626,
+      470
+    ],
+    "hasTransparency": false,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "single color product"
+  },
+  {
+    "model": "WH-1000XX",
+    "sourcePage": "https://www.sony.co.uk/headphones/products/1000x-the-collexion?sku=wh1000xxw.ce7",
+    "imageURL": "https://sony.scene7.com/is/image/sonyglobalsolutions/01-56?fmt=png-alpha&wid=800",
+    "bytes": 45837,
+    "resource": "Artwork/WH-1000XX-Product.png",
+    "sha256": "aa739f025e324df5b5920c9abc6202c007a4a06241fd242d37a8d4ccb641c483",
+    "dimensions": [
+      800,
+      486
+    ],
+    "hasTransparency": false,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "single color product"
+  },
+  {
+    "model": "WF-1000X",
+    "sourcePage": "https://www.sony.jp/headphone/products/WF-1000X/",
+    "imageURL": "https://www.sony.jp/products/picture/WF-1000X_N_01.jpg",
+    "bytes": 21008,
+    "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=50401&flag=1",
+    "resource": "Artwork/WF-1000X-Product.jpg",
+    "sha256": "c30b2eb137652881d7d7d4fa6847055b89e694ea2ac2ce006d030570acfde14d",
+    "dimensions": [
+      626,
+      470
+    ],
+    "hasTransparency": false,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "single color product",
+    "caseReferenceURL": "https://www.sony.jp/products/picture/WF-1000X_N_04.jpg"
+  },
+  {
+    "model": "WF-1000XM3",
+    "sourcePage": "https://www.sony.jp/headphone/products/WF-1000XM3/",
+    "imageURL": "https://www.sony.jp/products/picture/WF-1000XM3_N_01.jpg",
+    "bytes": 38773,
+    "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=52011&flag=1",
+    "resource": "Artwork/WF-1000XM3-Product.jpg",
+    "sha256": "949d57181bbe3dfb80b5946c6a15a0c61290f7087cb98f23d30cf4c92f0b8e78",
+    "dimensions": [
+      626,
+      470
+    ],
+    "hasTransparency": false,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "single color product",
+    "caseReferenceURL": "https://www.sony.jp/products/picture/WF-1000XM3_N_08.jpg"
+  },
+  {
+    "model": "WF-1000XM4",
+    "sourcePage": "https://www.sony.jp/headphone/products/WF-1000XM4/",
+    "imageURL": "https://www.sony.jp/products/picture/WF-1000XM4_B_01.jpg",
+    "bytes": 52209,
+    "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=53428&flag=1",
+    "resource": "Artwork/WF-1000XM4-Product.jpg",
+    "sha256": "75fa9064cf1c85a150ec53f5678582fd035f3dc4b875d10f219fb7b684299029",
+    "dimensions": [
+      626,
+      470
+    ],
+    "hasTransparency": false,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "single color product",
+    "caseReferenceURL": "https://www.sony.jp/products/picture/WF-1000XM4_B_07.jpg"
+  },
+  {
+    "model": "WF-1000XM5",
+    "sourcePage": "https://www.sony.jp/headphone/products/WF-1000XM5/",
+    "imageURL": "https://www.sony.jp/products/picture/WF-1000XM5_B_08.jpg",
+    "bytes": 47680,
+    "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=54804&flag=1",
+    "resource": "Artwork/WF-1000XM5-Product.jpg",
+    "sha256": "df56dcdcc0adafdb9a6a6893772a19628312735bc7f8c49ced10bc6c72527014",
+    "dimensions": [
+      626,
+      470
+    ],
+    "hasTransparency": false,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "single color product",
+    "caseReferenceURL": "https://www.sony.jp/products/picture/WF-1000XM5_B_07.jpg"
+  },
+  {
+    "model": "WF-1000XM6",
+    "sourcePage": "https://www.sony.jp/headphone/products/WF-1000XM6/",
+    "imageURL": "https://www.sony.jp/products/picture/WF-1000XM6_B_01.jpg",
+    "bytes": 36612,
+    "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=56290&flag=1",
+    "resource": "Artwork/WF-1000XM6-Product.jpg",
+    "sha256": "7096ca2da383806940ad681caf3329834b096850a2b9965dc186b05966410339",
+    "dimensions": [
+      626,
+      470
+    ],
+    "hasTransparency": false,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "single color product",
+    "caseReferenceURL": "https://www.sony.jp/products/picture/WF-1000XM6_B_06.jpg"
+  },
+  {
+    "model": "WF-L900",
+    "sourcePage": "https://www.sony.jp/headphone/products/LinkBuds/",
+    "imageURL": "https://www.sony.jp/products/picture/LinkBuds_W_01.jpg",
+    "bytes": 41773,
+    "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=53861&flag=1",
+    "resource": "Artwork/WF-L900-Product.jpg",
+    "sha256": "02302417e21b2120ab1a77ddbc458a843e576b938b70c950039d953f231a6658",
+    "dimensions": [
+      626,
+      470
+    ],
+    "hasTransparency": false,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "single color product",
+    "caseReferenceURL": "https://www.sony.jp/products/picture/LinkBuds_W_05.jpg"
+  },
+  {
+    "model": "WF-L900UC",
+    "sourcePage": "https://www.sony.jp/headphone/products/LinkBuds_UC/",
+    "imageURL": "https://www.sony.jp/products/picture/LinkBudsUC.jpg",
+    "bytes": 69141,
+    "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=54412&flag=1",
+    "resource": "Artwork/WF-L900UC-Product.jpg",
+    "sha256": "e3119f8f294df850528b30391428d910b4b2c95bd8441ae4afc6d76692451805",
+    "dimensions": [
+      626,
+      470
+    ],
+    "hasTransparency": false,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "single color product",
+    "caseReferenceURL": "https://www.sony.jp/products/picture/LinkBudsUC_04.jpg",
+    "statusSharingEvidence": "The LinkBuds UC gallery shows the same ring-shaped LinkBuds earpieces and case shell; the USB transceiver is not a battery component."
+  },
+  {
+    "model": "WF-L910",
+    "sourcePage": "https://www.sony.jp/headphone/products/LinkBuds_Open/",
+    "imageURL": "https://www.sony.jp/products/picture/LinkBuds_Open_B_01.jpg",
+    "bytes": 70103,
+    "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=55511&flag=1",
+    "resource": "Artwork/WF-L910-Product.jpg",
+    "sha256": "bf6f32d0461190583f156fe8d55d1b19f3a3fdf5d5a064ce611c1da45a516dec",
+    "dimensions": [
+      626,
+      470
+    ],
+    "hasTransparency": false,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "single color product",
+    "caseReferenceURL": "https://www.sony.jp/products/picture/LinkBuds_Open_B_03.jpg"
+  },
+  {
+    "model": "WF-LC900",
+    "sourcePage": "https://www.sony.jp/headphone/products/LinkBuds_Clip/",
+    "imageURL": "https://www.sony.jp/products/picture/LinkBuds_Clip_V_01.jpg",
+    "bytes": 41099,
+    "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=56343&flag=1",
+    "resource": "Artwork/WF-LC900-Product.jpg",
+    "sha256": "1d43a43bd4c4efc6e9d3ee3ca1df36f9b063f73358977f36401ca37658b6ae88",
+    "dimensions": [
+      626,
+      470
+    ],
+    "hasTransparency": false,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "single color product",
+    "caseReferenceURL": "https://www.sony.jp/products/picture/LinkBuds_Clip_V_04.jpg"
+  },
+  {
+    "model": "WF-LS900N",
+    "sourcePage": "https://www.sony.jp/headphone/products/LinkBuds_S/",
+    "imageURL": "https://www.sony.jp/products/picture/LinkBudsS_W_01.jpg",
+    "bytes": 40162,
+    "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=54051&flag=1",
+    "resource": "Artwork/WF-LS900N-Product.jpg",
+    "sha256": "6f1fd07cbfe3c1bfe2f3289a242f59b6fe49908b12d67a5d019bd9af17fab93f",
+    "dimensions": [
+      626,
+      470
+    ],
+    "hasTransparency": false,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "single color product",
+    "caseReferenceURL": "https://www.sony.jp/products/picture/LinkBudsS_W_04.jpg"
+  },
+  {
+    "model": "WF-LS910N",
+    "sourcePage": "https://www.sony.jp/headphone/products/LinkBuds_Fit/",
+    "imageURL": "https://www.sony.jp/products/picture/LinkBuds_Fit_B_01.jpg",
+    "bytes": 37594,
+    "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=55514&flag=1",
+    "resource": "Artwork/WF-LS910N-Product.jpg",
+    "sha256": "e5450f2a629a85a49d582e75757042d9651a277c7aafe683828e2c9747397e40",
+    "dimensions": [
+      626,
+      470
+    ],
+    "hasTransparency": false,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "single color product",
+    "caseReferenceURL": "https://www.sony.jp/products/picture/LinkBuds_Fit_B_02.jpg"
+  },
+  {
+    "model": "WF-C500",
+    "sourcePage": "https://www.sony.jp/headphone/products/WF-C500/",
+    "imageURL": "https://www.sony.jp/products/picture/WF-C500_G_01.jpg",
+    "bytes": 54175,
+    "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=53654&flag=1",
+    "resource": "Artwork/WF-C500-Product.jpg",
+    "sha256": "f312fd0ce1c3dbbea8b5fb58960847201783e4decb13a7d070dbc5369b4e9a96",
+    "dimensions": [
+      626,
+      470
+    ],
+    "hasTransparency": false,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "single color product",
+    "caseReferenceURL": "https://www.sony.jp/products/picture/WF-C500_G_03.jpg"
+  },
+  {
+    "model": "WF-C510",
+    "sourcePage": "https://www.sony.jp/headphone/products/WF-C510/",
+    "imageURL": "https://www.sony.jp/products/picture/WF-C510_L_01.jpg",
+    "bytes": 46474,
+    "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=55489&flag=1",
+    "resource": "Artwork/WF-C510-Product.jpg",
+    "sha256": "b014d2f39c1c026e6a99069b773e6955ef8d73db76836efe12ffbdc3f92f7152",
+    "dimensions": [
+      626,
+      470
+    ],
+    "hasTransparency": false,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "single color product",
+    "caseReferenceURL": "https://www.sony.jp/products/picture/WF-C510_L_05.jpg"
+  },
+  {
+    "model": "WF-C700N",
+    "sourcePage": "https://www.sony.jp/headphone/products/WF-C700N/",
+    "imageURL": "https://www.sony.jp/products/picture/WF-C700_V_01.jpg",
+    "bytes": 99352,
+    "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=54751&flag=1",
+    "resource": "Artwork/WF-C700N-Product.jpg",
+    "sha256": "f0001dff99986d3560e921d253dbe22e58f66a3d36dcee532d9734d6a93dbb50",
+    "dimensions": [
+      626,
+      470
+    ],
+    "hasTransparency": false,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "single color product",
+    "caseReferenceURL": "https://www.sony.jp/products/picture/WF-C700_V_04.jpg"
+  },
+  {
+    "model": "WF-C710N",
+    "sourcePage": "https://www.sony.jp/headphone/products/WF-C710N/",
+    "imageURL": "https://www.sony.jp/products/picture/WF-C710N_W_01.jpg",
+    "bytes": 45282,
+    "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=55861&flag=1",
+    "resource": "Artwork/WF-C710N-Product.jpg",
+    "sha256": "852d360e75a7190f2d41ccabd965c03ff7e49b0b9faca21f732b211893ba3074",
+    "dimensions": [
+      626,
+      470
+    ],
+    "hasTransparency": false,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "single color product",
+    "caseReferenceURL": "https://www.sony.jp/products/picture/WF-C710N_W_05.jpg"
+  },
+  {
+    "model": "WH-CH520",
+    "sourcePage": "https://www.sony.jp/headphone/products/WH-CH520/",
+    "imageURL": "https://www.sony.jp/products/picture/WH-CH520_B_01.jpg",
+    "bytes": 47544,
+    "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=54551&flag=1",
+    "resource": "Artwork/WH-CH520-Product.jpg",
+    "sha256": "42d2eeda54b50e14a70680d6a32d2f8748c27f9de8d90e6e3f1c955fb7588cf5",
+    "dimensions": [
+      626,
+      470
+    ],
+    "hasTransparency": false,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "single color product"
+  },
+  {
+    "model": "WH-CH530",
+    "sourcePage": "https://www.sony.jp/headphone/products/WH-CH530/",
+    "imageURL": "https://sony.scene7.com/is/image/sonyglobalsolutions/WH-CH530_B_01?fmt=png-alpha&wid=800",
+    "bytes": 124667,
+    "resource": "Artwork/WH-CH530-Product.png",
+    "sha256": "d54a153a9a0ac42002e5344525c49957ee8ba55c0cd65f7227e060609536bf4c",
+    "dimensions": [
+      800,
+      470
+    ],
+    "hasTransparency": true,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "single color product"
+  },
+  {
+    "model": "WH-CH700N",
+    "sourcePage": "https://www.sony.jp/headphone/products/WH-CH700N/",
+    "imageURL": "https://www.sony.jp/products/picture/WH-CH700N_B_01.jpg",
+    "bytes": 32280,
+    "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=50880&flag=1",
+    "resource": "Artwork/WH-CH700N-Product.jpg",
+    "sha256": "eb7d1a4766ed7bac2d8b32f9bfee8d411726469f40859b8c74e65e19e36df729",
+    "dimensions": [
+      626,
+      470
+    ],
+    "hasTransparency": false,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "single color product"
+  },
+  {
+    "model": "WH-CH720N",
+    "sourcePage": "https://www.sony.jp/headphone/products/WH-CH720N/",
+    "imageURL": "https://www.sony.jp/products/picture/WH-CH720N_B_01.jpg",
+    "bytes": 54991,
+    "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=54556&flag=1",
+    "resource": "Artwork/WH-CH720N-Product.jpg",
+    "sha256": "c248cc2ff1445ecc05ece2a8997f1dbdcd4de24bc64ce947221640d5a97bb857",
+    "dimensions": [
+      626,
+      470
+    ],
+    "hasTransparency": false,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "single color product"
+  },
+  {
+    "model": "WH-CH730N",
+    "sourcePage": "https://www.sony.jp/headphone/products/WH-CH730N/",
+    "imageURL": "https://sony.scene7.com/is/image/sonyglobalsolutions/WH-CH730N_B_01?fmt=png-alpha&wid=800",
+    "bytes": 134757,
+    "resource": "Artwork/WH-CH730N-Product.png",
+    "sha256": "8378b52f35ceeeba66cb5140ebacc71d390908d763667202ea275d3c4540133f",
+    "dimensions": [
+      800,
+      470
+    ],
+    "hasTransparency": true,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "single color product"
+  },
+  {
+    "model": "WF-H800",
+    "sourcePage": "https://www.sony.jp/headphone/products/WF-H800/",
+    "imageURL": "https://www.sony.jp/products/picture/WF-H800_R_01.jpg",
+    "bytes": 65252,
+    "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=52241&flag=1",
+    "resource": "Artwork/WF-H800-Product.jpg",
+    "sha256": "4ab27ea77eac18183df1dd18375cda9925dcf8d34348880b14665e064ea8fd29",
+    "dimensions": [
+      626,
+      470
+    ],
+    "hasTransparency": false,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "single color product",
+    "caseReferenceURL": "https://www.sony.jp/products/picture/WF-H800_R_05.jpg"
+  },
+  {
+    "model": "WH-H800",
+    "sourcePage": "https://www.sony.jp/headphone/products/WH-H800/",
+    "imageURL": "https://www.sony.jp/products/picture/WH-H800_B.jpg",
+    "bytes": 25992,
+    "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=50407&flag=1",
+    "resource": "Artwork/WH-H800-Product.jpg",
+    "sha256": "dd3f800db532d4d715c8414fdb8c671cc64215cfde4b6aa1d27341788cefb534",
+    "dimensions": [
+      626,
+      470
+    ],
+    "hasTransparency": false,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "single color product"
+  },
+  {
+    "model": "WH-H810",
+    "sourcePage": "https://www.sony.jp/headphone/products/WH-H810/",
+    "imageURL": "https://www.sony.jp/products/picture/WH-H810.jpg",
+    "bytes": 110642,
+    "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=52247&flag=1",
+    "resource": "Artwork/WH-H810-Product.jpg",
+    "sha256": "0abce0b762e44c31910ca103438165db710ed05142b21fa0c3c78668b58a6e44",
+    "dimensions": [
+      626,
+      470
+    ],
+    "hasTransparency": false,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "multiple color variants, whole-device views"
+  },
+  {
+    "model": "WH-H900N",
+    "sourcePage": "https://www.sony.jp/headphone/products/WH-H900N/",
+    "imageURL": "https://www.sony.jp/products/picture/WH-H900N_B.jpg",
+    "bytes": 26269,
+    "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=50413&flag=1",
+    "resource": "Artwork/WH-H900N-Product.jpg",
+    "sha256": "7b134d5a27f4efe21b6790afa15f68b1fbf5f61fe801712fb9a6d807ad315d71",
+    "dimensions": [
+      626,
+      470
+    ],
+    "hasTransparency": false,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "single color product"
+  },
+  {
+    "model": "WH-H910N",
+    "sourcePage": "https://www.sony.jp/headphone/products/WH-H910N/",
+    "imageURL": "https://www.sony.jp/products/picture/WH-H910N.jpg",
+    "bytes": 92882,
+    "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=52253&flag=1",
+    "resource": "Artwork/WH-H910N-Product.jpg",
+    "sha256": "89aff9dcc65177a281d3076c97a562012d45cab60c069b9dc7bbc4945b05045f",
+    "dimensions": [
+      626,
+      470
+    ],
+    "hasTransparency": false,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "multiple color variants, whole-device views"
+  },
+  {
+    "model": "WF-SP700N",
+    "sourcePage": "https://www.sony.jp/headphone/products/WF-SP700N/",
+    "imageURL": "https://www.sony.jp/products/picture/WF-SP700N_W_01.jpg",
+    "bytes": 28558,
+    "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=50898&flag=1",
+    "resource": "Artwork/WF-SP700N-Product.jpg",
+    "sha256": "4f044fe3c33c9d429737ab86e86592fd047ad5d55bf8398e45571fc66aca4a42",
+    "dimensions": [
+      626,
+      470
+    ],
+    "hasTransparency": false,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "single color product",
+    "caseReferenceURL": "https://www.sony.jp/products/picture/WF-SP700N_W_03.jpg"
+  },
+  {
+    "model": "WF-SP800N",
+    "sourcePage": "https://www.sony.jp/headphone/products/WF-SP800N/",
+    "imageURL": "https://www.sony.jp/products/picture/WF-SP800N_B_01.jpg",
+    "bytes": 51844,
+    "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=52566&flag=1",
+    "resource": "Artwork/WF-SP800N-Product.jpg",
+    "sha256": "064641d416d56b239b4e28dff8e8449b0df14583dc3361837c52413754ef144a",
+    "dimensions": [
+      626,
+      470
+    ],
+    "hasTransparency": false,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "single color product",
+    "caseReferenceURL": "https://www.sony.jp/products/picture/WF-SP800N_B_05.jpg"
+  },
+  {
+    "model": "WF-SP900",
+    "sourcePage": "https://www.sony.jp/headphone/products/WF-SP900/",
+    "imageURL": "https://www.sony.jp/products/picture/WF-SP900_B_01.jpg",
+    "bytes": 45768,
+    "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=51453&flag=1",
+    "resource": "Artwork/WF-SP900-Product.jpg",
+    "sha256": "a757e97a93053ae67a98ddac54715f144b52f96c516b1fcaf71e2021a9a126e2",
+    "dimensions": [
+      626,
+      470
+    ],
+    "hasTransparency": false,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "single color product",
+    "caseReferenceURL": "https://www.sony.jp/products/picture/WF-SP900_B_05.jpg"
+  },
+  {
+    "model": "WH-XB700",
+    "sourcePage": "https://www.sony.jp/headphone/products/WH-XB700/",
+    "imageURL": "https://www.sony.jp/products/picture/WH-XB700_B_01.jpg",
+    "bytes": 41318,
+    "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=52175&flag=1",
+    "resource": "Artwork/WH-XB700-Product.jpg",
+    "sha256": "edfb1b98783d24a33b4ec24405709a12043f69bfc2719cd6d89a2193cf68fca7",
+    "dimensions": [
+      626,
+      470
+    ],
+    "hasTransparency": false,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "single color product"
+  },
+  {
+    "model": "WH-XB900N",
+    "sourcePage": "https://www.sony.jp/headphone/products/WH-XB900N/",
+    "imageURL": "https://www.sony.jp/products/picture/WH-XB900N_B_01.jpg",
+    "bytes": 42291,
+    "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=52178&flag=1",
+    "resource": "Artwork/WH-XB900N-Product.jpg",
+    "sha256": "aaa5df81b1e67b91663189eed708460453707837c2d8052fda18fed3be7c3032",
+    "dimensions": [
+      626,
+      470
+    ],
+    "hasTransparency": false,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "single color product"
+  },
+  {
+    "model": "WH-XB910N",
+    "sourcePage": "https://www.sony.jp/headphone/products/WH-XB910N/",
+    "imageURL": "https://www.sony.jp/products/picture/WH-XB910N_B_01.jpg",
+    "bytes": 110196,
+    "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=53651&flag=1",
+    "resource": "Artwork/WH-XB910N-Product.jpg",
+    "sha256": "79f3650d3a88ff15861402756a32c8f71d3575078918f485e6eee6f254f0a313",
+    "dimensions": [
+      626,
+      470
+    ],
+    "hasTransparency": false,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "single color product"
+  },
+  {
+    "model": "WH-ULT900N",
+    "sourcePage": "https://www.sony.jp/headphone/products/ULT_WEAR/",
+    "imageURL": "https://www.sony.jp/products/picture/ULTWEAR_B_01.jpg",
+    "bytes": 40358,
+    "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=55279&flag=1",
+    "resource": "Artwork/WH-ULT900N-Product.jpg",
+    "sha256": "8612559d9839b24de853475dc484d6a03f94591db0fd02ba1369a82689374a9b",
+    "dimensions": [
+      626,
+      470
+    ],
+    "hasTransparency": false,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "single color product"
+  },
+  {
+    "model": "WF-G700N",
+    "sourcePage": "https://www.sony.jp/inzone/products/INZONE_Buds/",
+    "imageURL": "https://www.sony.jp/products/picture/INZONE_Buds.jpg",
+    "bytes": 41334,
+    "resource": "Artwork/WF-G700N-Product.jpg",
+    "sha256": "d67ac1b213706927d1fc9d3ee95e3aba39464aa0f3e57b4c7bd8b30aef0a8286",
+    "dimensions": [
+      626,
+      470
+    ],
+    "hasTransparency": false,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "single color product"
+  },
+  {
+    "model": "WH-G910N",
+    "sourcePage": "https://www.sony.jp/inzone/products/INZONE_H9II/",
+    "imageURL": "https://sony.scene7.com/is/image/sonyglobalsolutions/INZONE_H9II_B_01?fmt=png-alpha&wid=800",
+    "bytes": 134761,
+    "resource": "Artwork/WH-G910N-Product.png",
+    "sha256": "eaadfd5f41b57e2774024baedcdd64a6bbf43004131af32d176857d676d11c7f",
+    "dimensions": [
+      800,
+      470
+    ],
+    "hasTransparency": true,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "single color product"
+  }
+]

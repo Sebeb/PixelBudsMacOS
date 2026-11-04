@@ -36,6 +36,48 @@ final class NeutralPresentationTests: XCTestCase {
         XCTAssertFalse(live.bothInCase)
         XCTAssertTrue(presentation.components[0].image.isValid)
     }
+    func testProviderNoiseChoicesRetainIdentityLabelsSelectionAndVisibleGlyphs() throws {
+        let descriptors: [NoiseModeDescriptor] = [
+            .init(id: "off", name: "Off", category: "off"),
+            .init(id: "noiseCancelling", name: "Noise cancelling", category: "cancellation"),
+            .init(id: "windNoiseReduction", name: "Wind noise reduction", category: "cancellation"),
+            .init(id: "ambient", name: "Ambient sound", category: "transparency")]
+        var value = headset()
+        value.profile.features[0].noiseModes = descriptors
+        for descriptor in descriptors {
+            value.features[0].value = .choice(descriptor.id)
+            // Retained presentation uses the same reported choice and profile as live state.
+            let retained = BudsDisplayState(neutral: value, deviceID: "fixture", deviceName: "Headset",
+                model: PresentationModel(profile: value.profile))
+            let selected = try XCTUnwrap(retained.anc)
+            var live = BudsViewModel.BudsSnapshot(updatedAt: Date(), leftBattery: 80, leftCharging: false,
+                rightBattery: 0, rightCharging: false, caseBattery: 0, caseChargingKnown: false, caseCharging: false,
+                leftInCase: false, rightInCase: false, anc: selected,
+                deviceName: "Headset", supportsAdaptiveAnc: false)
+            live.neutral = value
+            let presentation = PopupPresentation(snapshot: live, retained: retained, connection: .connected)
+            XCTAssertEqual(Set(presentation.modes.map(\.id)).count, 4)
+            XCTAssertEqual(presentation.modes.map(\.name), descriptors.map(\.name))
+            XCTAssertEqual(presentation.selectedAnc?.id, descriptor.id)
+            XCTAssertEqual(presentation.modes.filter { $0 == presentation.selectedAnc }.count, 1)
+            let glyph = try XCTUnwrap(NoiseControlIcon.image(for: selected))
+            XCTAssertTrue(glyph.isTemplate)
+            XCTAssertEqual(glyph.size, NSSize(width: 18, height: 18))
+            let status = StatusDisplay.image(components: [], mode: .hidden,
+                noiseState: selected, showNoiseIcon: true, showDeviceIcons: false)
+            XCTAssertEqual(status.size.width, StatusDisplay.noiseWidth)
+            let bitmap = NSBitmapImageRep(cgImage: try XCTUnwrap(status.cgImage(forProposedRect: nil, context: nil, hints: nil)))
+            XCTAssertTrue((0..<bitmap.pixelsWide).contains { x in
+                (0..<bitmap.pixelsHigh).contains { bitmap.colorAt(x: x, y: $0)!.alphaComponent > 0.5 }
+            }, descriptor.name)
+            let pending = descriptors.first { $0.id != descriptor.id }!
+            let pendingMode = NoiseMode(id: pending.id, name: pending.name, category: pending.category)
+            let queued = PopupPresentation(snapshot: live, retained: retained, connection: .connected, pendingAnc: pendingMode)
+            XCTAssertEqual(queued.selectedAnc, pendingMode)
+            XCTAssertEqual(live.anc, selected, "A pending choice must not replace the device report")
+        }
+    }
+
     func testFindUsesProviderComponentIDsAndUnknownStateDoesNotClaimRinging() {
         var value = headset()
         value.profile.components = [.init(id: "a", role: .headset, name: "Speaker"), .init(id: "b", role: .other, name: "Speaker")]

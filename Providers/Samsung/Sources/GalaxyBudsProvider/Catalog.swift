@@ -7,7 +7,7 @@ import GalaxyBudsProtocol
 public enum Catalog {
     public static let extensionID = "com.kshmlg.extension.galaxy-buds"
     public static let publisherID = "com.kshmlg"
-    public static let version = ExtensionVersion(0, 1, 0)
+    public static let version = ExtensionVersion(0, 1, 1)
     public static let executable = "GalaxyBudsExtension"
     public static let ambientLevelFeature = extensionID + ".ambientLevel"
 
@@ -75,16 +75,33 @@ public enum Catalog {
         ArtworkReference(path: "Artwork/\(file)", isTemplate: true, accessibilityLabel: label)
     }
 
-    static func components(caseBattery: Bool) -> [ComponentDescriptor] {
+    static func artworkStem(_ model: GalaxyModel) -> String? {
+        switch model {
+        case .buds: "Buds"
+        case .budsPlus: "BudsPlus"
+        case .budsLive: "BudsLive"
+        case .budsPro: "BudsPro"
+        case .buds2: "Buds2"
+        case .buds2Pro: "Buds2Pro"
+        case .buds3: "Buds3"
+        case .buds3Pro: "Buds3Pro"
+        case .buds4: "Buds4"
+        case .buds4Pro: "Buds4Pro"
+        case .budsFE, .budsCore, .buds3FE: nil
+        }
+    }
+
+    static func components(caseBattery: Bool, artworkStem: String? = nil) -> [ComponentDescriptor] {
+        let stem = artworkStem ?? "Placeholder"
+        // Manufacturer galleries supply pairs or complete products. The profile image
+        // is shown once; component rows use their own monochrome status silhouettes.
         var list: [ComponentDescriptor] = [
-            .init(id: "left", role: .left, name: "Left", menuBarArtwork: art("Placeholder-Left.svg", "Left earbud"),
-                  popupArtwork: art("Placeholder-Left.svg", "Left earbud")),
-            .init(id: "right", role: .right, name: "Right", menuBarArtwork: art("Placeholder-Right.svg", "Right earbud"),
-                  popupArtwork: art("Placeholder-Right.svg", "Right earbud")),
+            .init(id: "left", role: .left, name: "Left", menuBarArtwork: art("\(stem)-Left.svg", "Left earbud")),
+            .init(id: "right", role: .right, name: "Right", menuBarArtwork: art("\(stem)-Right.svg", "Right earbud")),
         ]
         if caseBattery {
-            list.append(.init(id: "case", role: .caseUnit, name: "Case", menuBarArtwork: art("Placeholder-Case.svg", "Charging case"),
-                              popupArtwork: art("Placeholder-Case.svg", "Charging case")))
+            list.append(.init(id: "case", role: .caseUnit, name: "Case",
+                              menuBarArtwork: art("\(stem)-Case.svg", "Charging case")))
         }
         return list
     }
@@ -95,7 +112,7 @@ public enum Catalog {
         guard capabilities.writable else { return [] }
         var list: [FeatureDescriptor] = []
         let off = NoiseModeDescriptor(id: "off", name: "Off", category: "off")
-        let anc = NoiseModeDescriptor(id: "noiseCancelling", name: "Noise cancelling", category: "noiseCancelling")
+        let anc = NoiseModeDescriptor(id: "noiseCancelling", name: "Noise cancelling", category: "cancellation")
         let ambient = NoiseModeDescriptor(id: "ambient", name: "Ambient sound", category: "transparency")
         let modes: [NoiseModeDescriptor]
         switch capabilities.noiseControl {
@@ -152,11 +169,13 @@ public enum Catalog {
     /// The catalog shows the newest-revision feature set; a session re-resolves it against
     /// the revision the buds actually report.
     public static func profile(_ model: GalaxyModel, revision: Int = .max) -> ModelProfile {
-        ModelProfile(id: profileID(model), manufacturer: "Samsung", name: name(model), verification: .untested,
-                     components: components(caseBattery: model != .buds),
+        let stem = artworkStem(model)
+        return ModelProfile(id: profileID(model), manufacturer: "Samsung", name: name(model), verification: .untested,
+                     components: components(caseBattery: model != .buds, artworkStem: stem),
                      features: features(for: Capabilities(model: model, revision: revision)),
-                     menuBarArtwork: art("Placeholder-Left.svg", name(model)),
-                     popupArtwork: art("Placeholder-Case.svg", name(model)))
+                     menuBarArtwork: art("\(stem ?? "Placeholder")-Left.svg", name(model)),
+                     popupArtwork: stem.map { ArtworkReference(path: "Artwork/\($0)-Product.png",
+                                                               accessibilityLabel: name(model)) })
     }
 
     public static func familyProfile(id: String) -> ModelProfile {
