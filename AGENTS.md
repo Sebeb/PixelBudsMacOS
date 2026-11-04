@@ -96,6 +96,11 @@ bands and supported choices instead of assuming Google's five-band EQ.
 
 ## Lifecycle constraints
 
+- Check Bluetooth authorization before any IOBluetooth inventory, notification
+  registration or native broker open. Request permission asynchronously through
+  the host access controller; do not let an unanswered consent prompt block the
+  main thread. Keep extension management usable without Bluetooth permission.
+
 - Selection choice tokens are distinct from session generations. A/B/A device
   switches must reject the first A session's late completions.
 - Await serialized teardown before replacement channels open.

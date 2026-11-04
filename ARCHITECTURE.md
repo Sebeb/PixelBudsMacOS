@@ -75,6 +75,16 @@ Bluetooth name and local appearance preference.
 
 ## Connection and command lifecycle
 
+Bluetooth authorization is a host prerequisite, separate from device connection
+state. Preflight CoreBluetooth authorization before touching IOBluetooth.
+An explicit Allow action uses an asynchronous central-manager callback without
+scanning or connecting. Inventory, notification registration and native broker
+opens remain gated until access is allowed. Permission changes pause/restart
+monitoring without discarding the saved device choice. Extension installation
+and catalog browsing do not depend on permission. This avoids blocking the main
+thread inside IOBluetooth while macOS waits for a consent prompt, observed during
+ad-hoc build validation.
+
 The host retains selection, passive monitoring, reconnect backoff and serialized
 teardown. Selection choice tokens and connection generations are different
 identities, including for an A/B/A switch. Every completion must still belong to

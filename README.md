@@ -52,7 +52,9 @@ A device's existing native assistant assignment is a separate setting.
 
 Background monitoring uses devices already connected to this Mac. The popup's
 Connect button explicitly requests a connection. Pairing itself remains in
-System Settings. macOS may request Bluetooth access for the host application.
+System Settings. Use Allow Bluetooth to request access for the host application.
+Extension management and the device catalog remain usable before access is
+granted. Re-signing an ad-hoc development build can require fresh permission.
 
 ## Build and test
 
