@@ -47,6 +47,7 @@ final class GoogleRegressionTests: XCTestCase {
         let newWork = HydrationWork()
         let new = GoogleHydration { await newWork.run() }
         await new.request()
+        for _ in 0..<100 where await newWork.count == 0 { try await Task.sleep(for: .milliseconds(1)) }
         await oldWork.release()
         await stopping.value
         let newCount = await newWork.count
