@@ -25,7 +25,8 @@ final class PopupPresentationTests: XCTestCase {
         for nativeConnected in [false, true] {
             let value = PopupPresentation(snapshot: nil, retained: history(), connection: .connecting,
                                           nativeConnected: nativeConnected)
-            XCTAssertEqual(value.statusLabel, nativeConnected ? "Syncing…" : "Connecting…")
+            XCTAssertEqual(value.statusLabel, nativeConnected ? "Updating" : "Connecting…")
+            XCTAssertEqual(value.updating, nativeConnected)
             XCTAssertEqual(value.components.map(\.percent), [12, 80, 70])
             XCTAssertTrue(value.components.allSatisfy {
                 $0.status == (nativeConnected ? .updating : .disconnected) && !$0.available
@@ -40,7 +41,8 @@ final class PopupPresentationTests: XCTestCase {
         for state: BudsViewModel.ConnectionState in [.idle, .connecting, .error("Control unavailable")] {
             let presentation = PopupPresentation(snapshot: nil, retained: history(), connection: state,
                                                  nativeConnected: true)
-            XCTAssertEqual(presentation.statusLabel, "Syncing…")
+            XCTAssertEqual(presentation.statusLabel, "Updating")
+            XCTAssertTrue(presentation.updating)
             XCTAssertTrue(presentation.components.allSatisfy { $0.status == .updating })
             XCTAssertFalse(presentation.connected)
             XCTAssertFalse(presentation.ancEnabled)
@@ -316,6 +318,7 @@ final class PopupPresentationTests: XCTestCase {
         var fixtures: [(String, PopupPresentation)] = [
             ("ringing", PopupPresentation(snapshot: ringing, retained: nil, connection: .connected)),
             ("ring-ready", PopupPresentation(snapshot: ready, retained: nil, connection: .connected)),
+            ("updating", PopupPresentation(snapshot: nil, retained: history(), connection: .connecting, nativeConnected: true)),
             ("disconnected", PopupPresentation(snapshot: nil, retained: history(), connection: .idle)),
             ("charging", PopupPresentation(snapshot: snapshot(), retained: history(), connection: .connected)),
             ("one-unknown", PopupPresentation(snapshot: partial, retained: nil, connection: .connected)),

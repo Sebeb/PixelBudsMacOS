@@ -98,7 +98,8 @@ struct PopupContentView: View {
                                         .frame(maxWidth: .infinity, alignment: .leading)
                                         ConnectionPill(label: device.id == selectedDeviceID ? presentation.statusLabel :
                                             (device.connected ? "Connected" : "Disconnected"),
-                                            connected: device.id == selectedDeviceID ? presentation.connected : device.connected)
+                                            connected: device.id == selectedDeviceID ? presentation.connected : device.connected,
+                                            updating: device.id == selectedDeviceID && presentation.updating)
                                         Image(systemName: "checkmark").font(.caption.weight(.semibold))
                                             .opacity(device.id == selectedDeviceID ? 1 : 0)
                                     }
@@ -111,7 +112,8 @@ struct PopupContentView: View {
                         }
                         .padding(6).frame(width: 390)
                     }
-                    ConnectionPill(label: presentation.statusLabel, connected: presentation.connected, codec: presentation.codec)
+                    ConnectionPill(label: presentation.statusLabel, connected: presentation.connected,
+                                   updating: presentation.updating)
                 }
                 ConnectControl(action: connect)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { connectSlotHeight = $0 }
@@ -225,18 +227,37 @@ struct PopupContentView: View {
 struct ConnectionPill: View {
     let label: String
     let connected: Bool
-    var codec: String? = nil
+    var updating = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private let height: CGFloat = 26
+    private let inset: CGFloat = 6
 
     var body: some View {
         HStack(spacing: 7) {
-            VStack(alignment: .trailing, spacing: 2) {
-                Text(label)
-                if let codec { Text(codec).font(.caption2).foregroundStyle(.secondary) }
+            Text(label)
+                .lineLimit(1)
+                .fixedSize()
+            Group {
+                if updating {
+                    TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion)) { context in
+                        let phase = context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1) * 360
+                        Circle()
+                            .strokeBorder(AngularGradient(colors: [.green.opacity(0), .green], center: .center),
+                                          lineWidth: 2)
+                            .rotationEffect(.degrees(reduceMotion ? 0 : phase))
+                    }
+                } else {
+                    Circle().fill(connected ? Color.green : Color.secondary)
+                }
             }
-            Circle().fill(connected ? Color.green : Color.secondary).frame(width: 6, height: 6)
+            // Concentric circles keep the same inset around the capsule's end.
+            .frame(width: height - 2 * inset, height: height - 2 * inset)
+            .accessibilityHidden(true)
         }
         .font(.caption)
-        .padding(.horizontal, 10).padding(.vertical, 7)
+        .padding(.horizontal, inset)
+        .frame(height: height)
         .background(.primary.opacity(0.05), in: Capsule())
     }
 }

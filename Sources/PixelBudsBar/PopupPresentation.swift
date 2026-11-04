@@ -53,11 +53,12 @@ struct PopupPresentation {
     var codec: String? { live?.activeCodec }
     var canRing: Bool { live?.canRingBuds == true }
     var isRinging: Bool { canRing && (live?.ringingComponents ?? 0) != 0 }
+    var updating: Bool { nativeConnected && !connected }
     var statusLabel: String {
-        if nativeConnected && !connected { return "Syncing…" }
+        if updating { return "Updating" }
         switch connection {
         case .idle: return "Disconnected"
-        case .connecting: return nativeConnected ? "Syncing…" : "Connecting…"
+        case .connecting: return "Connecting…"
         case .connected: return connected ? "Connected" : "Disconnected"
         case .error: return "Error"
         }
