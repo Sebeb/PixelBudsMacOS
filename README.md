@@ -83,6 +83,16 @@ approved Developer ID identities, notarization and release validation. A local
 developer trust policy must remain explicit and limited to configured package
 roots.
 
+Ad-hoc app builds explicitly record development mode and the local
+`build/Extensions` directory in the generated Info.plist. They use
+`ManufacturerExtensions-Development` under the application's Application Support
+namespace. Signed release builds omit those development keys, derive seed trust
+from the signing team, and use a separate `ManufacturerExtensions` store.
+Distributors may supply `PROVIDER_TRUST_CONFIG` as a plist containing
+`ManufacturerPublisherTeams` and `ManufacturerExtensionPublishers` dictionaries
+to approve additional publishers before signing the host. No release identities
+or publisher keys are supplied by the repository.
+
 ## Extension distribution
 
 Import a compatible manufacturer `.app` package from Extensions settings.

@@ -357,6 +357,8 @@ struct RingControl: View {
                     ForEach(targets, id: \.id) { target in
                         Button("Ring " + target.name) { find([target.id], true) }
                     }
+                    Divider()
+                    Button("Stop ringing") { find(targets.map(\.id), false) }
                 } label: { Image(systemName: "bell") }
                 .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
                 .accessibilityLabel("Find").help("Find")

@@ -440,9 +440,17 @@ final class BudsViewModel: ObservableObject {
             let ids = findIDs(command == .ringLeft ? .left : command == .ringRight ? .right : .both)
             _ = try await dispatch(.find(componentIDs: ids, active: command != .stopRinging), deadline: deadline)
         } else {
-            let mode = command == .noiseCancellation ? "cancellation" : command == .transparency ? "transparency" : command == .adaptive ? "adaptive" : "off"
+            guard let profile = snapshot?.neutral?.profile,
+                  let mode = Self.noiseModeID(for: command, profile: profile) else {
+                throw ProviderCommandError(description: "This noise-control mode is unavailable for the selected device.")
+            }
             _ = try await dispatch(.set(featureID: CommonFeature.noiseControl, value: .choice(mode)), deadline: deadline)
         }
+    }
+    static func noiseModeID(for command: RaycastCommand, profile: ModelProfile) -> String? {
+        guard !command.isRing else { return nil }
+        let category = command == .noiseCancellation ? "cancellation" : command == .transparency ? "transparency" : command == .adaptive ? "adaptive" : "off"
+        return profile.features.first { $0.id == CommonFeature.noiseControl }?.noiseModes.first { $0.category == category }?.id
     }
     func clearWriteError() { lastWriteError = nil }
     static func friendlyWriteError(label: String, error: Error) -> String { "Could not set \(label): \(error)" }

@@ -15,7 +15,8 @@ struct PopupComponent: Identifiable {
     let percent: Int32?
     let status: BudsDisplayState.ComponentStatus
     let assetName: String
-    var id: String { kind.rawValue }
+    var componentID: String? = nil
+    var id: String { componentID ?? kind.rawValue }
     var available: Bool { status != .disconnected && status != .updating }
     var batteryLabel: String { percent.map { "\($0)%" } ?? "\u{2014}" }
 
@@ -23,6 +24,11 @@ struct PopupComponent: Identifiable {
         if assetName.hasPrefix("/"), let image = NSImage(contentsOfFile: assetName) { return image }
         if let url = DeviceArtwork.resourceURL(assetName, extension: "png"),
            let image = NSImage(contentsOf: url) { return image }
+        if !Kind.allCases.contains(kind) {
+            let image = NSImage(systemSymbolName: "headphones", accessibilityDescription: kind.rawValue)!
+            image.isTemplate = true
+            return image
+        }
         let url = DeviceArtwork.resourceURL("Placeholder-\(kind.pictureKind.rawValue)", extension: "svg")
             ?? DeviceArtwork.resourceURL("Placeholder-Case", extension: "svg")!
         let image = NSImage(contentsOf: url)!
@@ -62,7 +68,14 @@ struct PopupPresentation {
         return profile.components.filter { ids.contains($0.id) }.map { .init(id: $0.id, name: $0.name) }
     }
     var canRing: Bool { live?.canRingBuds == true }
-    var isRinging: Bool { canRing && (live?.ringingComponents ?? 0) != 0 }
+    var isRinging: Bool {
+        guard canRing else { return false }
+        if let neutral = live?.neutral {
+            guard case .choices(let ids) = neutral.features.first(where: { $0.id == CommonFeature.find })?.value else { return false }
+            return !ids.isEmpty
+        }
+        return (live?.ringingComponents ?? 0) != 0
+    }
     var updating: Bool { nativeConnected && !connected }
     var statusLabel: String {
         if updating { return "Updating" }
@@ -105,7 +118,7 @@ struct PopupPresentation {
                     status: updating ? .updating : BudsDisplayState.status(connected: connected,
                         batteryKnown: state?.batteryPercent != nil, charging: state?.charging == true,
                         inCase: state?.placement == .docked, inEar: state?.wearing == true),
-                    assetName: path ?? "Unknown-\(kind.rawValue)")
+                    assetName: path ?? "Unknown-\(kind.rawValue)", componentID: descriptor.id)
             }
         }
         return PopupComponent.Kind.allCases.map { kind in

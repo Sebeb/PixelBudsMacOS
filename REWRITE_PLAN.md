@@ -1,6 +1,22 @@
 # Manufacturer extension rewrite plan
 
-Status: Proposed architecture and implementation sequence. No rewrite has started.
+Status: Implemented in an isolated integration workspace. Review repairs and final native validation are underway; release and physical-device verification gates remain open.
+
+## Implementation checkpoint
+
+The neutral domain, process SDK, broker, installer, rollback/recovery, Google
+migration, shared feature editors, provider management and developer catalog are
+implemented. Samsung and Sony have independent executable packages tested with
+simulated broker traffic. Their profiles remain untested on physical hardware.
+Assistant functionality remains pseudocode and unavailable placeholder UI only.
+
+The usable distribution path is local package import. Catalog authentication,
+replay protection and checksum APIs exist, but a public feed, download service,
+publisher key operations and independent release pipelines are not configured.
+Developer builds use an explicit restricted trust policy and a separate store.
+Developer ID signing, notarization, clean-machine upgrades and the physical
+Google/Samsung/Sony regression matrix remain release gates. These are not
+completed merely because builds, mock protocols or native fixtures pass.
 
 ## 1. Outcome and scope
 
@@ -387,7 +403,7 @@ The rewrite is complete when the shared app has no manufacturer protocol depende
 
 ## 14. Decisions and discovery still required
 
-The plan uses these defaults: process-based trusted extensions, host-brokered transport, host-rendered native UI, direct distribution, a separately versioned Google seed, and one selected live control device. They are proposed implementation choices rather than already implemented capabilities.
+The implementation uses process-based trusted extensions, host-brokered transport, host-rendered native UI, direct distribution, a separately versioned Google seed, and one selected live control device. The remaining distribution and physical-device gates below still require their own evidence.
 
 Before P2 closes, prove the exact bundle launch, Gatekeeper/notarization, permissions, and brokered Bluetooth path on the supported OS range. Resolve any distribution constraint before building the rest of the runtime around an untested assumption.
 

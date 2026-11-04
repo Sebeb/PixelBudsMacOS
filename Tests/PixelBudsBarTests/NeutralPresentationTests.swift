@@ -36,6 +36,24 @@ final class NeutralPresentationTests: XCTestCase {
         XCTAssertFalse(live.bothInCase)
         XCTAssertTrue(presentation.components[0].image.isValid)
     }
+    func testFindUsesProviderComponentIDsAndUnknownStateDoesNotClaimRinging() {
+        var value = headset()
+        value.profile.components = [.init(id: "a", role: .headset, name: "Speaker"), .init(id: "b", role: .other, name: "Speaker")]
+        value.profile.features.append(.init(id: CommonFeature.find, name: "Find", verification: .experimental,
+            access: .writeOnly, editor: .action, componentIDs: ["a", "b"]))
+        value.features.append(.init(id: CommonFeature.find, value: .choices(["b"]), availability: .ready))
+        var live = BudsViewModel.BudsSnapshot(updatedAt: Date(), leftBattery: 0, leftCharging: false,
+            rightBattery: 0, rightCharging: false, caseBattery: 0, caseChargingKnown: false, caseCharging: false,
+            leftInCase: false, rightInCase: false, anc: .unknown, deviceName: "Fixture", supportsAdaptiveAnc: false)
+        live.neutral = value; live.canRingBuds = true
+        var presentation = PopupPresentation(snapshot: live, retained: nil, connection: .connected)
+        XCTAssertEqual(presentation.components.map(\.id), ["a", "b"])
+        XCTAssertTrue(presentation.isRinging)
+        value.features[value.features.count - 1].value = nil
+        live.neutral = value
+        presentation = PopupPresentation(snapshot: live, retained: nil, connection: .connected)
+        XCTAssertFalse(presentation.isRinging)
+    }
     func testVariableEQNativeLayoutAndOptionalFixtureRender() throws {
         let value = headset()
         let descriptor = try XCTUnwrap(value.profile.features.first { $0.id == CommonFeature.equalizer })
