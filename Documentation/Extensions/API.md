@@ -14,6 +14,8 @@ The four foundation libraries have no IOBluetooth or manufacturer-protobuf depen
 
 `DeviceOperation` supports typed setting writes, find start/stop and feature refresh. `CommandResult.status` distinguishes accepted from confirmed, rejected, timedOut, cancelled and superseded. A device byte write must not be reported as confirmed without provider-specific evidence. The host coordinator remains responsible for UI command ordering/coalescing and result ownership.
 
+`CommandResult.retryable` is an optional version-one wire field, defaulting to false when an older helper omits it. Providers can flag a temporary precondition or unavailable state without exposing protocol status numbers to the host. The hint applies only to idempotent setting retries in the same live session, subject to caller deadlines and latest-choice ownership; it does not authorize replaying Find or other action commands after failure or reconnect.
+
 ## Provider executable
 
 Implement `ManufacturerProvider.open(_:client:)`, `command(_:context:)`, and `close(_:)`. Enter with `try await ExtensionServer.run(manifest:provider:)`. Standard output belongs exclusively to IPC. The SDK parses `--extension-instance UUID`, performs a negotiated handshake, dispatches sessions/commands and returns on input EOF. Providers must stop their own tasks/channels on close, respect cancellation, and must not spawn detached daemon processes that inherit the pipes.

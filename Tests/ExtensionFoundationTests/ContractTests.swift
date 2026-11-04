@@ -4,6 +4,16 @@ import ExtensionProtocol
 import ExtensionRuntime
 
 final class ContractTests: XCTestCase {
+    func testRetryHintPreservesLegacyCommandResults() throws {
+        let legacy = Data(#"{"status":"rejected","message":"Unavailable"}"#.utf8)
+        let oldResult = try JSONDecoder().decode(CommandResult.self, from: legacy)
+        XCTAssertFalse(oldResult.retryable)
+        let transient = CommandResult(status: .rejected, message: "Try again", retryable: true)
+        let decoded = try JSONDecoder().decode(CommandResult.self, from: JSONEncoder().encode(transient))
+        XCTAssertTrue(decoded.retryable)
+        XCTAssertEqual(decoded.status, .rejected)
+        XCTAssertFalse(CommandResult(status: .confirmed).retryable)
+    }
     func testDistinctTopologyUnknownValueAndAvailabilityRoundTrip() throws {
         let profiles = [
             ModelProfile(id: "headset", manufacturer: "Fixture", name: "Headset", verification: .untested,
