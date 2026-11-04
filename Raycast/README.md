@@ -2,7 +2,8 @@
 
 Eight no-view commands use the running app's Bluetooth session: Noise Cancellation,
 Transparency, Off, Adaptive, Ring Both, Ring Left, Ring Right, and Stop Ringing.
-Adaptive reports an error on models that do not support it. Ringing is never queued
+Adaptive appears only when the currently selected paired model supports it (Pixel
+Buds Pro 2). Unknown or absent selections hide it. Ringing is never queued
 while disconnected. A successful ring response confirms the transport write, since
 GFPS does not acknowledge whether the buds actually sounded.
 
@@ -15,6 +16,24 @@ is restricted to internal builds. Install status means the import was handed to
 Raycast, not that it finished. The verified deep link is
 `raycast://extensions/raycast/developer/import-extension?context=...`, with JSON
 `path` and `showOnboarding` context fields.
+
+## Selected-device commands
+
+After installation, Pixel Buds Bar filters the compiled manifest using the selected
+paired device model, independently of transient connection snapshots. Capability
+changes are debounced and imports are serialized so rapid switches converge to the
+latest selection. The native importer updates the same extension identity; no
+private Raycast directories or preferences are written. Background imports preserve
+the frontmost application, but Raycast may display its brief import-success HUD.
+
+The app-owned installed source directory also recognizes installs from earlier
+versions. Before the first user install, selection changes do not import anything.
+An archive SHA-256 revision and capability record avoids redundant imports across
+reconnects and launches, while updating assets after an app upgrade. Reinstall
+always refreshes the archive and immediately filters the current selected model.
+The persisted record confirms that macOS accepted the import request, not that
+Raycast finished indexing it. Native import failures are logged; explicit install
+failures appear in Settings. The importer must be enabled in Raycast.
 
 ## Icons
 

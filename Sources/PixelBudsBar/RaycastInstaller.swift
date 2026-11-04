@@ -8,7 +8,14 @@ struct RaycastInstaller {
         return url.url!
     }
 
-    static func prepare(archive: URL, directory: URL) throws -> URL {
+    static func filteredManifest(_ data: Data, supportsAdaptive: Bool) throws -> Data {
+        var manifest = try JSONSerialization.jsonObject(with: data) as! [String: Any]
+        let commands = manifest["commands"] as! [[String: Any]]
+        manifest["commands"] = commands.filter { supportsAdaptive || $0["name"] as? String != "adaptive" }
+        return try JSONSerialization.data(withJSONObject: manifest, options: [.prettyPrinted, .sortedKeys])
+    }
+
+    static func prepare(archive: URL, directory: URL, supportsAdaptive: Bool = true) throws -> URL {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         // Raycast's public importer accepts compiled directories, but currently
         // restricts opening .rayext archives to its internal builds.
@@ -23,6 +30,9 @@ struct RaycastInstaller {
             let message = String(decoding: errors.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
             throw RaycastCommandError(message: "Could not unpack the Raycast extension: \(message)")
         }
+        let manifestURL = directory.appendingPathComponent("package.json")
+        let data = try filteredManifest(Data(contentsOf: manifestURL), supportsAdaptive: supportsAdaptive)
+        try data.write(to: manifestURL, options: .atomic)
         return try importURL(directory: directory)
     }
 }

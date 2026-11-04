@@ -110,7 +110,8 @@ struct SettingsView: View {
                 }
             }
             SettingsSection("Application") {
-                RaycastInstallView()
+                RaycastInstallView(supportsAdaptive: RaycastExtensionSync.supportsAdaptive(
+                    selectedID: model.selectedDeviceID, devices: model.pairedDevices))
                 Toggle(isOn: Binding(
                     get: { loginItem.state == .enabled || loginItem.state == .requiresApproval },
                     set: { loginItem.setEnabled($0) }
