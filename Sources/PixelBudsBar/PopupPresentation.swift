@@ -24,8 +24,10 @@ struct PopupComponent: Identifiable {
     var image: NSImage {
         if let url = DeviceArtwork.resourceURL(assetName, extension: "png"),
            let image = NSImage(contentsOf: url) { return image }
-        return NSImage(systemSymbolName: kind == .caseUnit ? "shippingbox" : "earbud.\(kind.pictureKind == .left ? "left" : "right")",
-                       accessibilityDescription: kind.rawValue)!
+        let url = DeviceArtwork.resourceURL("Placeholder-\(kind.pictureKind.rawValue)", extension: "svg")!
+        let image = NSImage(contentsOf: url)!
+        image.isTemplate = true
+        return image
     }
 }
 
