@@ -259,7 +259,7 @@ actor SonySession {
                 identityNote = "Unrecognized model name \(name)"
             }
         }
-        if let components = found.components { refined.components = components }
+        if let components = found.components(model: Catalog.profileModel(id: refined.id)) { refined.components = components }
         refined.features = found.features
         profile = refined
         stateChanged = true

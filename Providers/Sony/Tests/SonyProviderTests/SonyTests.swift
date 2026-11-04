@@ -82,6 +82,22 @@ final class BridgeTests: XCTestCase {
         XCTAssertEqual(discovery.noiseModes.map(\.category), ["off", "cancellation", "transparency"])
     }
 
+    func testModelArtworkDoesNotOverrideDiscoveredTopology() throws {
+        let model = try XCTUnwrap(Catalog.profileModel(id: "sony.wh-1000xm4"))
+        var discovery = Discovery(family: .v1)
+        XCTAssertNil(discovery.components(model: model))
+        discovery.batteryLeftRight = true
+        discovery.batteryCase = false
+        XCTAssertEqual(discovery.components(model: model)?.map(\.role), [.left, .right])
+        discovery.batteryCase = true
+        XCTAssertEqual(discovery.components(model: model)?.map(\.role), [.left, .right, .caseUnit])
+        discovery.batteryLeftRight = false
+        discovery.batterySingle = true
+        XCTAssertEqual(discovery.components(model: model)?.map(\.role), [.headset])
+        XCTAssertEqual(discovery.components(model: model)?.first?.menuBarArtwork,
+                       Catalog.profile(model).components.first?.menuBarArtwork)
+    }
+
     func testReportedV1NoiseModeRetainsEachCommandIdentity() {
         var noise = MDRNoiseControl()
         noise.mode = MDRNoiseMode(SonyNoiseOff)
@@ -175,6 +191,9 @@ final class HelperTests: XCTestCase {
         XCTAssertEqual(snapshot.profile.id, "sony.wh-1000xm3")
         XCTAssertEqual(snapshot.profile.verification, .untested)
         XCTAssertEqual(snapshot.components.map(\.id), ["headset"])
+        let catalogProfile = Catalog.profile(try XCTUnwrap(Catalog.profileModel(id: snapshot.profile.id)))
+        XCTAssertEqual(snapshot.profile.components.first?.menuBarArtwork, catalogProfile.components.first?.menuBarArtwork)
+        XCTAssertEqual(snapshot.profile.components.first?.popupArtwork, catalogProfile.components.first?.popupArtwork)
         XCTAssertEqual(snapshot.components.first?.batteryPercent, 100)
         XCTAssertEqual(snapshot.components.first?.firmware, "4.5.2")
         XCTAssertNotNil(snapshot.features.first { $0.id == CommonFeature.noiseControl }?.value)
