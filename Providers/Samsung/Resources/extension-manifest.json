@@ -1,0 +1,2385 @@
+{
+  "architectures" : [
+    "arm64",
+    "x86_64"
+  ],
+  "executable" : "GalaxyBudsExtension",
+  "id" : "com.kshmlg.extension.galaxy-buds",
+  "matchingRules" : [
+    {
+      "modelID" : "samsung.galaxy-buds",
+      "serviceIDs" : [
+        "00001102-0000-1000-8000-00805f9b34fd"
+      ]
+    },
+    {
+      "modelID" : "samsung.galaxy-buds.sppnew-family",
+      "serviceIDs" : [
+        "2e73a4ad-332d-41fc-90e2-16bef06523f2"
+      ]
+    }
+  ],
+  "minimumHostVersion" : {
+    "major" : 1,
+    "minor" : 0,
+    "patch" : 0
+  },
+  "minimumOSVersion" : {
+    "major" : 14,
+    "minor" : 0,
+    "patch" : 0
+  },
+  "models" : [
+    {
+      "components" : [
+        {
+          "id" : "left",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "role" : "left"
+        },
+        {
+          "id" : "right",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "role" : "right"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "samsung.galaxy-buds",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Samsung",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "Galaxy Buds",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Left.svg"
+      },
+      "name" : "Galaxy Buds",
+      "popupArtwork" : {
+        "accessibilityLabel" : "Galaxy Buds",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Case.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "left",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "role" : "left"
+        },
+        {
+          "id" : "right",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "role" : "right"
+        },
+        {
+          "id" : "case",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "role" : "caseUnit"
+        }
+      ],
+      "features" : [
+        {
+          "access" : "readWrite",
+          "choices" : [
+            {
+              "id" : "off",
+              "name" : "Off"
+            },
+            {
+              "id" : "ambient",
+              "name" : "Ambient sound"
+            }
+          ],
+          "componentIDs" : [
+
+          ],
+          "editor" : "choice",
+          "eqBands" : [
+
+          ],
+          "gestures" : [
+
+          ],
+          "id" : "common.noiseControl",
+          "name" : "Noise control",
+          "noiseModes" : [
+            {
+              "category" : "off",
+              "id" : "off",
+              "name" : "Off"
+            },
+            {
+              "category" : "transparency",
+              "id" : "ambient",
+              "name" : "Ambient sound"
+            }
+          ],
+          "requiresFeatures" : [
+
+          ],
+          "verification" : "experimental"
+        },
+        {
+          "access" : "readWrite",
+          "choices" : [
+
+          ],
+          "componentIDs" : [
+
+          ],
+          "editor" : "number",
+          "eqBands" : [
+
+          ],
+          "gestures" : [
+
+          ],
+          "id" : "com.kshmlg.extension.galaxy-buds.ambientLevel",
+          "name" : "Ambient sound level",
+          "noiseModes" : [
+
+          ],
+          "range" : {
+            "maximum" : 2,
+            "minimum" : 0,
+            "step" : 1
+          },
+          "requiresFeatures" : [
+            "common.noiseControl"
+          ],
+          "verification" : "experimental"
+        },
+        {
+          "access" : "readWrite",
+          "choices" : [
+            {
+              "id" : "off",
+              "name" : "Off"
+            },
+            {
+              "id" : "bassBoost",
+              "name" : "Bass boost"
+            },
+            {
+              "id" : "soft",
+              "name" : "Soft"
+            },
+            {
+              "id" : "dynamic",
+              "name" : "Dynamic"
+            },
+            {
+              "id" : "clear",
+              "name" : "Clear"
+            },
+            {
+              "id" : "trebleBoost",
+              "name" : "Treble boost"
+            }
+          ],
+          "componentIDs" : [
+
+          ],
+          "editor" : "equalizer",
+          "eqBands" : [
+
+          ],
+          "gestures" : [
+
+          ],
+          "id" : "common.equalizer",
+          "name" : "Equalizer",
+          "noiseModes" : [
+
+          ],
+          "requiresFeatures" : [
+
+          ],
+          "verification" : "experimental"
+        },
+        {
+          "access" : "readWrite",
+          "choices" : [
+
+          ],
+          "componentIDs" : [
+
+          ],
+          "editor" : "toggle",
+          "eqBands" : [
+
+          ],
+          "gestures" : [
+
+          ],
+          "id" : "common.touchControls",
+          "name" : "Touch controls",
+          "noiseModes" : [
+
+          ],
+          "requiresFeatures" : [
+
+          ],
+          "verification" : "experimental"
+        },
+        {
+          "access" : "writeOnly",
+          "choices" : [
+
+          ],
+          "componentIDs" : [
+            "left",
+            "right"
+          ],
+          "editor" : "action",
+          "eqBands" : [
+
+          ],
+          "gestures" : [
+
+          ],
+          "id" : "common.find",
+          "minimumSelections" : 2,
+          "name" : "Find earbuds",
+          "noiseModes" : [
+
+          ],
+          "requiresFeatures" : [
+
+          ],
+          "verification" : "experimental"
+        }
+      ],
+      "id" : "samsung.galaxy-buds-plus",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Samsung",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "Galaxy Buds+",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Left.svg"
+      },
+      "name" : "Galaxy Buds+",
+      "popupArtwork" : {
+        "accessibilityLabel" : "Galaxy Buds+",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Case.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "left",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "role" : "left"
+        },
+        {
+          "id" : "right",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "role" : "right"
+        },
+        {
+          "id" : "case",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "role" : "caseUnit"
+        }
+      ],
+      "features" : [
+        {
+          "access" : "readWrite",
+          "choices" : [
+            {
+              "id" : "off",
+              "name" : "Off"
+            },
+            {
+              "id" : "noiseCancelling",
+              "name" : "Noise cancelling"
+            }
+          ],
+          "componentIDs" : [
+
+          ],
+          "editor" : "choice",
+          "eqBands" : [
+
+          ],
+          "gestures" : [
+
+          ],
+          "id" : "common.noiseControl",
+          "name" : "Noise control",
+          "noiseModes" : [
+            {
+              "category" : "off",
+              "id" : "off",
+              "name" : "Off"
+            },
+            {
+              "category" : "noiseCancelling",
+              "id" : "noiseCancelling",
+              "name" : "Noise cancelling"
+            }
+          ],
+          "requiresFeatures" : [
+
+          ],
+          "verification" : "experimental"
+        },
+        {
+          "access" : "readWrite",
+          "choices" : [
+            {
+              "id" : "off",
+              "name" : "Off"
+            },
+            {
+              "id" : "bassBoost",
+              "name" : "Bass boost"
+            },
+            {
+              "id" : "soft",
+              "name" : "Soft"
+            },
+            {
+              "id" : "dynamic",
+              "name" : "Dynamic"
+            },
+            {
+              "id" : "clear",
+              "name" : "Clear"
+            },
+            {
+              "id" : "trebleBoost",
+              "name" : "Treble boost"
+            }
+          ],
+          "componentIDs" : [
+
+          ],
+          "editor" : "equalizer",
+          "eqBands" : [
+
+          ],
+          "gestures" : [
+
+          ],
+          "id" : "common.equalizer",
+          "name" : "Equalizer",
+          "noiseModes" : [
+
+          ],
+          "requiresFeatures" : [
+
+          ],
+          "verification" : "experimental"
+        },
+        {
+          "access" : "readWrite",
+          "choices" : [
+
+          ],
+          "componentIDs" : [
+
+          ],
+          "editor" : "toggle",
+          "eqBands" : [
+
+          ],
+          "gestures" : [
+
+          ],
+          "id" : "common.touchControls",
+          "name" : "Touch controls",
+          "noiseModes" : [
+
+          ],
+          "requiresFeatures" : [
+
+          ],
+          "verification" : "experimental"
+        },
+        {
+          "access" : "writeOnly",
+          "choices" : [
+
+          ],
+          "componentIDs" : [
+            "left",
+            "right"
+          ],
+          "editor" : "action",
+          "eqBands" : [
+
+          ],
+          "gestures" : [
+
+          ],
+          "id" : "common.find",
+          "minimumSelections" : 2,
+          "name" : "Find earbuds",
+          "noiseModes" : [
+
+          ],
+          "requiresFeatures" : [
+
+          ],
+          "verification" : "experimental"
+        }
+      ],
+      "id" : "samsung.galaxy-buds-live",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Samsung",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "Galaxy Buds Live",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Left.svg"
+      },
+      "name" : "Galaxy Buds Live",
+      "popupArtwork" : {
+        "accessibilityLabel" : "Galaxy Buds Live",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Case.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "left",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "role" : "left"
+        },
+        {
+          "id" : "right",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "role" : "right"
+        },
+        {
+          "id" : "case",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "role" : "caseUnit"
+        }
+      ],
+      "features" : [
+        {
+          "access" : "readWrite",
+          "choices" : [
+            {
+              "id" : "off",
+              "name" : "Off"
+            },
+            {
+              "id" : "noiseCancelling",
+              "name" : "Noise cancelling"
+            },
+            {
+              "id" : "ambient",
+              "name" : "Ambient sound"
+            }
+          ],
+          "componentIDs" : [
+
+          ],
+          "editor" : "choice",
+          "eqBands" : [
+
+          ],
+          "gestures" : [
+
+          ],
+          "id" : "common.noiseControl",
+          "name" : "Noise control",
+          "noiseModes" : [
+            {
+              "category" : "off",
+              "id" : "off",
+              "name" : "Off"
+            },
+            {
+              "category" : "noiseCancelling",
+              "id" : "noiseCancelling",
+              "name" : "Noise cancelling"
+            },
+            {
+              "category" : "transparency",
+              "id" : "ambient",
+              "name" : "Ambient sound"
+            }
+          ],
+          "requiresFeatures" : [
+
+          ],
+          "verification" : "experimental"
+        },
+        {
+          "access" : "readWrite",
+          "choices" : [
+
+          ],
+          "componentIDs" : [
+
+          ],
+          "editor" : "number",
+          "eqBands" : [
+
+          ],
+          "gestures" : [
+
+          ],
+          "id" : "com.kshmlg.extension.galaxy-buds.ambientLevel",
+          "name" : "Ambient sound level",
+          "noiseModes" : [
+
+          ],
+          "range" : {
+            "maximum" : 3,
+            "minimum" : 0,
+            "step" : 1
+          },
+          "requiresFeatures" : [
+            "common.noiseControl"
+          ],
+          "verification" : "experimental"
+        },
+        {
+          "access" : "readWrite",
+          "choices" : [
+            {
+              "id" : "off",
+              "name" : "Off"
+            },
+            {
+              "id" : "bassBoost",
+              "name" : "Bass boost"
+            },
+            {
+              "id" : "soft",
+              "name" : "Soft"
+            },
+            {
+              "id" : "dynamic",
+              "name" : "Dynamic"
+            },
+            {
+              "id" : "clear",
+              "name" : "Clear"
+            },
+            {
+              "id" : "trebleBoost",
+              "name" : "Treble boost"
+            }
+          ],
+          "componentIDs" : [
+
+          ],
+          "editor" : "equalizer",
+          "eqBands" : [
+
+          ],
+          "gestures" : [
+
+          ],
+          "id" : "common.equalizer",
+          "name" : "Equalizer",
+          "noiseModes" : [
+
+          ],
+          "requiresFeatures" : [
+
+          ],
+          "verification" : "experimental"
+        },
+        {
+          "access" : "readWrite",
+          "choices" : [
+
+          ],
+          "componentIDs" : [
+
+          ],
+          "editor" : "toggle",
+          "eqBands" : [
+
+          ],
+          "gestures" : [
+
+          ],
+          "id" : "common.touchControls",
+          "name" : "Touch controls",
+          "noiseModes" : [
+
+          ],
+          "requiresFeatures" : [
+
+          ],
+          "verification" : "experimental"
+        },
+        {
+          "access" : "writeOnly",
+          "choices" : [
+
+          ],
+          "componentIDs" : [
+            "left",
+            "right"
+          ],
+          "editor" : "action",
+          "eqBands" : [
+
+          ],
+          "gestures" : [
+
+          ],
+          "id" : "common.find",
+          "minimumSelections" : 2,
+          "name" : "Find earbuds",
+          "noiseModes" : [
+
+          ],
+          "requiresFeatures" : [
+
+          ],
+          "verification" : "experimental"
+        }
+      ],
+      "id" : "samsung.galaxy-buds-pro",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Samsung",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "Galaxy Buds Pro",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Left.svg"
+      },
+      "name" : "Galaxy Buds Pro",
+      "popupArtwork" : {
+        "accessibilityLabel" : "Galaxy Buds Pro",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Case.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "left",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "role" : "left"
+        },
+        {
+          "id" : "right",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "role" : "right"
+        },
+        {
+          "id" : "case",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "role" : "caseUnit"
+        }
+      ],
+      "features" : [
+        {
+          "access" : "readWrite",
+          "choices" : [
+            {
+              "id" : "off",
+              "name" : "Off"
+            },
+            {
+              "id" : "noiseCancelling",
+              "name" : "Noise cancelling"
+            },
+            {
+              "id" : "ambient",
+              "name" : "Ambient sound"
+            }
+          ],
+          "componentIDs" : [
+
+          ],
+          "editor" : "choice",
+          "eqBands" : [
+
+          ],
+          "gestures" : [
+
+          ],
+          "id" : "common.noiseControl",
+          "name" : "Noise control",
+          "noiseModes" : [
+            {
+              "category" : "off",
+              "id" : "off",
+              "name" : "Off"
+            },
+            {
+              "category" : "noiseCancelling",
+              "id" : "noiseCancelling",
+              "name" : "Noise cancelling"
+            },
+            {
+              "category" : "transparency",
+              "id" : "ambient",
+              "name" : "Ambient sound"
+            }
+          ],
+          "requiresFeatures" : [
+
+          ],
+          "verification" : "experimental"
+        },
+        {
+          "access" : "readWrite",
+          "choices" : [
+
+          ],
+          "componentIDs" : [
+
+          ],
+          "editor" : "number",
+          "eqBands" : [
+
+          ],
+          "gestures" : [
+
+          ],
+          "id" : "com.kshmlg.extension.galaxy-buds.ambientLevel",
+          "name" : "Ambient sound level",
+          "noiseModes" : [
+
+          ],
+          "range" : {
+            "maximum" : 2,
+            "minimum" : 0,
+            "step" : 1
+          },
+          "requiresFeatures" : [
+            "common.noiseControl"
+          ],
+          "verification" : "experimental"
+        },
+        {
+          "access" : "readWrite",
+          "choices" : [
+            {
+              "id" : "off",
+              "name" : "Off"
+            },
+            {
+              "id" : "bassBoost",
+              "name" : "Bass boost"
+            },
+            {
+              "id" : "soft",
+              "name" : "Soft"
+            },
+            {
+              "id" : "dynamic",
+              "name" : "Dynamic"
+            },
+            {
+              "id" : "clear",
+              "name" : "Clear"
+            },
+            {
+              "id" : "trebleBoost",
+              "name" : "Treble boost"
+            }
+          ],
+          "componentIDs" : [
+
+          ],
+          "editor" : "equalizer",
+          "eqBands" : [
+
+          ],
+          "gestures" : [
+
+          ],
+          "id" : "common.equalizer",
+          "name" : "Equalizer",
+          "noiseModes" : [
+
+          ],
+          "requiresFeatures" : [
+
+          ],
+          "verification" : "experimental"
+        },
+        {
+          "access" : "readWrite",
+          "choices" : [
+
+          ],
+          "componentIDs" : [
+
+          ],
+          "editor" : "toggle",
+          "eqBands" : [
+
+          ],
+          "gestures" : [
+
+          ],
+          "id" : "common.touchControls",
+          "name" : "Touch controls",
+          "noiseModes" : [
+
+          ],
+          "requiresFeatures" : [
+
+          ],
+          "verification" : "experimental"
+        },
+        {
+          "access" : "writeOnly",
+          "choices" : [
+
+          ],
+          "componentIDs" : [
+            "left",
+            "right"
+          ],
+          "editor" : "action",
+          "eqBands" : [
+
+          ],
+          "gestures" : [
+
+          ],
+          "id" : "common.find",
+          "minimumSelections" : 2,
+          "name" : "Find earbuds",
+          "noiseModes" : [
+
+          ],
+          "requiresFeatures" : [
+
+          ],
+          "verification" : "experimental"
+        }
+      ],
+      "id" : "samsung.galaxy-buds2",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Samsung",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "Galaxy Buds2",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Left.svg"
+      },
+      "name" : "Galaxy Buds2",
+      "popupArtwork" : {
+        "accessibilityLabel" : "Galaxy Buds2",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Case.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "left",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "role" : "left"
+        },
+        {
+          "id" : "right",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "role" : "right"
+        },
+        {
+          "id" : "case",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "role" : "caseUnit"
+        }
+      ],
+      "features" : [
+        {
+          "access" : "readWrite",
+          "choices" : [
+            {
+              "id" : "off",
+              "name" : "Off"
+            },
+            {
+              "id" : "noiseCancelling",
+              "name" : "Noise cancelling"
+            },
+            {
+              "id" : "ambient",
+              "name" : "Ambient sound"
+            }
+          ],
+          "componentIDs" : [
+
+          ],
+          "editor" : "choice",
+          "eqBands" : [
+
+          ],
+          "gestures" : [
+
+          ],
+          "id" : "common.noiseControl",
+          "name" : "Noise control",
+          "noiseModes" : [
+            {
+              "category" : "off",
+              "id" : "off",
+              "name" : "Off"
+            },
+            {
+              "category" : "noiseCancelling",
+              "id" : "noiseCancelling",
+              "name" : "Noise cancelling"
+            },
+            {
+              "category" : "transparency",
+              "id" : "ambient",
+              "name" : "Ambient sound"
+            }
+          ],
+          "requiresFeatures" : [
+
+          ],
+          "verification" : "experimental"
+        },
+        {
+          "access" : "readWrite",
+          "choices" : [
+            {
+              "id" : "off",
+              "name" : "Off"
+            },
+            {
+              "id" : "bassBoost",
+              "name" : "Bass boost"
+            },
+            {
+              "id" : "soft",
+              "name" : "Soft"
+            },
+            {
+              "id" : "dynamic",
+              "name" : "Dynamic"
+            },
+            {
+              "id" : "clear",
+              "name" : "Clear"
+            },
+            {
+              "id" : "trebleBoost",
+              "name" : "Treble boost"
+            }
+          ],
+          "componentIDs" : [
+
+          ],
+          "editor" : "equalizer",
+          "eqBands" : [
+
+          ],
+          "gestures" : [
+
+          ],
+          "id" : "common.equalizer",
+          "name" : "Equalizer",
+          "noiseModes" : [
+
+          ],
+          "requiresFeatures" : [
+
+          ],
+          "verification" : "experimental"
+        },
+        {
+          "access" : "readWrite",
+          "choices" : [
+
+          ],
+          "componentIDs" : [
+
+          ],
+          "editor" : "toggle",
+          "eqBands" : [
+
+          ],
+          "gestures" : [
+
+          ],
+          "id" : "common.touchControls",
+          "name" : "Touch controls",
+          "noiseModes" : [
+
+          ],
+          "requiresFeatures" : [
+
+          ],
+          "verification" : "experimental"
+        },
+        {
+          "access" : "writeOnly",
+          "choices" : [
+
+          ],
+          "componentIDs" : [
+            "left",
+            "right"
+          ],
+          "editor" : "action",
+          "eqBands" : [
+
+          ],
+          "gestures" : [
+
+          ],
+          "id" : "common.find",
+          "minimumSelections" : 2,
+          "name" : "Find earbuds",
+          "noiseModes" : [
+
+          ],
+          "requiresFeatures" : [
+
+          ],
+          "verification" : "experimental"
+        }
+      ],
+      "id" : "samsung.galaxy-buds2-pro",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Samsung",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "Galaxy Buds2 Pro",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Left.svg"
+      },
+      "name" : "Galaxy Buds2 Pro",
+      "popupArtwork" : {
+        "accessibilityLabel" : "Galaxy Buds2 Pro",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Case.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "left",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "role" : "left"
+        },
+        {
+          "id" : "right",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "role" : "right"
+        },
+        {
+          "id" : "case",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "role" : "caseUnit"
+        }
+      ],
+      "features" : [
+        {
+          "access" : "readWrite",
+          "choices" : [
+            {
+              "id" : "off",
+              "name" : "Off"
+            },
+            {
+              "id" : "noiseCancelling",
+              "name" : "Noise cancelling"
+            },
+            {
+              "id" : "ambient",
+              "name" : "Ambient sound"
+            }
+          ],
+          "componentIDs" : [
+
+          ],
+          "editor" : "choice",
+          "eqBands" : [
+
+          ],
+          "gestures" : [
+
+          ],
+          "id" : "common.noiseControl",
+          "name" : "Noise control",
+          "noiseModes" : [
+            {
+              "category" : "off",
+              "id" : "off",
+              "name" : "Off"
+            },
+            {
+              "category" : "noiseCancelling",
+              "id" : "noiseCancelling",
+              "name" : "Noise cancelling"
+            },
+            {
+              "category" : "transparency",
+              "id" : "ambient",
+              "name" : "Ambient sound"
+            }
+          ],
+          "requiresFeatures" : [
+
+          ],
+          "verification" : "experimental"
+        },
+        {
+          "access" : "readWrite",
+          "choices" : [
+
+          ],
+          "componentIDs" : [
+
+          ],
+          "editor" : "number",
+          "eqBands" : [
+
+          ],
+          "gestures" : [
+
+          ],
+          "id" : "com.kshmlg.extension.galaxy-buds.ambientLevel",
+          "name" : "Ambient sound level",
+          "noiseModes" : [
+
+          ],
+          "range" : {
+            "maximum" : 2,
+            "minimum" : 0,
+            "step" : 1
+          },
+          "requiresFeatures" : [
+            "common.noiseControl"
+          ],
+          "verification" : "experimental"
+        },
+        {
+          "access" : "readWrite",
+          "choices" : [
+            {
+              "id" : "off",
+              "name" : "Off"
+            },
+            {
+              "id" : "bassBoost",
+              "name" : "Bass boost"
+            },
+            {
+              "id" : "soft",
+              "name" : "Soft"
+            },
+            {
+              "id" : "dynamic",
+              "name" : "Dynamic"
+            },
+            {
+              "id" : "clear",
+              "name" : "Clear"
+            },
+            {
+              "id" : "trebleBoost",
+              "name" : "Treble boost"
+            },
+            {
+              "id" : "custom",
+              "name" : "Custom (set on phone)"
+            }
+          ],
+          "componentIDs" : [
+
+          ],
+          "editor" : "equalizer",
+          "eqBands" : [
+
+          ],
+          "gestures" : [
+
+          ],
+          "id" : "common.equalizer",
+          "name" : "Equalizer",
+          "noiseModes" : [
+
+          ],
+          "requiresFeatures" : [
+
+          ],
+          "verification" : "experimental"
+        },
+        {
+          "access" : "readWrite",
+          "choices" : [
+
+          ],
+          "componentIDs" : [
+
+          ],
+          "editor" : "toggle",
+          "eqBands" : [
+
+          ],
+          "gestures" : [
+
+          ],
+          "id" : "common.touchControls",
+          "name" : "Touch controls",
+          "noiseModes" : [
+
+          ],
+          "requiresFeatures" : [
+
+          ],
+          "verification" : "experimental"
+        },
+        {
+          "access" : "writeOnly",
+          "choices" : [
+
+          ],
+          "componentIDs" : [
+            "left",
+            "right"
+          ],
+          "editor" : "action",
+          "eqBands" : [
+
+          ],
+          "gestures" : [
+
+          ],
+          "id" : "common.find",
+          "minimumSelections" : 2,
+          "name" : "Find earbuds",
+          "noiseModes" : [
+
+          ],
+          "requiresFeatures" : [
+
+          ],
+          "verification" : "experimental"
+        }
+      ],
+      "id" : "samsung.galaxy-buds3",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Samsung",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "Galaxy Buds3",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Left.svg"
+      },
+      "name" : "Galaxy Buds3",
+      "popupArtwork" : {
+        "accessibilityLabel" : "Galaxy Buds3",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Case.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "left",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "role" : "left"
+        },
+        {
+          "id" : "right",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "role" : "right"
+        },
+        {
+          "id" : "case",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "role" : "caseUnit"
+        }
+      ],
+      "features" : [
+        {
+          "access" : "readWrite",
+          "choices" : [
+            {
+              "id" : "off",
+              "name" : "Off"
+            },
+            {
+              "id" : "noiseCancelling",
+              "name" : "Noise cancelling"
+            },
+            {
+              "id" : "ambient",
+              "name" : "Ambient sound"
+            }
+          ],
+          "componentIDs" : [
+
+          ],
+          "editor" : "choice",
+          "eqBands" : [
+
+          ],
+          "gestures" : [
+
+          ],
+          "id" : "common.noiseControl",
+          "name" : "Noise control",
+          "noiseModes" : [
+            {
+              "category" : "off",
+              "id" : "off",
+              "name" : "Off"
+            },
+            {
+              "category" : "noiseCancelling",
+              "id" : "noiseCancelling",
+              "name" : "Noise cancelling"
+            },
+            {
+              "category" : "transparency",
+              "id" : "ambient",
+              "name" : "Ambient sound"
+            }
+          ],
+          "requiresFeatures" : [
+
+          ],
+          "verification" : "experimental"
+        },
+        {
+          "access" : "readWrite",
+          "choices" : [
+            {
+              "id" : "off",
+              "name" : "Off"
+            },
+            {
+              "id" : "bassBoost",
+              "name" : "Bass boost"
+            },
+            {
+              "id" : "soft",
+              "name" : "Soft"
+            },
+            {
+              "id" : "dynamic",
+              "name" : "Dynamic"
+            },
+            {
+              "id" : "clear",
+              "name" : "Clear"
+            },
+            {
+              "id" : "trebleBoost",
+              "name" : "Treble boost"
+            },
+            {
+              "id" : "custom",
+              "name" : "Custom (set on phone)"
+            }
+          ],
+          "componentIDs" : [
+
+          ],
+          "editor" : "equalizer",
+          "eqBands" : [
+
+          ],
+          "gestures" : [
+
+          ],
+          "id" : "common.equalizer",
+          "name" : "Equalizer",
+          "noiseModes" : [
+
+          ],
+          "requiresFeatures" : [
+
+          ],
+          "verification" : "experimental"
+        },
+        {
+          "access" : "readWrite",
+          "choices" : [
+
+          ],
+          "componentIDs" : [
+
+          ],
+          "editor" : "toggle",
+          "eqBands" : [
+
+          ],
+          "gestures" : [
+
+          ],
+          "id" : "common.touchControls",
+          "name" : "Touch controls",
+          "noiseModes" : [
+
+          ],
+          "requiresFeatures" : [
+
+          ],
+          "verification" : "experimental"
+        },
+        {
+          "access" : "writeOnly",
+          "choices" : [
+
+          ],
+          "componentIDs" : [
+            "left",
+            "right"
+          ],
+          "editor" : "action",
+          "eqBands" : [
+
+          ],
+          "gestures" : [
+
+          ],
+          "id" : "common.find",
+          "minimumSelections" : 2,
+          "name" : "Find earbuds",
+          "noiseModes" : [
+
+          ],
+          "requiresFeatures" : [
+
+          ],
+          "verification" : "experimental"
+        }
+      ],
+      "id" : "samsung.galaxy-buds3-pro",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Samsung",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "Galaxy Buds3 Pro",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Left.svg"
+      },
+      "name" : "Galaxy Buds3 Pro",
+      "popupArtwork" : {
+        "accessibilityLabel" : "Galaxy Buds3 Pro",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Case.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "left",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "role" : "left"
+        },
+        {
+          "id" : "right",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "role" : "right"
+        },
+        {
+          "id" : "case",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "role" : "caseUnit"
+        }
+      ],
+      "features" : [
+        {
+          "access" : "readWrite",
+          "choices" : [
+            {
+              "id" : "off",
+              "name" : "Off"
+            },
+            {
+              "id" : "noiseCancelling",
+              "name" : "Noise cancelling"
+            },
+            {
+              "id" : "ambient",
+              "name" : "Ambient sound"
+            }
+          ],
+          "componentIDs" : [
+
+          ],
+          "editor" : "choice",
+          "eqBands" : [
+
+          ],
+          "gestures" : [
+
+          ],
+          "id" : "common.noiseControl",
+          "name" : "Noise control",
+          "noiseModes" : [
+            {
+              "category" : "off",
+              "id" : "off",
+              "name" : "Off"
+            },
+            {
+              "category" : "noiseCancelling",
+              "id" : "noiseCancelling",
+              "name" : "Noise cancelling"
+            },
+            {
+              "category" : "transparency",
+              "id" : "ambient",
+              "name" : "Ambient sound"
+            }
+          ],
+          "requiresFeatures" : [
+
+          ],
+          "verification" : "experimental"
+        },
+        {
+          "access" : "readWrite",
+          "choices" : [
+
+          ],
+          "componentIDs" : [
+
+          ],
+          "editor" : "number",
+          "eqBands" : [
+
+          ],
+          "gestures" : [
+
+          ],
+          "id" : "com.kshmlg.extension.galaxy-buds.ambientLevel",
+          "name" : "Ambient sound level",
+          "noiseModes" : [
+
+          ],
+          "range" : {
+            "maximum" : 2,
+            "minimum" : 0,
+            "step" : 1
+          },
+          "requiresFeatures" : [
+            "common.noiseControl"
+          ],
+          "verification" : "experimental"
+        },
+        {
+          "access" : "readWrite",
+          "choices" : [
+            {
+              "id" : "off",
+              "name" : "Off"
+            },
+            {
+              "id" : "bassBoost",
+              "name" : "Bass boost"
+            },
+            {
+              "id" : "soft",
+              "name" : "Soft"
+            },
+            {
+              "id" : "dynamic",
+              "name" : "Dynamic"
+            },
+            {
+              "id" : "clear",
+              "name" : "Clear"
+            },
+            {
+              "id" : "trebleBoost",
+              "name" : "Treble boost"
+            },
+            {
+              "id" : "custom",
+              "name" : "Custom (set on phone)"
+            }
+          ],
+          "componentIDs" : [
+
+          ],
+          "editor" : "equalizer",
+          "eqBands" : [
+
+          ],
+          "gestures" : [
+
+          ],
+          "id" : "common.equalizer",
+          "name" : "Equalizer",
+          "noiseModes" : [
+
+          ],
+          "requiresFeatures" : [
+
+          ],
+          "verification" : "experimental"
+        },
+        {
+          "access" : "readWrite",
+          "choices" : [
+
+          ],
+          "componentIDs" : [
+
+          ],
+          "editor" : "toggle",
+          "eqBands" : [
+
+          ],
+          "gestures" : [
+
+          ],
+          "id" : "common.touchControls",
+          "name" : "Touch controls",
+          "noiseModes" : [
+
+          ],
+          "requiresFeatures" : [
+
+          ],
+          "verification" : "experimental"
+        },
+        {
+          "access" : "writeOnly",
+          "choices" : [
+
+          ],
+          "componentIDs" : [
+            "left",
+            "right"
+          ],
+          "editor" : "action",
+          "eqBands" : [
+
+          ],
+          "gestures" : [
+
+          ],
+          "id" : "common.find",
+          "minimumSelections" : 2,
+          "name" : "Find earbuds",
+          "noiseModes" : [
+
+          ],
+          "requiresFeatures" : [
+
+          ],
+          "verification" : "experimental"
+        }
+      ],
+      "id" : "samsung.galaxy-buds4",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Samsung",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "Galaxy Buds4",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Left.svg"
+      },
+      "name" : "Galaxy Buds4",
+      "popupArtwork" : {
+        "accessibilityLabel" : "Galaxy Buds4",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Case.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "left",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "role" : "left"
+        },
+        {
+          "id" : "right",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "role" : "right"
+        },
+        {
+          "id" : "case",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "role" : "caseUnit"
+        }
+      ],
+      "features" : [
+        {
+          "access" : "readWrite",
+          "choices" : [
+            {
+              "id" : "off",
+              "name" : "Off"
+            },
+            {
+              "id" : "noiseCancelling",
+              "name" : "Noise cancelling"
+            },
+            {
+              "id" : "ambient",
+              "name" : "Ambient sound"
+            }
+          ],
+          "componentIDs" : [
+
+          ],
+          "editor" : "choice",
+          "eqBands" : [
+
+          ],
+          "gestures" : [
+
+          ],
+          "id" : "common.noiseControl",
+          "name" : "Noise control",
+          "noiseModes" : [
+            {
+              "category" : "off",
+              "id" : "off",
+              "name" : "Off"
+            },
+            {
+              "category" : "noiseCancelling",
+              "id" : "noiseCancelling",
+              "name" : "Noise cancelling"
+            },
+            {
+              "category" : "transparency",
+              "id" : "ambient",
+              "name" : "Ambient sound"
+            }
+          ],
+          "requiresFeatures" : [
+
+          ],
+          "verification" : "experimental"
+        },
+        {
+          "access" : "readWrite",
+          "choices" : [
+
+          ],
+          "componentIDs" : [
+
+          ],
+          "editor" : "number",
+          "eqBands" : [
+
+          ],
+          "gestures" : [
+
+          ],
+          "id" : "com.kshmlg.extension.galaxy-buds.ambientLevel",
+          "name" : "Ambient sound level",
+          "noiseModes" : [
+
+          ],
+          "range" : {
+            "maximum" : 4,
+            "minimum" : 0,
+            "step" : 1
+          },
+          "requiresFeatures" : [
+            "common.noiseControl"
+          ],
+          "verification" : "experimental"
+        },
+        {
+          "access" : "readWrite",
+          "choices" : [
+            {
+              "id" : "off",
+              "name" : "Off"
+            },
+            {
+              "id" : "bassBoost",
+              "name" : "Bass boost"
+            },
+            {
+              "id" : "soft",
+              "name" : "Soft"
+            },
+            {
+              "id" : "dynamic",
+              "name" : "Dynamic"
+            },
+            {
+              "id" : "clear",
+              "name" : "Clear"
+            },
+            {
+              "id" : "trebleBoost",
+              "name" : "Treble boost"
+            },
+            {
+              "id" : "custom",
+              "name" : "Custom (set on phone)"
+            }
+          ],
+          "componentIDs" : [
+
+          ],
+          "editor" : "equalizer",
+          "eqBands" : [
+
+          ],
+          "gestures" : [
+
+          ],
+          "id" : "common.equalizer",
+          "name" : "Equalizer",
+          "noiseModes" : [
+
+          ],
+          "requiresFeatures" : [
+
+          ],
+          "verification" : "experimental"
+        },
+        {
+          "access" : "readWrite",
+          "choices" : [
+
+          ],
+          "componentIDs" : [
+
+          ],
+          "editor" : "toggle",
+          "eqBands" : [
+
+          ],
+          "gestures" : [
+
+          ],
+          "id" : "common.touchControls",
+          "name" : "Touch controls",
+          "noiseModes" : [
+
+          ],
+          "requiresFeatures" : [
+
+          ],
+          "verification" : "experimental"
+        },
+        {
+          "access" : "writeOnly",
+          "choices" : [
+
+          ],
+          "componentIDs" : [
+            "left",
+            "right"
+          ],
+          "editor" : "action",
+          "eqBands" : [
+
+          ],
+          "gestures" : [
+
+          ],
+          "id" : "common.find",
+          "minimumSelections" : 2,
+          "name" : "Find earbuds",
+          "noiseModes" : [
+
+          ],
+          "requiresFeatures" : [
+
+          ],
+          "verification" : "experimental"
+        }
+      ],
+      "id" : "samsung.galaxy-buds4-pro",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Samsung",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "Galaxy Buds4 Pro",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Left.svg"
+      },
+      "name" : "Galaxy Buds4 Pro",
+      "popupArtwork" : {
+        "accessibilityLabel" : "Galaxy Buds4 Pro",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Case.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "left",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "role" : "left"
+        },
+        {
+          "id" : "right",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "role" : "right"
+        },
+        {
+          "id" : "case",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "role" : "caseUnit"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "samsung.galaxy-buds.sppnew-family",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Samsung",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "Galaxy Buds (Buds2 or newer, model unconfirmed)",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Left.svg"
+      },
+      "name" : "Galaxy Buds (Buds2 or newer, model unconfirmed)",
+      "popupArtwork" : {
+        "accessibilityLabel" : "Galaxy Buds (Buds2 or newer, model unconfirmed)",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Case.svg"
+      },
+      "verification" : "untested"
+    },
+    {
+      "components" : [
+        {
+          "id" : "left",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Left.svg"
+          },
+          "role" : "left"
+        },
+        {
+          "id" : "right",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Right.svg"
+          },
+          "role" : "right"
+        },
+        {
+          "id" : "case",
+          "menuBarArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : true,
+            "path" : "Artwork/Placeholder-Case.svg"
+          },
+          "role" : "caseUnit"
+        }
+      ],
+      "features" : [
+
+      ],
+      "id" : "samsung.galaxy-buds.spp-family",
+      "inputs" : [
+
+      ],
+      "manufacturer" : "Samsung",
+      "menuBarArtwork" : {
+        "accessibilityLabel" : "Galaxy Buds (model unconfirmed)",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Left.svg"
+      },
+      "name" : "Galaxy Buds (model unconfirmed)",
+      "popupArtwork" : {
+        "accessibilityLabel" : "Galaxy Buds (model unconfirmed)",
+        "isTemplate" : true,
+        "path" : "Artwork/Placeholder-Case.svg"
+      },
+      "verification" : "untested"
+    }
+  ],
+  "name" : "Galaxy Buds",
+  "protocolVersions" : [
+    1
+  ],
+  "publisherID" : "com.kshmlg",
+  "requiredServices" : [
+
+  ],
+  "schemaVersion" : 1,
+  "transportServices" : [
+    "00001102-0000-1000-8000-00805f9b34fd",
+    "00001101-0000-1000-8000-00805f9b34fb",
+    "2e73a4ad-332d-41fc-90e2-16bef06523f2"
+  ],
+  "version" : {
+    "major" : 0,
+    "minor" : 1,
+    "patch" : 0
+  }
+}
