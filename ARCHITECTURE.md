@@ -355,7 +355,8 @@ them quickly:
 `PixelBudsBarApp` starts AppKit directly. `AppDelegate` owns one lazily created,
 reusable settings window. There is no empty SwiftUI Settings scene: both the
 application menu's Command-comma shortcut and the popover's settings action open
-that same window. Popover requests defer to the main actor so the SwiftUI button
+that same window. The File menu routes Command-W through the responder chain's
+`performClose:` action. Popover requests defer to the main actor so the SwiftUI button
 action can finish before AppKit switches surfaces. The settings connection ticket
 is acquired before closing the popover. The split view takes its size from the
 resizable window rather than driving window size through preferredContentSize.
@@ -372,6 +373,7 @@ case is closed. Unknown battery states are omitted, including stale nonzero
 levels. A known zero-percent reading remains visible. With no component telemetry,
 a generic headphones symbol provides a stable menu-bar target. Disconnects clear
 component readings from the status item; its tooltip describes connection state.
+Connection errors restore a monochrome exclamation-mark circle.
 
 General settings persist battery display as percentage (default), vertical bar,
 horizontal bar, or hidden. Each visible component has its own reading or bar.
@@ -379,5 +381,9 @@ Hidden removes battery indicators but keeps the component symbols. Noise-control
 symbols are enabled by default; disabling the option restores blue, green, and
 purple dots for active, awareness, and adaptive modes. Off has no colored dot.
 The status tooltip retains all reported percentages regardless of display mode.
+Colored-dot composites tint each symbol's alpha with the current label color;
+template composites keep native menu-bar tinting. A bitmap regression test checks
+that non-template glyph pixels remain light in dark appearance and dark in light
+appearance.
 `StatusDisplayTests` covers unknown telemetry, zero-percent availability,
 component ordering, single-bud readings, and distinct noise-control symbols.

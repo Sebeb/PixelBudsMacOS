@@ -3,6 +3,37 @@ import XCTest
 @testable import PixelBudsBar
 
 final class StatusDisplayTests: XCTestCase {
+    func testColoredDotCompositeAdaptsGlyphToAppearance() {
+        for (appearanceName, expectsLightGlyph) in [(NSAppearance.Name.darkAqua, true), (.aqua, false)] {
+            let appearance = NSAppearance(named: appearanceName)!
+            appearance.performAsCurrentDrawingAppearance {
+                let image = StatusDisplay.image(components: [], mode: .hidden, noiseSymbol: nil, dot: .systemBlue)
+                XCTAssertFalse(image.isTemplate)
+                let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(image.size.width),
+                                              pixelsHigh: 18, bitsPerSample: 8, samplesPerPixel: 4,
+                                              hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
+                                              bytesPerRow: 0, bitsPerPixel: 0)!
+                NSGraphicsContext.saveGraphicsState()
+                NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: bitmap)
+                image.draw(in: NSRect(origin: .zero, size: image.size))
+                NSGraphicsContext.restoreGraphicsState()
+                var brightness: [CGFloat] = []
+                for x in 0..<18 {
+                    for y in 0..<18 {
+                        let color = bitmap.colorAt(x: x, y: y)!.usingColorSpace(.deviceRGB)!
+                        if color.alphaComponent > 0.8 {
+                            brightness.append((color.redComponent + color.greenComponent + color.blueComponent) / 3)
+                        }
+                    }
+                }
+                XCTAssertFalse(brightness.isEmpty)
+                let average = brightness.reduce(0, +) / CGFloat(max(1, brightness.count))
+                if expectsLightGlyph { XCTAssertGreaterThan(average, 0.7) }
+                else { XCTAssertLessThan(average, 0.3) }
+            }
+        }
+    }
+
     func testRenderedSymbolsExist() {
         let components = StatusDisplay.components(left: 10, leftKnown: true, right: 20, rightKnown: true,
                                                   caseLevel: 30, caseKnown: true)

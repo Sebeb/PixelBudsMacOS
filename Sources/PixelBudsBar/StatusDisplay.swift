@@ -68,7 +68,16 @@ enum StatusDisplay {
                 let rect = NSRect(x: x + (18 - fitted.width * scale) / 2,
                                   y: (18 - fitted.height * scale) / 2,
                                   width: fitted.width * scale, height: fitted.height * scale)
+                // Colored dots require a non-template composite, so explicitly
+                // tint the symbol alpha without recoloring adjacent content.
+                let context = NSGraphicsContext.current!.cgContext
+                context.saveGState()
+                context.beginTransparencyLayer(auxiliaryInfo: nil)
                 glyph.draw(in: rect)
+                NSColor.labelColor.setFill()
+                rect.fill(using: .sourceIn)
+                context.endTransparencyLayer()
+                context.restoreGState()
             }
             var x: CGFloat = 0
             if components.isEmpty {

@@ -64,6 +64,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         applicationMenu.addItem(withTitle: "Quit Pixel Buds Bar", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         applicationItem.submenu = applicationMenu
         menu.addItem(applicationItem)
+        let fileItem = NSMenuItem()
+        let fileMenu = NSMenu(title: "File")
+        fileMenu.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        fileItem.submenu = fileMenu
+        menu.addItem(fileItem)
         NSApp.mainMenu = menu
 
         configureStatusItem()
@@ -225,6 +230,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         button.image = StatusDisplay.image(components: components, mode: mode,
                                           noiseSymbol: symbols ? StatusDisplay.noiseSymbol(snapshot?.anc) : nil,
                                           dot: symbols ? nil : Self.ancBadgeColor(for: snapshot?.anc))
+        if case .error = model.connectionState {
+            button.image = NSImage(systemSymbolName: "exclamationmark.circle", accessibilityDescription: nil)
+            button.image?.isTemplate = true
+        }
         button.title = ""
         var description = "Pixel Buds"
         switch model.connectionState {
