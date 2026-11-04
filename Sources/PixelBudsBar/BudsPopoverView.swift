@@ -322,7 +322,7 @@ private struct PopupBatteryCard: View {
                         .overlay { chargingHighlight(width: fillWidth) }
                         .clipShape(Capsule())
                         .frame(width: fillWidth)
-                    HStack(spacing: 3) {
+                    let label = HStack(spacing: 3) {
                         Text(component.batteryLabel)
                         if isCharging {
                             Image(systemName: "bolt.fill")
@@ -330,15 +330,20 @@ private struct PopupBatteryCard: View {
                         }
                     }
                     .font(Font(batteryFont))
-                    .foregroundStyle(component.percent == nil ? Color.primary : fitsInside ? labelColor : barColor)
                     .fixedSize()
                     .position(x: min(max(labelWidth / 2,
                                          fitsInside ? fillWidth - 7 - labelWidth / 2 : fillWidth + 5 + labelWidth / 2),
                                      max(labelWidth / 2, geometry.size.width - labelWidth / 2)),
                               y: geometry.size.height / 2)
+                    label.foregroundStyle(component.percent == nil ? Color.primary : barColor)
+                    label.foregroundStyle(labelColor)
+                        .mask(alignment: .leading) {
+                            Rectangle().frame(width: fillWidth)
+                        }
                 }
             }
             .frame(height: 18)
+            .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(component.kind.rawValue) battery \(component.batteryLabel)")
             .accessibilityValue(isCharging ? "Charging" : "")
         }
