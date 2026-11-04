@@ -45,6 +45,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     /// Settings window is created lazily on first open and reused afterwards.
     private var settingsWindow: NSWindow?
+    private weak var contextRingItem: NSMenuItem?
     /// True while the settings window has acquired the model's connection.
     /// Prevents double-acquire on re-open and double-release on close.
     private var settingsHoldsConnection = false
@@ -146,6 +147,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private func configureStatusItem() {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         guard let button = statusItem.button else { return }
+        (button.cell as? NSButtonCell)?.showsStateBy = .changeBackgroundCellMask
         button.action = #selector(handleStatusItemClick(_:))
         button.target = self
         // Left = popover, right = NSMenu. We intentionally don't set
@@ -228,6 +230,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     // MARK: - Status item rendering
 
     private func refreshStatusItem() {
+        if let item = contextRingItem {
+            let updated = makeRingMenuItem()
+            if item.title != updated.title || item.isEnabled != updated.isEnabled {
+                item.title = updated.title
+                item.action = updated.action
+                item.submenu = updated.submenu
+                item.isEnabled = updated.isEnabled
+            }
+        }
         guard let button = statusItem?.button else { return }
         let connected = model.connectionState == .connected
         statusItem.isVisible = !StatusDisplay.shouldHide(
@@ -318,14 +329,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private func showContextMenu() {
         guard let statusItem else { return }
         let menu = NSMenu()
+        menu.autoenablesItems = false
 
-        let ringItem = NSMenuItem(
-            title: "Ring both buds",
-            action: #selector(menuRingBuds),
-            keyEquivalent: ""
-        )
-        ringItem.target = self
-        ringItem.isEnabled = model.snapshot?.canRingBuds == true
+        let ringItem = makeRingMenuItem()
+        contextRingItem = ringItem
         menu.addItem(ringItem)
 
         let reconnectItem = NSMenuItem(
@@ -372,15 +379,45 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         statusItem.menu = menu
         statusItem.button?.performClick(nil)
         statusItem.menu = nil
+        contextRingItem = nil
     }
 
     @objc private func menuCheckForUpdates() {
         updater.checkForUpdates()
     }
 
-    @objc private func menuRingBuds() {
-        guard model.snapshot?.canRingBuds == true else { return }
-        model.ringBuds(.both)
+    func makeRingMenuItem() -> NSMenuItem {
+        Self.makeRingMenuItem(canRing: model.snapshot?.canRingBuds == true,
+                              components: model.snapshot?.ringingComponents, target: self)
+    }
+
+    static func makeRingMenuItem(canRing: Bool, components: UInt8?, target: AnyObject?) -> NSMenuItem {
+        let ringing = canRing && (components ?? 0) != 0
+        let item = NSMenuItem(title: ringing ? "Stop ringing" : "Ring", action: ringing ? #selector(menuStopRinging) : nil, keyEquivalent: "")
+        item.target = target
+        item.isEnabled = canRing
+        if !ringing {
+            let submenu = NSMenu()
+            submenu.autoenablesItems = false
+            for (title, ringTarget) in [("Ring both", GFPSChannel.RingTarget.both), ("Ring left", .left), ("Ring right", .right)] {
+                let choice = NSMenuItem(title: title, action: #selector(menuRingDevice(_:)), keyEquivalent: "")
+                choice.target = target
+                choice.tag = Int(ringTarget.rawValue)
+                choice.isEnabled = item.isEnabled
+                submenu.addItem(choice)
+            }
+            item.submenu = submenu
+        }
+        return item
+    }
+
+    @objc private func menuRingDevice(_ sender: NSMenuItem) {
+        guard model.snapshot?.canRingBuds == true, let target = GFPSChannel.RingTarget(rawValue: UInt8(sender.tag)) else { return }
+        model.ringBuds(target)
+    }
+
+    @objc private func menuStopRinging() {
+        model.ringBuds(.stop)
     }
 
     @objc private func menuReconnect() {
