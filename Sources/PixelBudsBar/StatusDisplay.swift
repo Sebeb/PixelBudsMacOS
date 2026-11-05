@@ -147,7 +147,8 @@ enum StatusDisplay {
     static func image(components: [Component], mode: StatusBatteryMode,
                       noiseState: NoiseMode?, showNoiseIcon: Bool,
                       noiseIsCurrent: Bool = true, showDeviceIcons: Bool = true,
-                      noiseIsDimmed: Bool = false) -> NSImage {
+                      noiseIsDimmed: Bool = false, permissionRequired: Bool = false) -> NSImage {
+        let showDeviceIcons = showDeviceIcons || permissionRequired
         let noiseIcon = showNoiseIcon && noiseIsCurrent ? NoiseControlIcon.image(for: noiseState) : nil
         let font = NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .regular)
         let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: NSColor.labelColor]
@@ -162,7 +163,7 @@ enum StatusDisplay {
         }
         let width = !showDeviceIcons ? 0 : components.isEmpty ? iconWidth : zip(components, batteryWidths).reduce(CGFloat(0)) { $0 + iconWidth + 2 + $1.1 }
         let size = NSSize(width: width + (noiseIcon == nil ? 0 : noiseWidth), height: imageHeight)
-        let colored = visibleComponents.contains { warns(level: $0.level) }
+        let colored = permissionRequired || visibleComponents.contains { warns(level: $0.level) }
         let image = NSImage(size: size, flipped: false) { _ in
             func drawGlyph(_ glyph: NSImage, at x: CGFloat, warning: Bool = false, aboveBar: Bool = false,
                            opacity: CGFloat = 1) {
@@ -216,6 +217,14 @@ enum StatusDisplay {
                 case .hidden: break
                 }
                 x += batteryWidths[index] + 2
+            }
+            if permissionRequired {
+                let badge = NSBezierPath(ovalIn: NSRect(x: size.width - 7, y: imageHeight - 7, width: 6, height: 6))
+                NSColor.windowBackgroundColor.setStroke()
+                badge.lineWidth = 1.5
+                badge.stroke()
+                NSColor.systemRed.setFill()
+                badge.fill()
             }
             return true
         }

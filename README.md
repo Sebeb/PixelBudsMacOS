@@ -70,7 +70,9 @@ Background monitoring uses devices already connected to this Mac. The popup's
 Connect button explicitly requests a connection. Pairing itself remains in
 System Settings. Use Allow Bluetooth to request access for the host application.
 Extension management and the device catalog remain usable before access is
-granted. Re-signing an ad-hoc development build can require fresh permission.
+granted. A red dot on the menu bar icon and a red permission panel highlight
+missing Bluetooth access. The warning clears when access is granted. Re-signing
+an ad-hoc development build can require fresh permission.
 
 ## Build and test
 

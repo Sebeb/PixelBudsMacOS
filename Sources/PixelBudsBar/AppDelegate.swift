@@ -264,7 +264,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
             statusImage = StatusDisplay.image(components: components, mode: mode,
                                       noiseState: display?.anc, showNoiseIcon: symbols,
                                       noiseIsCurrent: noiseIsCurrent, showDeviceIcons: showDeviceIcons,
-                                      noiseIsDimmed: noiseIsDimmed)
+                                      noiseIsDimmed: noiseIsDimmed, permissionRequired: bluetoothAccess.needsPermission)
         }
         var description = model.snapshot?.deviceName ?? model.lastKnown?.deviceName ?? "Headphones"
         if model.nativeConnected && !connected {
@@ -278,6 +278,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
             }
         }
         description += components.map { ", \($0.label) \($0.level)%" }.joined()
+        if bluetoothAccess.needsPermission { description += ", Bluetooth permission required" }
         statusDescription = description
     }
 

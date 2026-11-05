@@ -7,6 +7,7 @@ import SwiftUI
 final class BluetoothAccess: NSObject, ObservableObject, CBCentralManagerDelegate {
     enum State: Equatable { case notDetermined, requesting, allowed, denied, restricted }
     @Published private(set) var state: State = .notDetermined
+    var needsPermission: Bool { state != .allowed }
     private let read: () -> BluetoothAuthorization
     private let request: ((@escaping () -> Void) -> Void)?
     private var central: CBCentralManager?
@@ -56,7 +57,7 @@ final class BluetoothAccess: NSObject, ObservableObject, CBCentralManagerDelegat
 struct BluetoothAccessView: View {
     @ObservedObject var access: BluetoothAccess
     var body: some View {
-        if access.state != .allowed {
+        if access.needsPermission {
             HStack {
                 switch access.state {
                 case .notDetermined:
@@ -76,7 +77,12 @@ struct BluetoothAccessView: View {
                 case .allowed: EmptyView()
                 }
             }
-            .padding()
+            .foregroundStyle(.red)
+            .tint(.red)
+            .padding(12)
+            .background(.red.opacity(0.10), in: RoundedRectangle(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(.red.opacity(0.35)))
+            .padding(12)
         }
     }
 }
