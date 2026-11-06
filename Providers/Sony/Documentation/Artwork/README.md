@@ -28,10 +28,42 @@ were rejected: they merely padded white photographs with alpha. None are bundled
 
 Fourteen headset status SVGs now follow the official frontal photographs with
 inward cup angles, different band/yoke thicknesses and model proportions. XM4
-uses broad integrated yokes; XM5 uses a slender band and exposed stems. Existing
-model-specific earbud, ring, clip, case and microphone silhouettes are retained.
+uses broad integrated yokes; XM5 uses a slender band and exposed stems. Model-specific earbud, ring, clip, case and microphone silhouettes are retained,
+with the SP800N/SP900 sport profiles refined against their source photos.
 The LinkBuds UC models intentionally share the same physical earbud geometry.
 Status SVGs remain 24-point monochrome templates, rendered at 18 points by the host.
+
+## Presentation and identity rules
+
+Known headset profiles use one component photo. Known earbud profiles put their
+whole-product photograph in `ModelProfile.popupArtwork` and leave component popup
+artwork nil. The shared host shows that photograph once above compact battery
+rows. A multi-color overview is still one product image, never a set of battery
+components. Every battery component retains its own template status silhouette.
+
+`Catalog.components(headset:caseBattery:model:)` uses confirmed identity only for
+appearance. Discovery controls topology and case availability. Missing identity,
+or a discovered topology inconsistent with the catalog form factor, keeps neutral
+component artwork. Runtime integration passes confirmed identity when applying
+discovered topology. Representative photo color does not identify the connected
+device's actual color or change its capabilities.
+
+Sony's regional WF-C700 filename belongs to the confirmed WF-C700N product page.
+Product-name slugs such as LinkBuds, ULT WEAR and INZONE H9 II resolve through
+official model pages, without substituting neighboring models. Source photographs
+are not covered by libmdr's or fmt's MIT licenses; no redistribution permission is
+asserted by this repository.
+
+WH-1000XM4C follows the retained classic XM4 physical design Sony describes and
+depicts, which justifies the related status geometry. LinkBuds UC shares the
+original LinkBuds earpiece and case geometry, which justifies its identical status
+files. Its USB transceiver is not a battery component. Left/right icons mirror a
+consistent simplified projection rather than claiming precision mechanical views.
+
+WF-SP800N and WF-SP900 use elongated angled bodies, visible silicone tips and
+rounded sport-support projections from their actual photographs. The SP900 body
+is narrower and longer; the SP800N has a broader rounded housing. Their supports
+are short curved projections rather than pointed leaf shapes.
 
 ## Native verification
 
