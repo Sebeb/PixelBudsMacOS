@@ -134,6 +134,10 @@ final class NativeMenuBarController: NSObject {
                 self?.item.button?.image = image
                 self?.item.button?.toolTip = description
                 self?.item.button?.setAccessibilityLabel(description)
+                // The menu bar exports a proxy item whose AXTitle and AXHelp
+                // use these attributes rather than the image-only button title.
+                self?.item.button?.setAccessibilityTitle(description)
+                self?.item.button?.setAccessibilityHelp(description)
                 DispatchQueue.main.async { [weak self] in self?.reposition() }
             }.store(in: &subscriptions)
         delegate.$statusIsInserted.sink { [weak self] inserted in

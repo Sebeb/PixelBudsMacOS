@@ -167,6 +167,10 @@ usable installation path. A release feed requires separate configuration.
 
 ## Presentation and developer tools
 
+The executable starts `NSApplication` directly and retains `AppDelegate` across
+the application run loop. The delegate owns the Settings, Close, Quit and
+Developer menus and presents the preferences window on request.
+
 The host owns one `NativeMenuBarController` from launch until termination.
 AppKit lays out its `NSStatusItem`; an arrowless `NSPanel` provides rounded menu
 material without relying on SwiftUI window internals. Popup position is computed

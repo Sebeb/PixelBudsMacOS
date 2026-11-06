@@ -165,9 +165,35 @@ final class MenuBarPopupTests: XCTestCase {
         XCTAssertTrue(item.isVisible, "Explicit app reopen must clear the removal fence")
     }
 
+    func testNativeStatusAccessibilityExportsTitleAndHelp() throws {
+        guard ProcessInfo.processInfo.environment["MENU_BAR_POPUP_NATIVE_EVIDENCE"] != nil else {
+            throw XCTSkip("Set MENU_BAR_POPUP_NATIVE_EVIDENCE to inspect an inert native status item")
+        }
+        _ = NSApplication.shared
+        let delegate = AppDelegate()
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        let controller = NativeMenuBarController(delegate: delegate, statusItem: item) { AnyView(EmptyView()) }
+        defer { controller.invalidate() }
+        RunLoop.current.run(until: Date().addingTimeInterval(0.15))
+        for description in ["Fixture headphones, connected", "Fixture headphones, Bluetooth access required"] {
+            delegate.statusDescription = description
+            delegate.statusImage = NSImage(size: NSSize(width: 18, height: 22))
+            RunLoop.current.run(until: Date().addingTimeInterval(0.1))
+            let extras = try XCTUnwrap(NSApp.accessibilityExtrasMenuBar() as? NSAccessibilityProtocol)
+            let children = (extras.accessibilityChildren() ?? []).compactMap { $0 as? NSAccessibilityProtocol }
+            XCTAssertEqual(children.count, 1)
+            let exportedItem = try XCTUnwrap(children.first)
+            XCTAssertEqual(exportedItem.accessibilityRole(), .menuBarItem)
+            XCTAssertEqual(exportedItem.accessibilityLabel(), description)
+            XCTAssertEqual(exportedItem.accessibilityTitle(), description)
+            XCTAssertEqual(exportedItem.accessibilityHelp(), description)
+            print("Exported native status item: title=\(exportedItem.accessibilityTitle() ?? ""), help=\(exportedItem.accessibilityHelp() ?? "")")
+        }
+    }
+
     func testRenderIndependentNativeChromeFixtures() throws {
-        guard let directory = ProcessInfo.processInfo.environment["MENU_BAR_POPUP_NATIVE_EVIDENCE"] else {
-            throw XCTSkip("Set MENU_BAR_POPUP_NATIVE_EVIDENCE to render native popup chrome")
+        guard let directory = ProcessInfo.processInfo.environment["MENU_BAR_POPUP_SCREENSHOT_EVIDENCE"] else {
+            throw XCTSkip("Set MENU_BAR_POPUP_SCREENSHOT_EVIDENCE to capture native popup chrome through WindowServer")
         }
         _ = NSApplication.shared
         try FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)
