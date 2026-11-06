@@ -49,7 +49,7 @@ final class MenuBarPopupPanel: NSPanel {
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
 
-    init() {
+    init(material effect: NSVisualEffectView.Material = .menu) {
         super.init(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel],
                    backing: .buffered, defer: false)
         isReleasedWhenClosed = false
@@ -59,7 +59,7 @@ final class MenuBarPopupPanel: NSPanel {
         level = .popUpMenu
         collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
         let material = MenuBarPopupMaterial()
-        material.material = .menu
+        material.material = effect
         material.blendingMode = .behindWindow
         material.state = .active
         material.wantsLayer = true
@@ -111,7 +111,7 @@ final class NativeMenuBarController: NSObject {
          makeContent: (() -> AnyView)? = nil) {
         self.delegate = delegate
         self.panel = panel ?? MenuBarPopupPanel()
-        self.noisePanel = noisePanel ?? MenuBarPopupPanel()
+        self.noisePanel = noisePanel ?? MenuBarPopupPanel(material: .hudWindow)
         self.makeContent = makeContent ?? { [weak delegate] in
             guard let delegate else { return AnyView(EmptyView()) }
             return AnyView(BudsPopoverView(model: delegate.model, bluetoothAccess: delegate.bluetoothAccess,
