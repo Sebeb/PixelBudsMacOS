@@ -29,6 +29,17 @@ final class MenuBarStatusTests: XCTestCase {
         let file = try XCTUnwrap(menu.items.compactMap(\.submenu).first { $0.title == "File" })
         let close = try XCTUnwrap(file.items.first { $0.keyEquivalent == "w" })
         XCTAssertEqual(close.action, #selector(NSWindow.performClose(_:)))
+        let edit = try XCTUnwrap(menu.items.compactMap(\.submenu).first { $0.title == "Edit" })
+        let commands = [("Undo", "undo:", "z"), ("Redo", "redo:", "z"),
+                        ("Cut", "cut:", "x"), ("Copy", "copy:", "c"),
+                        ("Paste", "paste:", "v"), ("Select All", "selectAll:", "a")]
+        for (title, selector, key) in commands {
+            let item = try XCTUnwrap(edit.items.first { $0.title == title })
+            XCTAssertEqual(item.action, NSSelectorFromString(selector))
+            XCTAssertEqual(item.keyEquivalent, key)
+            XCTAssertNil(item.target, "Text commands must follow the first responder")
+            XCTAssertEqual(item.keyEquivalentModifierMask, title == "Redo" ? [.command, .shift] : [.command])
+        }
         let developers = menu.items.compactMap(\.submenu).filter { $0.title == "Developer" }
         XCTAssertEqual(developers.count, 1)
         let catalog = try XCTUnwrap(developers.first?.items.first)
