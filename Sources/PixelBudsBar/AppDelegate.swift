@@ -16,7 +16,7 @@ extension Notification.Name {
     static let openPixelBudsSettings = Notification.Name("openPixelBudsSettings")
 }
 
-/// Owns device monitoring, status artwork, and the settings window.
+/// Owns device monitoring, the native status popup, artwork, and settings.
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, ObservableObject {
     let model = BudsViewModel(waitForProviders: true, bluetoothAllowed: false,
@@ -33,6 +33,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
     @Published var statusDescription = "Headphones"
     @Published private(set) var statusIsInserted = true
     var dismissPopup: (() -> Void)?
+    private var menuBarController: NativeMenuBarController?
     private var statusAppearance = NSAppearance(named: .aqua)!
     private var cancellables: Set<AnyCancellable> = []
     private var batteryVisibility = StatusBatteryVisibility()
@@ -52,6 +53,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
     private var settingsHoldsConnection = false
 
     func applicationWillTerminate(_ notification: Notification) {
+        menuBarController?.invalidate()
         outputSpectrum.stop()
         raycastBridge?.stop()
     }
@@ -77,9 +79,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
         fileMenu.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         fileItem.submenu = fileMenu
         menu.addItem(fileItem)
+        let developerItem = NSMenuItem()
+        let developerMenu = NSMenu(title: "Developer")
+        let catalogItem = NSMenuItem(title: "Device Catalog…", action: #selector(menuOpenCatalog), keyEquivalent: "")
+        catalogItem.target = self
+        developerMenu.addItem(catalogItem)
+        developerItem.submenu = developerMenu
+        menu.addItem(developerItem)
         NSApp.mainMenu = menu
 
         refreshStatusItem()
+        menuBarController = NativeMenuBarController(delegate: self)
         observeModel()
 
         // A permanent ticket keeps battery alerts and device state current
@@ -156,14 +166,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
     // MARK: - Setup
 
     func setStatusInserted(_ inserted: Bool) {
-        // SwiftUI writes its insertion binding back while updating the scene.
+        // Native visibility changes can feed back through the status observer.
         guard statusIsInserted != inserted else { return }
         statusIsInserted = inserted
     }
 
     func setStatusAppearance(_ colorScheme: ColorScheme) {
         let name: NSAppearance.Name = colorScheme == .dark ? .darkAqua : .aqua
-        // MenuBarExtra can recreate its label when published artwork changes.
+        // Appearance updates can repeat while status artwork is replaced.
         guard statusAppearance.name != name else { return }
         statusAppearance = NSAppearance(named: name)!
         refreshStatusItem()
@@ -302,6 +312,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
     func checkForUpdates() {
         updater.checkForUpdates()
     }
+
+    @objc private func menuOpenCatalog() { extensionHost.showCatalog() }
 
     @objc private func menuOpenSettings() {
         openSettings()

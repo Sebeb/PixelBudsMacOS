@@ -43,6 +43,7 @@ struct PopupContentView: View {
     @Namespace private var noiseSelection
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dismissMenuBarPopup) private var dismissMenuBarPopup
 
     let presentation: PopupPresentation
     var writeError: String? = nil
@@ -185,6 +186,7 @@ struct PopupContentView: View {
         .frame(width: PopupArtworkLayout.popupWidth)
         .onExitCommand {
             if showingDevices { showingDevices = false }
+            else if let dismissMenuBarPopup { dismissMenuBarPopup() }
             else { dismiss() }
         }
     }
