@@ -116,6 +116,17 @@ retryable. A retry hint does not authorize replaying Find or other actions.
 Canonical state stays separate from a pending choice. Device rejections appear
 as write errors, without poisoning connection state.
 
+The configurable noise-control shortcut starts unassigned and cycles the live
+provider's advertised modes in descriptor order. Rapid presses advance from the
+latest pending choice through the shared queue. A confirmed provider result or a
+newer matching canonical snapshot is required before reporting success; an
+accepted transport write alone is insufficient. Session replacement cancels
+pending feedback. When the main popup is closed, shortcut confirmation presents
+a rounded material HUD with the shared mode glyph and provider name, highlights
+the status item and dismisses after two seconds. New feedback restarts that timer.
+Opening the main popup dismisses the HUD; clicking the HUD opens the popup.
+Shortcut presses while the main popup is open keep it open without a second HUD.
+
 ## Google invariants
 
 The Google provider preserves these hardware constraints:

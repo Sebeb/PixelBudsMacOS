@@ -144,6 +144,11 @@ struct SettingsView: View {
                     Spacer()
                     KeyboardShortcuts.Recorder(for: .ringBuds)
                 }
+                HStack {
+                    Text("Noise control shortcut")
+                    Spacer()
+                    KeyboardShortcuts.Recorder(for: .cycleNoiseMode)
+                }
                 if loginItem.state == .requiresApproval {
                     HStack {
                         Image(systemName: "exclamationmark.triangle.fill")
