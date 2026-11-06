@@ -159,6 +159,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
     func applicationDidBecomeActive(_ notification: Notification) { bluetoothAccess.refresh() }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        menuBarController?.restoreStatusItem()
         openSettings()
         return true
     }
@@ -166,7 +167,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
     // MARK: - Setup
 
     func setStatusInserted(_ inserted: Bool) {
-        // Native visibility changes can feed back through the status observer.
+        // Status refreshes can repeat the same requested insertion policy.
         guard statusIsInserted != inserted else { return }
         statusIsInserted = inserted
     }

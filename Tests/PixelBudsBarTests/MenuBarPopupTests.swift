@@ -72,6 +72,8 @@ final class MenuBarPopupTests: XCTestCase {
         for cycle in 1...3 {
             controller.togglePopup()
             settle()
+            XCTAssertEqual(try XCTUnwrap(panel.contentView?.subviews.first).frame,
+                           panel.contentView?.bounds, "Hosted content must match chrome on each presentation")
             XCTAssertEqual(appears, cycle)
             XCTAssertEqual(disappears, cycle - 1)
             if cycle == 1 {
@@ -80,6 +82,7 @@ final class MenuBarPopupTests: XCTestCase {
                 settle()
                 XCTAssertEqual(panel.frame.height, 260)
                 XCTAssertEqual(panel.frame.maxY, top)
+                XCTAssertEqual(try XCTUnwrap(panel.contentView?.subviews.first).frame, panel.contentView?.bounds)
                 XCTAssertEqual(appears, 1)
                 XCTAssertEqual(disappears, 0)
             }
@@ -91,6 +94,7 @@ final class MenuBarPopupTests: XCTestCase {
             settle()
             XCTAssertEqual(disappears, cycle)
             delegate.setStatusInserted(true)
+            size.height = CGFloat(100 + cycle * 30)
         }
         controller.togglePopup()
         settle()
@@ -121,6 +125,44 @@ final class MenuBarPopupTests: XCTestCase {
         delegate.setStatusInserted(true)
         settle()
         XCTAssertFalse(item.isVisible, "Model refresh must not undo an external menu bar removal")
+    }
+
+    func testRemovalRecoveryRespectsAutohideAndPermissionTransitions() throws {
+        guard ProcessInfo.processInfo.environment["MENU_BAR_POPUP_NATIVE_EVIDENCE"] != nil else {
+            throw XCTSkip("Set MENU_BAR_POPUP_NATIVE_EVIDENCE to exercise an inert native status item")
+        }
+        _ = NSApplication.shared
+        let delegate = AppDelegate()
+        var allowed = true
+        let access = BluetoothAccess(read: { allowed ? .allowed : .denied })
+        access.refresh()
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        let controller = NativeMenuBarController(delegate: delegate, statusItem: item, bluetoothAccess: access) {
+            AnyView(EmptyView())
+        }
+        defer { controller.invalidate() }
+        XCTAssertTrue(item.isVisible)
+        item.isVisible = false
+        delegate.setStatusInserted(false)
+        controller.restoreStatusItem()
+        XCTAssertFalse(item.isVisible, "Explicit restore must retain requested autohide")
+        delegate.setStatusInserted(true)
+        XCTAssertTrue(item.isVisible)
+
+        item.isVisible = false
+        delegate.setStatusInserted(false)
+        delegate.setStatusInserted(true)
+        XCTAssertFalse(item.isVisible, "Ordinary status updates must retain intentional removal")
+        access.refresh()
+        XCTAssertFalse(item.isVisible, "Repeated authorization state must retain intentional removal")
+        allowed = false
+        access.refresh()
+        XCTAssertTrue(item.isVisible, "Permission loss must clear the removal fence")
+        item.isVisible = false
+        access.refresh()
+        XCTAssertFalse(item.isVisible, "Repeated missing permission must not continually reinsert the item")
+        controller.restoreStatusItem()
+        XCTAssertTrue(item.isVisible, "Explicit app reopen must clear the removal fence")
     }
 
     func testRenderIndependentNativeChromeFixtures() throws {
