@@ -111,6 +111,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
             self.model.ringBuds(.both)
         }
 
+        KeyboardShortcuts.onKeyUp(for: .cycleNoiseMode) { [weak self] in
+            guard let self else { return }
+            self.model.cycleNoiseMode(showFeedback: self.menuBarController?.isPopupVisible != true)
+        }
+        model.$shortcutNoiseMode.sink { [weak self] mode in
+            if let mode { self?.menuBarController?.showNoiseHUD(mode) }
+            else { self?.menuBarController?.dismissNoiseHUD() }
+        }.store(in: &cancellables)
+
         NotificationCenter.default.addObserver(
             forName: .openPixelBudsSettings,
             object: nil,

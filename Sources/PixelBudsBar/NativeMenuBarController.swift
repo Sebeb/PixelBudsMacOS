@@ -90,6 +90,11 @@ final class NativeMenuBarController: NSObject {
     private weak var delegate: AppDelegate?
     private let item: NSStatusItem
     private let panel: MenuBarPopupPanel
+    private let noisePanel: MenuBarPopupPanel
+    private var noiseHost: NSHostingView<AnyView>?
+    private var noiseHideTask: Task<Void, Never>?
+    var isPopupVisible: Bool { panel.isVisible }
+    var isNoiseHUDVisible: Bool { noisePanel.isVisible }
     private var subscriptions = Set<AnyCancellable>()
     private var visibilityObservation: NSKeyValueObservation?
     private var localMonitor: Any?
@@ -102,10 +107,11 @@ final class NativeMenuBarController: NSObject {
     private let makeContent: () -> AnyView
 
     init(delegate: AppDelegate, statusItem: NSStatusItem? = nil, panel: MenuBarPopupPanel? = nil,
-         bluetoothAccess: BluetoothAccess? = nil,
+         bluetoothAccess: BluetoothAccess? = nil, noisePanel: MenuBarPopupPanel? = nil,
          makeContent: (() -> AnyView)? = nil) {
         self.delegate = delegate
         self.panel = panel ?? MenuBarPopupPanel()
+        self.noisePanel = noisePanel ?? MenuBarPopupPanel()
         self.makeContent = makeContent ?? { [weak delegate] in
             guard let delegate else { return AnyView(EmptyView()) }
             return AnyView(BudsPopoverView(model: delegate.model, bluetoothAccess: delegate.bluetoothAccess,
@@ -180,6 +186,7 @@ final class NativeMenuBarController: NSObject {
     @objc func togglePopup() {
         if panel.isVisible { dismiss(); return }
         guard let delegate, item.isVisible else { return }
+        dismissNoiseHUD()
         popupGeneration += 1
         let generation = popupGeneration
         let content = makeContent()
@@ -224,7 +231,47 @@ final class NativeMenuBarController: NSObject {
         dismiss()
     }
 
+    func showNoiseHUD(_ mode: NoiseMode, duration: Duration = .seconds(2)) {
+        guard !panel.isVisible, item.isVisible else { return }
+        dismissNoiseHUD()
+        let content = Button { [weak self] in self?.togglePopup() } label: {
+            NoiseHUDContent(mode: mode)
+        }.buttonStyle(.plain)
+        let host = NSHostingView(rootView: AnyView(content))
+        noiseHost = host
+        host.frame = CGRect(origin: .zero, size: host.fittingSize)
+        host.autoresizingMask = [.width, .height]
+        noisePanel.contentView?.addSubview(host)
+        noisePanel.setAccessibilityLabel(mode.name)
+        repositionNoiseHUD()
+        item.button?.highlight(true)
+        noisePanel.orderFrontRegardless()
+        noiseHideTask = Task { [weak self] in
+            do { try await Task.sleep(for: duration) } catch { return }
+            self?.dismissNoiseHUD()
+        }
+    }
+
+    func dismissNoiseHUD() {
+        noiseHideTask?.cancel()
+        noiseHideTask = nil
+        noisePanel.orderOut(nil)
+        noiseHost?.removeFromSuperview()
+        noiseHost = nil
+        item.button?.highlight(panel.isVisible)
+    }
+
+    private func repositionNoiseHUD() {
+        guard let host = noiseHost, let button = item.button,
+              let window = button.window, let screen = window.screen else { return }
+        let anchor = window.convertToScreen(button.convert(button.bounds, to: nil))
+        noisePanel.setFrame(MenuBarPopupGeometry.frame(contentSize: host.fittingSize, button: anchor,
+            screen: screen.frame, visible: screen.visibleFrame), display: true)
+        if let bounds = noisePanel.contentView?.bounds { host.frame = bounds }
+    }
+
     private func reposition() {
+        repositionNoiseHUD()
         guard let button = item.button, let window = button.window, let screen = window.screen,
               hostingView != nil else { return }
         let anchor = window.convertToScreen(button.convert(button.bounds, to: nil))
@@ -243,6 +290,7 @@ final class NativeMenuBarController: NSObject {
     }
 
     func dismiss() {
+        dismissNoiseHUD()
         popupGeneration += 1
         if let localMonitor { NSEvent.removeMonitor(localMonitor); self.localMonitor = nil }
         if let globalMonitor { NSEvent.removeMonitor(globalMonitor); self.globalMonitor = nil }
@@ -258,5 +306,26 @@ final class NativeMenuBarController: NSObject {
         visibilityObservation = nil
         subscriptions.removeAll()
         NSStatusBar.system.removeStatusItem(item)
+    }
+}
+
+
+struct NoiseHUDContent: View {
+    let mode: NoiseMode
+
+    var body: some View {
+        HStack(spacing: 16) {
+            if let image = NoiseControlIcon.image(for: mode) {
+                Image(nsImage: image).resizable().frame(width: 32, height: 32)
+            } else {
+                Image(systemName: "waveform").font(.system(size: 30))
+            }
+            Text(mode.name).font(.system(size: 17, weight: .medium))
+        }
+        .padding(.horizontal, 24)
+        .padding(.vertical, 22)
+        .frame(minWidth: 230, alignment: .leading)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }
