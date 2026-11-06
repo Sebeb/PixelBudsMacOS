@@ -7,7 +7,7 @@ import GalaxyBudsProtocol
 public enum Catalog {
     public static let extensionID = "com.kshmlg.extension.galaxy-buds"
     public static let publisherID = "com.kshmlg"
-    public static let version = ExtensionVersion(0, 1, 3)
+    public static let version = ExtensionVersion(0, 1, 4)
     public static let executable = "GalaxyBudsExtension"
     public static let ambientLevelFeature = extensionID + ".ambientLevel"
 
