@@ -15,22 +15,63 @@ enum NoiseShortcut {
         return NoiseMode(id: next.id, name: next.name, category: next.category)
     }
 
-    /// Accepted means transport success only. Wait for a newer canonical report.
-    @MainActor
-    static func confirm(_ result: CommandResult, mode: NoiseMode, after revision: UInt64,
-                        timeout: Duration = .seconds(5),
-                        snapshot: () throws -> DeviceSnapshot?) async throws {
-        if result.status == .confirmed { return }
-        guard result.status == .accepted else {
-            throw ProviderCommandError(description: result.message ?? "Noise mode was not confirmed", retryable: result.retryable)
+    static func next(in snapshot: DeviceSnapshot, pending: NoiseMode?, bothInCase: Bool) -> NoiseMode? {
+        guard !bothInCase else { return nil }
+        return next(in: snapshot, pending: pending)
+    }
+}
+
+/// Confirmation belongs to shortcut feedback, never to the serialized write queue.
+@MainActor
+final class NoiseShortcutFeedback {
+    private(set) var target: NoiseMode?
+    private(set) var token: UUID?
+    private var waiting: (context: SessionContext, revision: UInt64)?
+    private var expiry: Task<Void, Never>?
+    private let confirmed: (NoiseMode) -> Void
+
+    init(confirmed: @escaping (NoiseMode) -> Void) { self.confirmed = confirmed }
+
+    func begin(_ mode: NoiseMode) {
+        cancel()
+        target = mode
+        token = UUID()
+    }
+
+    func cancel() {
+        expiry?.cancel()
+        expiry = nil
+        waiting = nil
+        target = nil
+        token = nil
+    }
+
+    func completed(_ result: CommandResult, token: UUID, context: SessionContext,
+                   revision: UInt64, snapshot: DeviceSnapshot?, timeout: Duration = .seconds(5)) {
+        guard self.token == token else { return }
+        if result.status == .confirmed { publish(); return }
+        guard result.status == .accepted else { cancel(); return }
+        waiting = (context, revision)
+        expiry = Task { [weak self] in
+            do { try await Task.sleep(for: timeout) } catch { return }
+            guard self?.token == token else { return }
+            self?.cancel()
         }
-        let deadline = ContinuousClock.now + timeout
-        while ContinuousClock.now < deadline {
-            try Task.checkCancellation()
-            if let state = try snapshot(), state.revision > revision,
-               state.features.contains(where: { $0.id == CommonFeature.noiseControl && $0.availability == .ready && $0.value == .choice(mode.id) }) { return }
-            try await Task.sleep(for: .milliseconds(50))
-        }
-        throw ProviderCommandError(description: "Noise mode confirmation timed out")
+        update(snapshot)
+    }
+
+    func update(_ snapshot: DeviceSnapshot?) {
+        guard let waiting else { return }
+        guard let snapshot, snapshot.context == waiting.context else { cancel(); return }
+        if snapshot.revision > waiting.revision,
+           snapshot.features.contains(where: {
+               $0.id == CommonFeature.noiseControl && $0.availability == .ready && $0.value == target.map { .choice($0.id) }
+           }) { publish() }
+    }
+
+    private func publish() {
+        guard let target else { return }
+        cancel()
+        confirmed(target)
     }
 }

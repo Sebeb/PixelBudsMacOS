@@ -43,25 +43,91 @@ final class NoiseShortcutTests: XCTestCase {
         XCTAssertNil(NoiseShortcut.next(in: state, pending: nil))
     }
 
-    func testAcceptedNeedsFreshMatchingTelemetry() async throws {
+    func testFeedbackRequiresFreshTelemetryAndRejectsSupersededCompletions() throws {
+        var state = fixture()
+        let first = try XCTUnwrap(NoiseShortcut.next(in: state, pending: nil))
+        let second = try XCTUnwrap(NoiseShortcut.next(in: state, pending: first))
+        var shown: [NoiseMode] = []
+        let feedback = NoiseShortcutFeedback { shown.append($0) }
+        feedback.begin(first)
+        let oldToken = try XCTUnwrap(feedback.token)
+        feedback.completed(.init(status: .accepted), token: oldToken, context: state.context, revision: 1, snapshot: state)
+        XCTAssertTrue(shown.isEmpty)
+        feedback.begin(second)
+        let token = try XCTUnwrap(feedback.token)
+        feedback.completed(.init(status: .confirmed), token: oldToken, context: state.context, revision: 1, snapshot: state)
+        XCTAssertTrue(shown.isEmpty, "Superseded writes must not display feedback")
+        state.features[0].value = .choice(second.id)
+        feedback.completed(.init(status: .accepted), token: token, context: state.context, revision: 1, snapshot: state)
+        XCTAssertTrue(shown.isEmpty, "A retained matching value cannot confirm")
+        state.revision = 2
+        feedback.update(state)
+        XCTAssertEqual(shown, [second])
+        feedback.update(state)
+        XCTAssertEqual(shown, [second], "Each shortcut emits at most once")
+        feedback.begin(first)
+        feedback.completed(.init(status: .confirmed), token: try XCTUnwrap(feedback.token), context: state.context, revision: 2, snapshot: state)
+        XCTAssertEqual(shown, [second, first])
+    }
+
+    func testFeedbackCancellationSessionReplacementRejectionAndExpiry() async throws {
         var state = fixture()
         let mode = try XCTUnwrap(NoiseShortcut.next(in: state, pending: nil))
-        state.features[0].value = .choice(mode.id)
-        do {
-            try await NoiseShortcut.confirm(.init(status: .accepted), mode: mode, after: 1, timeout: .milliseconds(60)) { state }
-            XCTFail("A retained value must not confirm a write")
-        } catch {}
-        state.revision = 2
-        try await NoiseShortcut.confirm(.init(status: .accepted), mode: mode, after: 1) { state }
-        try await NoiseShortcut.confirm(.init(status: .confirmed), mode: mode, after: 2) { nil }
-        do {
-            try await NoiseShortcut.confirm(.init(status: .rejected), mode: mode, after: 1) { state }
-            XCTFail("A rejection must not become success")
-        } catch {}
-        do {
-            try await NoiseShortcut.confirm(.init(status: .accepted), mode: mode, after: 1) { throw CancellationError() }
-            XCTFail("A replaced session must not confirm")
-        } catch {}
+        var shown: [NoiseMode] = []
+        let feedback = NoiseShortcutFeedback { shown.append($0) }
+        for replacement in [false, true] {
+            feedback.begin(mode)
+            feedback.completed(.init(status: .accepted), token: try XCTUnwrap(feedback.token),
+                context: state.context, revision: 1, snapshot: state)
+            if replacement {
+                state.context = .init(instanceID: UUID(), sessionID: UUID(), deviceID: "fixture")
+                feedback.update(state)
+            } else { feedback.cancel() }
+            state.revision = 2
+            state.features[0].value = .choice(mode.id)
+            feedback.update(state)
+            XCTAssertTrue(shown.isEmpty)
+            state = fixture()
+        }
+        feedback.begin(mode)
+        feedback.completed(.init(status: .rejected), token: try XCTUnwrap(feedback.token), context: state.context, revision: 1, snapshot: state)
+        XCTAssertNil(feedback.token)
+        feedback.begin(mode)
+        feedback.completed(.init(status: .accepted), token: try XCTUnwrap(feedback.token), context: state.context,
+            revision: 1, snapshot: state, timeout: .milliseconds(20))
+        try await Task.sleep(for: .milliseconds(60))
+        XCTAssertNil(feedback.token)
+        XCTAssertTrue(shown.isEmpty)
+    }
+
+    func testAcceptedFeedbackDoesNotBlockSharedQueueOrFailWrites() async throws {
+        final class Session {}
+        let state = fixture()
+        let first = try XCTUnwrap(NoiseShortcut.next(in: state, pending: nil))
+        let second = try XCTUnwrap(NoiseShortcut.next(in: state, pending: first))
+        var shown: [NoiseMode] = []
+        var writes: [NoiseMode] = []
+        let feedback = NoiseShortcutFeedback { shown.append($0) }
+        let queue = NoiseControlQueue<Session>(write: { _, mode in
+            writes.append(mode)
+            if let token = feedback.token, feedback.target == mode {
+                feedback.completed(.init(status: .accepted), token: token, context: state.context, revision: 1, snapshot: state)
+            }
+        }, selectionChanged: { _ in }, succeeded: { _ in }, failed: { _ in XCTFail("Feedback cannot fail a write") })
+        queue.update(session: Session(), bothInCase: false)
+        feedback.begin(first)
+        try await queue.selectAndWait(first, deadline: Date().addingTimeInterval(1))
+        XCTAssertNotNil(feedback.token, "Confirmation remains pending after queue completion")
+        feedback.cancel()
+        try await queue.selectAndWait(second, deadline: Date().addingTimeInterval(1))
+        XCTAssertEqual(writes, [first, second], "A subsequent choice must not wait for HUD confirmation")
+        XCTAssertTrue(shown.isEmpty)
+    }
+
+    func testDockedShortcutDoesNotChooseAQueuedMode() {
+        let state = fixture()
+        XCTAssertNil(NoiseShortcut.next(in: state, pending: nil, bothInCase: true))
+        XCTAssertNotNil(NoiseShortcut.next(in: state, pending: nil, bothInCase: false))
     }
 
     func testNativeHUDLifetimeAndMainPopupExclusion() throws {
@@ -71,7 +137,7 @@ final class NoiseShortcutTests: XCTestCase {
         _ = NSApplication.shared
         let delegate = AppDelegate()
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        let hud = MenuBarPopupPanel()
+        let hud = MenuBarPopupPanel(material: .hudWindow)
         let panel = MenuBarPopupPanel()
         let controller = NativeMenuBarController(delegate: delegate, statusItem: item, panel: panel, noisePanel: hud) {
             AnyView(Text("Headphones").frame(width: 300, height: 200))

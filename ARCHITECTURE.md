@@ -117,10 +117,13 @@ Canonical state stays separate from a pending choice. Device rejections appear
 as write errors, without poisoning connection state.
 
 The configurable noise-control shortcut starts unassigned and cycles the live
-provider's advertised modes in descriptor order. Rapid presses advance from the
+provider's advertised modes in descriptor order, ignoring presses while all
+listening components are docked. Rapid presses advance from the
 latest pending choice through the shared queue. A confirmed provider result or a
-newer matching canonical snapshot is required before reporting success; an
-accepted transport write alone is insufficient. Session replacement cancels
+newer matching canonical snapshot is required before displaying HUD feedback; an
+accepted transport write alone is insufficient. This feedback confirmation runs
+independently of queue completion so accepted writes never delay later choices
+or change picker and automation error behavior. Session replacement cancels
 pending feedback. When the main popup is closed, shortcut confirmation presents
 a rounded material HUD with the shared mode glyph and provider name, highlights
 the status item and dismisses after two seconds. New feedback restarts that timer.

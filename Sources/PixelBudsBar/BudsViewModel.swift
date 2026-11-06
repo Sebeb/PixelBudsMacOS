@@ -58,6 +58,8 @@ final class BudsViewModel: ObservableObject {
         didSet {
             retainDisplayState()
             updateNoiseControlQueue()
+            if snapshot?.bothInCase == true { shortcutNoiseFeedback.cancel() }
+            shortcutNoiseFeedback.update(snapshot?.neutral)
         }
     }
     /// Last error from an individual setting write (not a connection drop).
@@ -72,7 +74,7 @@ final class BudsViewModel: ObservableObject {
             if oldValue !== connection {
                 popoverRefresh.reset()
                 noiseControlQueue.reset()
-                shortcutNoiseTarget = nil
+                shortcutNoiseFeedback.cancel()
                 shortcutNoiseMode = nil
             }
         }
@@ -445,12 +447,15 @@ final class BudsViewModel: ObservableObject {
     }
 
     @Published private(set) var shortcutNoiseMode: NoiseMode?
-    private var shortcutNoiseTarget: NoiseMode?
+    private lazy var shortcutNoiseFeedback = NoiseShortcutFeedback { [weak self] in
+        self?.shortcutNoiseMode = $0
+    }
 
     func cycleNoiseMode(showFeedback: Bool = true) {
         guard connectionState == .connected, let state = snapshot?.neutral,
-              let mode = NoiseShortcut.next(in: state, pending: pendingAnc) else { return }
-        shortcutNoiseTarget = showFeedback ? mode : nil
+              let mode = NoiseShortcut.next(in: state, pending: pendingAnc, bothInCase: snapshot?.bothInCase != false) else { return }
+        shortcutNoiseFeedback.cancel()
+        if showFeedback { shortcutNoiseFeedback.begin(mode) }
         noiseControlQueue.select(mode)
     }
 
@@ -460,22 +465,16 @@ final class BudsViewModel: ObservableObject {
             guard self?.connection === connection else { throw CancellationError() }
             guard let self else { throw CancellationError() }
             let revision = self.snapshot?.neutral?.revision ?? 0
+            let feedbackToken = self.shortcutNoiseFeedback.target == mode ? self.shortcutNoiseFeedback.token : nil
             let result = try await self.sendOperation(.set(featureID: CommonFeature.noiseControl, value: .choice(mode.id)))
-            try await NoiseShortcut.confirm(result, mode: mode, after: revision) {
-                guard self.connection === connection else { throw CancellationError() }
-                return self.snapshot?.neutral
+            if let feedbackToken {
+                self.shortcutNoiseFeedback.completed(result, token: feedbackToken, context: connection.context,
+                    revision: revision, snapshot: self.snapshot?.neutral)
             }
         }, selectionChanged: { [weak self] in self?.pendingAnc = $0 },
-        succeeded: { [weak self] mode in
-            guard let self else { return }
-            self.lastWriteError = nil
-            if self.shortcutNoiseTarget == mode {
-                self.shortcutNoiseTarget = nil
-                self.shortcutNoiseMode = mode
-            }
-        },
+        succeeded: { [weak self] _ in self?.lastWriteError = nil },
         failed: { [weak self] in
-            self?.shortcutNoiseTarget = nil
+            self?.shortcutNoiseFeedback.cancel()
             self?.lastWriteError = String(describing: $0)
         })
     private func updateNoiseControlQueue() {
@@ -485,7 +484,7 @@ final class BudsViewModel: ObservableObject {
     func setAnc(_ mode: NoiseMode) {
         guard connectionState == .connected,
               snapshot?.neutral?.profile.features.first(where: { $0.id == CommonFeature.noiseControl })?.choices.contains(where: { $0.id == mode.id }) == true else { return }
-        shortcutNoiseTarget = nil
+        shortcutNoiseFeedback.cancel()
         noiseControlQueue.select(mode)
     }
     func setFeature(_ descriptor: FeatureDescriptor, value: FeatureValue, context displayedContext: SessionContext? = nil) {
@@ -509,7 +508,7 @@ final class BudsViewModel: ObservableObject {
                   let mode = snapshot?.neutral?.profile.features.first(where: { $0.id == id })?.noiseModes.first(where: { $0.id == choice }) else {
                 throw ProviderCommandError(description: "Noise mode is unavailable")
             }
-            shortcutNoiseTarget = nil
+            shortcutNoiseFeedback.cancel()
             try await noiseControlQueue.selectAndWait(NoiseMode(id: mode.id, name: mode.name, category: mode.category), deadline: deadline)
             return CommandResult(status: .confirmed)
         }
