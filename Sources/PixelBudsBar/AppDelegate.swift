@@ -64,29 +64,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
         StatusDisplay.migrateAutohide()
         NSApp.setActivationPolicy(.accessory)
 
-        let menu = NSMenu()
-        let applicationItem = NSMenuItem()
-        let applicationMenu = NSMenu()
-        let settingsItem = NSMenuItem(title: "Settings…", action: #selector(menuOpenSettings), keyEquivalent: ",")
-        settingsItem.target = self
-        applicationMenu.addItem(settingsItem)
-        applicationMenu.addItem(.separator())
-        applicationMenu.addItem(withTitle: "Quit Pixel Buds Bar", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
-        applicationItem.submenu = applicationMenu
-        menu.addItem(applicationItem)
-        let fileItem = NSMenuItem()
-        let fileMenu = NSMenu(title: "File")
-        fileMenu.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
-        fileItem.submenu = fileMenu
-        menu.addItem(fileItem)
-        let developerItem = NSMenuItem()
-        let developerMenu = NSMenu(title: "Developer")
-        let catalogItem = NSMenuItem(title: "Device Catalog…", action: #selector(menuOpenCatalog), keyEquivalent: "")
-        catalogItem.target = self
-        developerMenu.addItem(catalogItem)
-        developerItem.submenu = developerMenu
-        menu.addItem(developerItem)
-        NSApp.mainMenu = menu
+        NSApp.mainMenu = makeMainMenu()
 
         refreshStatusItem()
         menuBarController = NativeMenuBarController(delegate: self)
@@ -312,6 +290,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
 
     func checkForUpdates() {
         updater.checkForUpdates()
+    }
+
+    func makeMainMenu() -> NSMenu {
+        let menu = NSMenu()
+        let applicationItem = NSMenuItem()
+        let applicationMenu = NSMenu()
+        let settingsItem = NSMenuItem(title: "Settings…", action: #selector(menuOpenSettings), keyEquivalent: ",")
+        settingsItem.target = self
+        applicationMenu.addItem(settingsItem)
+        applicationMenu.addItem(.separator())
+        applicationMenu.addItem(withTitle: "Quit Pixel Buds Bar", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        applicationItem.submenu = applicationMenu
+        menu.addItem(applicationItem)
+        let fileItem = NSMenuItem()
+        let fileMenu = NSMenu(title: "File")
+        fileMenu.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        fileItem.submenu = fileMenu
+        menu.addItem(fileItem)
+        let developerItem = NSMenuItem()
+        let developerMenu = NSMenu(title: "Developer")
+        let catalogItem = NSMenuItem(title: "Device Catalog…", action: #selector(menuOpenCatalog), keyEquivalent: "")
+        catalogItem.target = self
+        developerMenu.addItem(catalogItem)
+        developerItem.submenu = developerMenu
+        menu.addItem(developerItem)
+        return menu
     }
 
     @objc private func menuOpenCatalog() { extensionHost.showCatalog() }
