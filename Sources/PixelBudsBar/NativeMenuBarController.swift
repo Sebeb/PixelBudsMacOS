@@ -102,6 +102,7 @@ final class NativeMenuBarController: NSObject {
     private let makeContent: () -> AnyView
 
     init(delegate: AppDelegate, statusItem: NSStatusItem? = nil, panel: MenuBarPopupPanel? = nil,
+         bluetoothAccess: BluetoothAccess? = nil,
          makeContent: (() -> AnyView)? = nil) {
         self.delegate = delegate
         self.panel = panel ?? MenuBarPopupPanel()
@@ -146,9 +147,18 @@ final class NativeMenuBarController: NSObject {
             MainActor.assumeIsolated {
                 guard let self, !self.applyingVisibility else { return }
                 self.userRemoved = !item.isVisible
-                self.delegate?.setStatusInserted(item.isVisible)
+                // Removal is distinct from the delegate's requested autohide
+                // policy, which must still apply when the user restores it.
+                if !item.isVisible { self.dismiss() }
             }
         }
+        let access = bluetoothAccess ?? delegate.bluetoothAccess
+        var wasAllowed = access.state == .allowed
+        access.$state.removeDuplicates().sink { [weak self] state in
+            let lostPermission = wasAllowed && state != .allowed
+            wasAllowed = state == .allowed
+            if lostPermission { self?.restoreStatusItem() }
+        }.store(in: &subscriptions)
         NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)
             .sink { [weak self] _ in self?.dismiss() }.store(in: &subscriptions)
         NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)
@@ -216,6 +226,16 @@ final class NativeMenuBarController: NSObject {
         let anchor = window.convertToScreen(button.convert(button.bounds, to: nil))
         panel.setFrame(MenuBarPopupGeometry.frame(contentSize: contentSize, button: anchor,
                                                   screen: screen.frame, visible: screen.visibleFrame), display: true)
+        // The material starts at zero size. Flexible autoresizing applies its
+        // first growth to the host's natural size unless we normalize the frame.
+        if let bounds = panel.contentView?.bounds { hostingView?.frame = bounds }
+    }
+
+    func restoreStatusItem() {
+        userRemoved = false
+        applyingVisibility = true
+        item.isVisible = delegate?.statusIsInserted ?? false
+        applyingVisibility = false
     }
 
     func dismiss() {
