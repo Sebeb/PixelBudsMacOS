@@ -41,6 +41,36 @@ final class PopupArtworkPresentationTests: XCTestCase {
         XCTAssertNil(presentation(resources: root, componentPhoto: true).productImage)
     }
 
+    func testUpdatedPackageArtworkReplacesRemovedCachedPathsWithoutChangingTelemetry() throws {
+        let root = try resources()
+        for componentPhoto in [false, true] {
+            let original = presentation(resources: root, componentPhoto: componentPhoto)
+            var cache = try XCTUnwrap(original.retained)
+            var catalog = try XCTUnwrap(cache.neutral?.profile)
+            catalog.features = [.init(id: "fixture.new", name: "New capability", verification: .experimental,
+                                      access: .readWrite, editor: .toggle)]
+            cache.neutral?.profile.popupArtwork?.path = "removed.jpg"
+            if componentPhoto { cache.neutral?.profile.components[0].popupArtwork?.path = "removed.jpg" }
+            var current = PopupPresentation(snapshot: nil, retained: cache, connection: .idle,
+                resourcesURL: root, catalogProfile: catalog)
+            if componentPhoto {
+                XCTAssertEqual(current.components[0].image.size, NSSize(width: 200, height: 100))
+            } else {
+                XCTAssertEqual(current.productImage?.size, NSSize(width: 200, height: 100))
+            }
+            XCTAssertEqual(current.components.map(\.percent), [10, 100])
+            XCTAssertFalse(current.ancEnabled)
+            XCTAssertEqual(current.artworkProfile?.features, cache.neutral?.profile.features)
+            XCTAssertEqual(current.artworkProfile?.components.map(\.id), ["left", "right"])
+            current.catalogProfile?.components[0].role = .headset
+            XCTAssertEqual(current.artworkProfile, cache.neutral?.profile)
+            current.catalogProfile = catalog
+            XCTAssertEqual(cache.neutral?.profile.popupArtwork?.path, "removed.jpg")
+            current.catalogProfile?.id = "unrelated"
+            XCTAssertNil(current.productImage)
+        }
+    }
+
     func testBatteryWidthMatchesScaledImageInsteadOfPopupWidth() {
         let portrait = PopupArtworkLayout.imageWidth(NSSize(width: 80, height: 100), height: 108,
                                                      availableWidth: PopupArtworkLayout.contentWidth)

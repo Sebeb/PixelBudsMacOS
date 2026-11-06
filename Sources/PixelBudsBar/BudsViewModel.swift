@@ -306,6 +306,10 @@ final class BudsViewModel: ObservableObject {
         }
     }
 
+    var selectedCatalogProfile: ModelProfile? {
+        guard let profile = snapshot?.neutral?.profile ?? lastKnown?.neutral?.profile else { return nil }
+        return providers.lazy.flatMap { $0.manifest.models }.first { $0.id == profile.id }
+    }
     var selectedResourcesURL: URL? {
         guard let profile = snapshot?.neutral?.profile ?? lastKnown?.neutral?.profile else { return nil }
         return providers.first { $0.manifest.models.contains { $0.id == profile.id } }?.resourcesURL

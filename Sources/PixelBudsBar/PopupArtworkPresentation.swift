@@ -7,9 +7,30 @@ extension PopupPresentation {
         (connected ? snapshot?.neutral : nil) ?? retained?.neutral
     }
 
+    /// Refresh only visual references from the installed catalog. Cached telemetry,
+    /// topology and capabilities remain history, even when package paths change.
+    var artworkProfile: ModelProfile? {
+        guard var profile = artworkSnapshot?.profile else { return nil }
+        guard !connected, let catalogProfile, catalogProfile.id == profile.id,
+              profile.components.allSatisfy({ cached in
+                  catalogProfile.components.contains { $0.id == cached.id && $0.role == cached.role }
+              }) else { return profile }
+        profile.menuBarArtwork = catalogProfile.menuBarArtwork
+        profile.popupArtwork = catalogProfile.popupArtwork
+        profile.artworkVariants = catalogProfile.artworkVariants
+        profile.components = profile.components.map { component in
+            var result = component
+            let current = catalogProfile.components.first { $0.id == component.id && $0.role == component.role }!
+            result.menuBarArtwork = current.menuBarArtwork
+            result.popupArtwork = current.popupArtwork
+            return result
+        }
+        return profile
+    }
+
     /// A complete product render appears once when the provider has no component photographs.
     var productImage: NSImage? {
-        guard let profile = artworkSnapshot?.profile,
+        guard let profile = artworkProfile,
               profile.components.allSatisfy({ component in
                   artwork?.variant.components.first { $0.id == component.id }?.popupArtwork == nil
                       && component.popupArtwork == nil
@@ -19,7 +40,7 @@ extension PopupPresentation {
 
     func componentStatusImage(id: String) -> NSImage? {
         let reference = artwork?.variant.components.first { $0.id == id }?.menuBarArtwork
-            ?? artworkSnapshot?.profile.components.first { $0.id == id }?.menuBarArtwork
+            ?? artworkProfile?.components.first { $0.id == id }?.menuBarArtwork
         return loadArtwork(reference)
     }
 

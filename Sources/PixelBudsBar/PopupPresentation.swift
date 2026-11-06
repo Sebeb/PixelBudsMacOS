@@ -46,6 +46,7 @@ struct PopupPresentation {
     var nativeConnected: Bool = false
     var pendingAnc: NoiseMode? = nil
     var resourcesURL: URL? = nil
+    var catalogProfile: ModelProfile? = nil
 
     var connected: Bool { connection == .connected && snapshot != nil }
     private var live: BudsViewModel.BudsSnapshot? { connected ? snapshot : nil }
@@ -55,7 +56,7 @@ struct PopupPresentation {
         return retained?.model ?? .unknown
     }
     var artwork: DeviceArtwork? {
-        guard let profile = live?.neutral?.profile ?? retained?.neutral?.profile else { return nil }
+        guard let profile = artworkProfile else { return nil }
         return DeviceArtwork.resolved(profile: profile,
             reported: live?.neutral?.artworkVariantID ?? retained?.neutral?.artworkVariantID ?? retained?.reportedModelID.map(String.init),
             selected: retained?.selectedVariantID ?? retained?.selectedArtworkID.map(String.init),
@@ -108,7 +109,7 @@ struct PopupPresentation {
     }
     var components: [PopupComponent] {
         if let value = live?.neutral ?? retained?.neutral {
-            return value.profile.components.map { descriptor in
+            return (artworkProfile ?? value.profile).components.map { descriptor in
                 let state = value.components.first { $0.id == descriptor.id }
                 let kind: PopupComponent.Kind = descriptor.role == .left ? .left : descriptor.role == .right ? .right : descriptor.role == .caseUnit ? .caseUnit : .init(rawValue: descriptor.name)
                 let variantReference = artwork?.variant.components.first { $0.id == descriptor.id }?.popupArtwork
