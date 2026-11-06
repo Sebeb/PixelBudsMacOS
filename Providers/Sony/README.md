@@ -57,4 +57,24 @@ The WF-1000XM5 capture does not complete initialization under replay, so it is n
 - MDR family for most non-1000X models (h.ear, XB, CH, SP, INZONE): unknown until seen.
 - Every feature on every model and firmware; companion-app coexistence on multipoint.
 - Find, assignable controls and any assistant or host remapping: not implemented.
-- Official artwork: generic role placeholders only.
+- Native application and physical-device artwork validation remains a host integration check.
+
+## Artwork
+
+All 41 confirmed models have provider-owned transparent product PNGs and model-specific
+status SVGs. Unknown identities still use neutral placeholders. Artwork does not
+change discovery, capabilities or component topology.
+
+[Artwork evidence and editing prompts](Documentation/Artwork/README.md) describe
+source provenance, projection limits and native checker/dark contact sheets.
+`Resources/Artwork/Sources.json` records manufacturer source hashes separately from
+edited output hashes. These are generated background-extraction derivatives of
+Sony photographs, not unchanged source bytes or open-source product artwork.
+
+```sh
+swift Scripts/render-artwork.swift Resources Documentation/Artwork
+```
+
+Run the rendering command from `Providers/Sony`. It uses AppKit without launching
+the host or opening Bluetooth sessions. Each row includes a product image and
+72-point plus 18-point status silhouettes on light/checker and dark surfaces.

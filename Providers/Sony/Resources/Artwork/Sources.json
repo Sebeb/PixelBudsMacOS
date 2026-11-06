@@ -2,754 +2,1041 @@
   {
     "model": "WH-1000XM2",
     "sourcePage": "https://www.sony.jp/headphone/products/WH-1000XM2/",
-    "imageURL": "https://www.sony.jp/products/picture/WH-1000XM2_B.jpg",
-    "bytes": 29625,
+    "imageURL": "https://www.sony.jp/products/picture/WH-1000XM2_B_03.jpg",
+    "bytes": 649963,
     "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=50404&flag=1",
-    "resource": "Artwork/WH-1000XM2-Product.jpg",
-    "sha256": "ea7bb03825636d0d5992566b9963095516176bcf30d2a9dcc8276bdbbd4790fb",
+    "resource": "Artwork/WH-1000XM2-Product.png",
+    "sha256": "0c83c430a6a524fdbfc3d3e209e2d6abce04257cd07dfd5baa1b1c1dcb1b4d53",
     "dimensions": [
+      1448,
+      1086
+    ],
+    "hasTransparency": true,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
+    "statusArtwork": "Hand-authored flat front silhouette following official model photographs, with model-specific headband, yoke and cup proportions.",
+    "photoPresentation": "official frontal photograph, source projection retained",
+    "sourceSha256": "737c9c75a9c65e0c7f9a51501912a697fff9c501440f83499893a3380d197f9b",
+    "sourceBytes": 31197,
+    "sourceDimensions": [
       626,
       470
     ],
-    "hasTransparency": false,
-    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
-    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "single color product"
+    "editingTool": "OpenAI built-in image_gen"
   },
   {
     "model": "WH-1000XM3",
     "sourcePage": "https://www.sony.jp/headphone/products/WH-1000XM3/",
-    "imageURL": "https://www.sony.jp/products/picture/WH-1000XM3_B_01.jpg",
-    "bytes": 54107,
+    "imageURL": "https://www.sony.jp/products/picture/WH-1000XM3_B_04.jpg",
+    "bytes": 662536,
     "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=51457&flag=1",
-    "resource": "Artwork/WH-1000XM3-Product.jpg",
-    "sha256": "f3821c6de00cbf16ffadef9c1a01aabb3268bc4c5b80452992419e31dff68916",
+    "resource": "Artwork/WH-1000XM3-Product.png",
+    "sha256": "2cfd75835e3190fa8f9984332ccbd508aa7def23b44825f976560294a7cca9ac",
     "dimensions": [
+      1448,
+      1086
+    ],
+    "hasTransparency": true,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
+    "statusArtwork": "Hand-authored flat front silhouette following official model photographs, with model-specific headband, yoke and cup proportions.",
+    "photoPresentation": "official frontal photograph, source projection retained",
+    "sourceSha256": "b25bb2c4cac4e88c28ff39f06443a7b747863c8319dc2ac120e021b68f397ec4",
+    "sourceBytes": 55997,
+    "sourceDimensions": [
       626,
       470
     ],
-    "hasTransparency": false,
-    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
-    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "single color product"
+    "editingTool": "OpenAI built-in image_gen"
   },
   {
     "model": "WH-1000XM4",
     "sourcePage": "https://www.sony.jp/headphone/products/WH-1000XM4/",
-    "imageURL": "https://www.sony.jp/products/picture/WH-1000XM4_B_01.jpg",
-    "bytes": 50472,
+    "imageURL": "https://www.sony.jp/products/picture/WH-1000XM4_B_04.jpg",
+    "bytes": 627981,
     "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=52559&flag=1",
-    "resource": "Artwork/WH-1000XM4-Product.jpg",
-    "sha256": "39d6a2ced66bafb2d6ce8f22338b281c215fd8b8a6e33f7b5b6a48803bb943ce",
+    "resource": "Artwork/WH-1000XM4-Product.png",
+    "sha256": "16899c1330e4acd9de9e13f3161e17143fe1a8ec829586123aedb5e0b0b39df7",
     "dimensions": [
+      1448,
+      1086
+    ],
+    "hasTransparency": true,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
+    "statusArtwork": "Hand-authored flat front silhouette following official model photographs, with model-specific headband, yoke and cup proportions.",
+    "photoPresentation": "official frontal photograph, source projection retained",
+    "sourceSha256": "7751f8e12b1711a33ec3112b138ca9c57a867849e2f4e9621e0446ccad59b7f1",
+    "sourceBytes": 54215,
+    "sourceDimensions": [
       626,
       470
     ],
-    "hasTransparency": false,
-    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
-    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "single color product"
+    "editingTool": "OpenAI built-in image_gen"
   },
   {
     "model": "WH-1000XM4C",
     "sourcePage": "https://www.sony.co.uk/headphones/products/wh-1000xm4c/feature-3",
     "imageURL": "https://sony.scene7.com/is/image/sonyglobalsolutions/feature-3-3-M-10?fmt=png-alpha&wid=800",
-    "bytes": 235031,
+    "bytes": 948570,
     "resource": "Artwork/WH-1000XM4C-Product.png",
-    "sha256": "a83ddf9b7f4236906701458117c210ad09c40057579e22a5310015092b43cb9d",
+    "sha256": "9beea447ebfbb418ff2045a5f9caf83cafb016515854639bda94e9c7e14090c9",
     "dimensions": [
+      1608,
+      978
+    ],
+    "hasTransparency": true,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "source perspective retained",
+    "statusSharingEvidence": "Sony describes the same classic WH-1000XM4 design in the WH-1000XM4C announcement; physical band/yoke/cup silhouette retained.",
+    "sourceSha256": "a83ddf9b7f4236906701458117c210ad09c40057579e22a5310015092b43cb9d",
+    "sourceBytes": 235031,
+    "sourceDimensions": [
       800,
       487
     ],
-    "hasTransparency": false,
-    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
-    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "multiple color variants",
-    "statusSharingEvidence": "Sony describes the same classic WH-1000XM4 design in the WH-1000XM4C announcement; physical band/yoke/cup silhouette retained."
+    "editingTool": "OpenAI built-in image_gen"
   },
   {
     "model": "WH-1000XM5",
     "sourcePage": "https://www.sony.jp/headphone/products/WH-1000XM5/",
-    "imageURL": "https://www.sony.jp/products/picture/WH-1000XM5_B_01.jpg",
-    "bytes": 33710,
+    "imageURL": "https://www.sony.jp/products/picture/WH-1000XM5_B_04.jpg",
+    "bytes": 637643,
     "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=54055&flag=1",
-    "resource": "Artwork/WH-1000XM5-Product.jpg",
-    "sha256": "d22fbdcfd14577c4145dae1ebfdb7c7a41d829d54e976a833e061fc5ecfa48c4",
+    "resource": "Artwork/WH-1000XM5-Product.png",
+    "sha256": "36b4fb5041d64f1f6dc97f81a03d96885a53e69ef5be27375bbfc1a4f1e4b661",
     "dimensions": [
+      1448,
+      1086
+    ],
+    "hasTransparency": true,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
+    "statusArtwork": "Hand-authored flat front silhouette following official model photographs, with model-specific headband, yoke and cup proportions.",
+    "photoPresentation": "official frontal photograph, source projection retained",
+    "sourceSha256": "7c5fa89ef4f5cfe3a45e569185fd11737594dadc334a12ad6f16a7f39bc99929",
+    "sourceBytes": 46413,
+    "sourceDimensions": [
       626,
       470
     ],
-    "hasTransparency": false,
-    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
-    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "single color product"
+    "editingTool": "OpenAI built-in image_gen"
   },
   {
     "model": "WH-1000XM6",
     "sourcePage": "https://www.sony.jp/headphone/products/WH-1000XM6/",
-    "imageURL": "https://www.sony.jp/products/picture/WH-1000XM6_B_01.jpg",
-    "bytes": 72303,
+    "imageURL": "https://www.sony.jp/products/picture/WH-1000XM6_B_02.jpg",
+    "bytes": 611732,
     "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=55879&flag=1",
-    "resource": "Artwork/WH-1000XM6-Product.jpg",
-    "sha256": "591c2d96a626391748f26d46cf8ae6398d6ad6d1a2118bf1d2f75ca97f88cd67",
+    "resource": "Artwork/WH-1000XM6-Product.png",
+    "sha256": "f16300d0eb0374c18d1cf343ba52910d289fdf66eac5a1dd608188f4789fbab2",
     "dimensions": [
+      1448,
+      1086
+    ],
+    "hasTransparency": true,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
+    "statusArtwork": "Hand-authored flat front silhouette following official model photographs, with model-specific headband, yoke and cup proportions.",
+    "photoPresentation": "official frontal photograph, source projection retained",
+    "sourceSha256": "9ce8d22bd63e8f200972956bfbd5db581c6f1de25dd6cfcae196142625c09d76",
+    "sourceBytes": 81048,
+    "sourceDimensions": [
       626,
       470
     ],
-    "hasTransparency": false,
-    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
-    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "single color product"
+    "editingTool": "OpenAI built-in image_gen"
   },
   {
     "model": "WH-1000XX",
     "sourcePage": "https://www.sony.co.uk/headphones/products/1000x-the-collexion?sku=wh1000xxw.ce7",
     "imageURL": "https://sony.scene7.com/is/image/sonyglobalsolutions/01-56?fmt=png-alpha&wid=800",
-    "bytes": 45837,
+    "bytes": 362206,
     "resource": "Artwork/WH-1000XX-Product.png",
-    "sha256": "aa739f025e324df5b5920c9abc6202c007a4a06241fd242d37a8d4ccb641c483",
+    "sha256": "2705c9f08c5fb0cb7a62460c9b9a697080fff4ec5326e580dd0e9ae404299c5a",
     "dimensions": [
+      1609,
+      977
+    ],
+    "hasTransparency": true,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "source perspective retained",
+    "sourceSha256": "aa739f025e324df5b5920c9abc6202c007a4a06241fd242d37a8d4ccb641c483",
+    "sourceBytes": 45837,
+    "sourceDimensions": [
       800,
       486
     ],
-    "hasTransparency": false,
-    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
-    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "single color product"
+    "editingTool": "OpenAI built-in image_gen"
   },
   {
     "model": "WF-1000X",
     "sourcePage": "https://www.sony.jp/headphone/products/WF-1000X/",
     "imageURL": "https://www.sony.jp/products/picture/WF-1000X_N_01.jpg",
-    "bytes": 21008,
+    "bytes": 446474,
     "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=50401&flag=1",
-    "resource": "Artwork/WF-1000X-Product.jpg",
-    "sha256": "c30b2eb137652881d7d7d4fa6847055b89e694ea2ac2ce006d030570acfde14d",
+    "resource": "Artwork/WF-1000X-Product.png",
+    "sha256": "7faa8248402aa032fa27805f56bfa1b2a44387a644124ca3ddbc4f10e75bc2f1",
     "dimensions": [
+      1448,
+      1086
+    ],
+    "hasTransparency": true,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "source perspective retained",
+    "caseReferenceURL": "https://www.sony.jp/products/picture/WF-1000X_N_04.jpg",
+    "sourceSha256": "c30b2eb137652881d7d7d4fa6847055b89e694ea2ac2ce006d030570acfde14d",
+    "sourceBytes": 21008,
+    "sourceDimensions": [
       626,
       470
     ],
-    "hasTransparency": false,
-    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
-    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "single color product",
-    "caseReferenceURL": "https://www.sony.jp/products/picture/WF-1000X_N_04.jpg"
+    "editingTool": "OpenAI built-in image_gen"
   },
   {
     "model": "WF-1000XM3",
     "sourcePage": "https://www.sony.jp/headphone/products/WF-1000XM3/",
     "imageURL": "https://www.sony.jp/products/picture/WF-1000XM3_N_01.jpg",
-    "bytes": 38773,
+    "bytes": 495964,
     "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=52011&flag=1",
-    "resource": "Artwork/WF-1000XM3-Product.jpg",
-    "sha256": "949d57181bbe3dfb80b5946c6a15a0c61290f7087cb98f23d30cf4c92f0b8e78",
+    "resource": "Artwork/WF-1000XM3-Product.png",
+    "sha256": "f7236321062a106ab1f39f1a5afece3899f4593429dfc596f08f6d9cbfde0492",
     "dimensions": [
+      1448,
+      1086
+    ],
+    "hasTransparency": true,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "source perspective retained",
+    "caseReferenceURL": "https://www.sony.jp/products/picture/WF-1000XM3_N_08.jpg",
+    "sourceSha256": "949d57181bbe3dfb80b5946c6a15a0c61290f7087cb98f23d30cf4c92f0b8e78",
+    "sourceBytes": 38773,
+    "sourceDimensions": [
       626,
       470
     ],
-    "hasTransparency": false,
-    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
-    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "single color product",
-    "caseReferenceURL": "https://www.sony.jp/products/picture/WF-1000XM3_N_08.jpg"
+    "editingTool": "OpenAI built-in image_gen"
   },
   {
     "model": "WF-1000XM4",
     "sourcePage": "https://www.sony.jp/headphone/products/WF-1000XM4/",
     "imageURL": "https://www.sony.jp/products/picture/WF-1000XM4_B_01.jpg",
-    "bytes": 52209,
+    "bytes": 510021,
     "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=53428&flag=1",
-    "resource": "Artwork/WF-1000XM4-Product.jpg",
-    "sha256": "75fa9064cf1c85a150ec53f5678582fd035f3dc4b875d10f219fb7b684299029",
+    "resource": "Artwork/WF-1000XM4-Product.png",
+    "sha256": "c855eff973462b5d101ade91df68f13112fd6f36ec20aaab890e7cb464722667",
     "dimensions": [
+      1448,
+      1086
+    ],
+    "hasTransparency": true,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "source perspective retained",
+    "caseReferenceURL": "https://www.sony.jp/products/picture/WF-1000XM4_B_07.jpg",
+    "sourceSha256": "75fa9064cf1c85a150ec53f5678582fd035f3dc4b875d10f219fb7b684299029",
+    "sourceBytes": 52209,
+    "sourceDimensions": [
       626,
       470
     ],
-    "hasTransparency": false,
-    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
-    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "single color product",
-    "caseReferenceURL": "https://www.sony.jp/products/picture/WF-1000XM4_B_07.jpg"
+    "editingTool": "OpenAI built-in image_gen"
   },
   {
     "model": "WF-1000XM5",
     "sourcePage": "https://www.sony.jp/headphone/products/WF-1000XM5/",
     "imageURL": "https://www.sony.jp/products/picture/WF-1000XM5_B_08.jpg",
-    "bytes": 47680,
+    "bytes": 539953,
     "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=54804&flag=1",
-    "resource": "Artwork/WF-1000XM5-Product.jpg",
-    "sha256": "df56dcdcc0adafdb9a6a6893772a19628312735bc7f8c49ced10bc6c72527014",
+    "resource": "Artwork/WF-1000XM5-Product.png",
+    "sha256": "a4b3a18f8593c47dc7765f76af9538603619aced0f5172fb2b1d6ad26015bfc1",
     "dimensions": [
+      1448,
+      1086
+    ],
+    "hasTransparency": true,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "source perspective retained",
+    "caseReferenceURL": "https://www.sony.jp/products/picture/WF-1000XM5_B_07.jpg",
+    "sourceSha256": "df56dcdcc0adafdb9a6a6893772a19628312735bc7f8c49ced10bc6c72527014",
+    "sourceBytes": 47680,
+    "sourceDimensions": [
       626,
       470
     ],
-    "hasTransparency": false,
-    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
-    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "single color product",
-    "caseReferenceURL": "https://www.sony.jp/products/picture/WF-1000XM5_B_07.jpg"
+    "editingTool": "OpenAI built-in image_gen"
   },
   {
     "model": "WF-1000XM6",
     "sourcePage": "https://www.sony.jp/headphone/products/WF-1000XM6/",
     "imageURL": "https://www.sony.jp/products/picture/WF-1000XM6_B_01.jpg",
-    "bytes": 36612,
+    "bytes": 566664,
     "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=56290&flag=1",
-    "resource": "Artwork/WF-1000XM6-Product.jpg",
-    "sha256": "7096ca2da383806940ad681caf3329834b096850a2b9965dc186b05966410339",
+    "resource": "Artwork/WF-1000XM6-Product.png",
+    "sha256": "15c1cca0838e5e97e19e48a166531bbb8dee70f4ef3efea7a6845a75d03adfd8",
     "dimensions": [
+      1448,
+      1086
+    ],
+    "hasTransparency": true,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "source perspective retained",
+    "caseReferenceURL": "https://www.sony.jp/products/picture/WF-1000XM6_B_06.jpg",
+    "sourceSha256": "7096ca2da383806940ad681caf3329834b096850a2b9965dc186b05966410339",
+    "sourceBytes": 36612,
+    "sourceDimensions": [
       626,
       470
     ],
-    "hasTransparency": false,
-    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
-    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "single color product",
-    "caseReferenceURL": "https://www.sony.jp/products/picture/WF-1000XM6_B_06.jpg"
+    "editingTool": "OpenAI built-in image_gen"
   },
   {
     "model": "WF-L900",
     "sourcePage": "https://www.sony.jp/headphone/products/LinkBuds/",
     "imageURL": "https://www.sony.jp/products/picture/LinkBuds_W_01.jpg",
-    "bytes": 41773,
+    "bytes": 561178,
     "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=53861&flag=1",
-    "resource": "Artwork/WF-L900-Product.jpg",
-    "sha256": "02302417e21b2120ab1a77ddbc458a843e576b938b70c950039d953f231a6658",
+    "resource": "Artwork/WF-L900-Product.png",
+    "sha256": "b7d0f97f7bcb7efcf46a6b54fd5e52dde3e5d0d720a1124f41a6cb3666a86089",
     "dimensions": [
+      1448,
+      1086
+    ],
+    "hasTransparency": true,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "source perspective retained",
+    "caseReferenceURL": "https://www.sony.jp/products/picture/LinkBuds_W_05.jpg",
+    "sourceSha256": "02302417e21b2120ab1a77ddbc458a843e576b938b70c950039d953f231a6658",
+    "sourceBytes": 41773,
+    "sourceDimensions": [
       626,
       470
     ],
-    "hasTransparency": false,
-    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
-    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "single color product",
-    "caseReferenceURL": "https://www.sony.jp/products/picture/LinkBuds_W_05.jpg"
+    "editingTool": "OpenAI built-in image_gen"
   },
   {
     "model": "WF-L900UC",
     "sourcePage": "https://www.sony.jp/headphone/products/LinkBuds_UC/",
     "imageURL": "https://www.sony.jp/products/picture/LinkBudsUC.jpg",
-    "bytes": 69141,
+    "bytes": 674238,
     "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=54412&flag=1",
-    "resource": "Artwork/WF-L900UC-Product.jpg",
-    "sha256": "e3119f8f294df850528b30391428d910b4b2c95bd8441ae4afc6d76692451805",
+    "resource": "Artwork/WF-L900UC-Product.png",
+    "sha256": "ae89835260773be0a96167cf5d28d394f0c7f0280e4a178fa47f0d46dba51efc",
     "dimensions": [
+      1448,
+      1086
+    ],
+    "hasTransparency": true,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "source perspective retained",
+    "caseReferenceURL": "https://www.sony.jp/products/picture/LinkBudsUC_04.jpg",
+    "statusSharingEvidence": "The LinkBuds UC gallery shows the same ring-shaped LinkBuds earpieces and case shell; the USB transceiver is not a battery component.",
+    "sourceSha256": "e3119f8f294df850528b30391428d910b4b2c95bd8441ae4afc6d76692451805",
+    "sourceBytes": 69141,
+    "sourceDimensions": [
       626,
       470
     ],
-    "hasTransparency": false,
-    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
-    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "single color product",
-    "caseReferenceURL": "https://www.sony.jp/products/picture/LinkBudsUC_04.jpg",
-    "statusSharingEvidence": "The LinkBuds UC gallery shows the same ring-shaped LinkBuds earpieces and case shell; the USB transceiver is not a battery component."
+    "editingTool": "OpenAI built-in image_gen"
   },
   {
     "model": "WF-L910",
     "sourcePage": "https://www.sony.jp/headphone/products/LinkBuds_Open/",
     "imageURL": "https://www.sony.jp/products/picture/LinkBuds_Open_B_01.jpg",
-    "bytes": 70103,
+    "bytes": 559665,
     "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=55511&flag=1",
-    "resource": "Artwork/WF-L910-Product.jpg",
-    "sha256": "bf6f32d0461190583f156fe8d55d1b19f3a3fdf5d5a064ce611c1da45a516dec",
+    "resource": "Artwork/WF-L910-Product.png",
+    "sha256": "997fc747c4cffb129f9995d5fdb2a4fbd9f264de4a7b5a7734ae9cebb3a12898",
     "dimensions": [
+      1448,
+      1086
+    ],
+    "hasTransparency": true,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "source perspective retained",
+    "caseReferenceURL": "https://www.sony.jp/products/picture/LinkBuds_Open_B_03.jpg",
+    "sourceSha256": "bf6f32d0461190583f156fe8d55d1b19f3a3fdf5d5a064ce611c1da45a516dec",
+    "sourceBytes": 70103,
+    "sourceDimensions": [
       626,
       470
     ],
-    "hasTransparency": false,
-    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
-    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "single color product",
-    "caseReferenceURL": "https://www.sony.jp/products/picture/LinkBuds_Open_B_03.jpg"
+    "editingTool": "OpenAI built-in image_gen"
   },
   {
     "model": "WF-LC900",
     "sourcePage": "https://www.sony.jp/headphone/products/LinkBuds_Clip/",
     "imageURL": "https://www.sony.jp/products/picture/LinkBuds_Clip_V_01.jpg",
-    "bytes": 41099,
+    "bytes": 663641,
     "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=56343&flag=1",
-    "resource": "Artwork/WF-LC900-Product.jpg",
-    "sha256": "1d43a43bd4c4efc6e9d3ee3ca1df36f9b063f73358977f36401ca37658b6ae88",
+    "resource": "Artwork/WF-LC900-Product.png",
+    "sha256": "8a25665cf9f8d6c56294cf1387aea9b7885907841f5ea694ba4c248d58f2e83d",
     "dimensions": [
+      1448,
+      1086
+    ],
+    "hasTransparency": true,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "source perspective retained",
+    "caseReferenceURL": "https://www.sony.jp/products/picture/LinkBuds_Clip_V_04.jpg",
+    "sourceSha256": "1d43a43bd4c4efc6e9d3ee3ca1df36f9b063f73358977f36401ca37658b6ae88",
+    "sourceBytes": 41099,
+    "sourceDimensions": [
       626,
       470
     ],
-    "hasTransparency": false,
-    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
-    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "single color product",
-    "caseReferenceURL": "https://www.sony.jp/products/picture/LinkBuds_Clip_V_04.jpg"
+    "editingTool": "OpenAI built-in image_gen"
   },
   {
     "model": "WF-LS900N",
     "sourcePage": "https://www.sony.jp/headphone/products/LinkBuds_S/",
     "imageURL": "https://www.sony.jp/products/picture/LinkBudsS_W_01.jpg",
-    "bytes": 40162,
+    "bytes": 683944,
     "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=54051&flag=1",
-    "resource": "Artwork/WF-LS900N-Product.jpg",
-    "sha256": "6f1fd07cbfe3c1bfe2f3289a242f59b6fe49908b12d67a5d019bd9af17fab93f",
+    "resource": "Artwork/WF-LS900N-Product.png",
+    "sha256": "2ee7a75c9eb4e9723a6c01f372c61b1608c13002731158a810d08f7db1c3ae23",
     "dimensions": [
+      1448,
+      1086
+    ],
+    "hasTransparency": true,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "source perspective retained",
+    "caseReferenceURL": "https://www.sony.jp/products/picture/LinkBudsS_W_04.jpg",
+    "sourceSha256": "6f1fd07cbfe3c1bfe2f3289a242f59b6fe49908b12d67a5d019bd9af17fab93f",
+    "sourceBytes": 40162,
+    "sourceDimensions": [
       626,
       470
     ],
-    "hasTransparency": false,
-    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
-    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "single color product",
-    "caseReferenceURL": "https://www.sony.jp/products/picture/LinkBudsS_W_04.jpg"
+    "editingTool": "OpenAI built-in image_gen"
   },
   {
     "model": "WF-LS910N",
     "sourcePage": "https://www.sony.jp/headphone/products/LinkBuds_Fit/",
     "imageURL": "https://www.sony.jp/products/picture/LinkBuds_Fit_B_01.jpg",
-    "bytes": 37594,
+    "bytes": 606621,
     "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=55514&flag=1",
-    "resource": "Artwork/WF-LS910N-Product.jpg",
-    "sha256": "e5450f2a629a85a49d582e75757042d9651a277c7aafe683828e2c9747397e40",
+    "resource": "Artwork/WF-LS910N-Product.png",
+    "sha256": "c17b4b3d09de999561c919cf439db9e95efae943aace92a58d5065c5bad79c21",
     "dimensions": [
+      1448,
+      1086
+    ],
+    "hasTransparency": true,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "source perspective retained",
+    "caseReferenceURL": "https://www.sony.jp/products/picture/LinkBuds_Fit_B_02.jpg",
+    "sourceSha256": "e5450f2a629a85a49d582e75757042d9651a277c7aafe683828e2c9747397e40",
+    "sourceBytes": 37594,
+    "sourceDimensions": [
       626,
       470
     ],
-    "hasTransparency": false,
-    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
-    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "single color product",
-    "caseReferenceURL": "https://www.sony.jp/products/picture/LinkBuds_Fit_B_02.jpg"
+    "editingTool": "OpenAI built-in image_gen"
   },
   {
     "model": "WF-C500",
     "sourcePage": "https://www.sony.jp/headphone/products/WF-C500/",
     "imageURL": "https://www.sony.jp/products/picture/WF-C500_G_01.jpg",
-    "bytes": 54175,
+    "bytes": 589074,
     "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=53654&flag=1",
-    "resource": "Artwork/WF-C500-Product.jpg",
-    "sha256": "f312fd0ce1c3dbbea8b5fb58960847201783e4decb13a7d070dbc5369b4e9a96",
+    "resource": "Artwork/WF-C500-Product.png",
+    "sha256": "eb0dcc93c4364aaa2f99b24d21d1afeeb7f70907c88579c8b719deda2461213c",
     "dimensions": [
+      1448,
+      1086
+    ],
+    "hasTransparency": true,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "source perspective retained",
+    "caseReferenceURL": "https://www.sony.jp/products/picture/WF-C500_G_03.jpg",
+    "sourceSha256": "f312fd0ce1c3dbbea8b5fb58960847201783e4decb13a7d070dbc5369b4e9a96",
+    "sourceBytes": 54175,
+    "sourceDimensions": [
       626,
       470
     ],
-    "hasTransparency": false,
-    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
-    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "single color product",
-    "caseReferenceURL": "https://www.sony.jp/products/picture/WF-C500_G_03.jpg"
+    "editingTool": "OpenAI built-in image_gen"
   },
   {
     "model": "WF-C510",
     "sourcePage": "https://www.sony.jp/headphone/products/WF-C510/",
     "imageURL": "https://www.sony.jp/products/picture/WF-C510_L_01.jpg",
-    "bytes": 46474,
+    "bytes": 537985,
     "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=55489&flag=1",
-    "resource": "Artwork/WF-C510-Product.jpg",
-    "sha256": "b014d2f39c1c026e6a99069b773e6955ef8d73db76836efe12ffbdc3f92f7152",
+    "resource": "Artwork/WF-C510-Product.png",
+    "sha256": "d09d11e351e2abaefae83c1d3ea623c9999e70a20ae3fae1fa2ec55551f30fa6",
     "dimensions": [
+      1448,
+      1086
+    ],
+    "hasTransparency": true,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "source perspective retained",
+    "caseReferenceURL": "https://www.sony.jp/products/picture/WF-C510_L_05.jpg",
+    "sourceSha256": "b014d2f39c1c026e6a99069b773e6955ef8d73db76836efe12ffbdc3f92f7152",
+    "sourceBytes": 46474,
+    "sourceDimensions": [
       626,
       470
     ],
-    "hasTransparency": false,
-    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
-    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "single color product",
-    "caseReferenceURL": "https://www.sony.jp/products/picture/WF-C510_L_05.jpg"
+    "editingTool": "OpenAI built-in image_gen"
   },
   {
     "model": "WF-C700N",
     "sourcePage": "https://www.sony.jp/headphone/products/WF-C700N/",
     "imageURL": "https://www.sony.jp/products/picture/WF-C700_V_01.jpg",
-    "bytes": 99352,
+    "bytes": 663570,
     "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=54751&flag=1",
-    "resource": "Artwork/WF-C700N-Product.jpg",
-    "sha256": "f0001dff99986d3560e921d253dbe22e58f66a3d36dcee532d9734d6a93dbb50",
+    "resource": "Artwork/WF-C700N-Product.png",
+    "sha256": "cb41c7038148cd47f3f702f5b3f8a3a7b1d4c320763c2d7065e510e3f21c1042",
     "dimensions": [
+      1448,
+      1086
+    ],
+    "hasTransparency": true,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "source perspective retained",
+    "caseReferenceURL": "https://www.sony.jp/products/picture/WF-C700_V_04.jpg",
+    "sourceSha256": "f0001dff99986d3560e921d253dbe22e58f66a3d36dcee532d9734d6a93dbb50",
+    "sourceBytes": 99352,
+    "sourceDimensions": [
       626,
       470
     ],
-    "hasTransparency": false,
-    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
-    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "single color product",
-    "caseReferenceURL": "https://www.sony.jp/products/picture/WF-C700_V_04.jpg"
+    "editingTool": "OpenAI built-in image_gen"
   },
   {
     "model": "WF-C710N",
     "sourcePage": "https://www.sony.jp/headphone/products/WF-C710N/",
     "imageURL": "https://www.sony.jp/products/picture/WF-C710N_W_01.jpg",
-    "bytes": 45282,
+    "bytes": 593855,
     "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=55861&flag=1",
-    "resource": "Artwork/WF-C710N-Product.jpg",
-    "sha256": "852d360e75a7190f2d41ccabd965c03ff7e49b0b9faca21f732b211893ba3074",
+    "resource": "Artwork/WF-C710N-Product.png",
+    "sha256": "ee81cd297f8c1fd560b8d539f032678a96b16d0b8e600df23c5837a2730abe5b",
     "dimensions": [
+      1448,
+      1086
+    ],
+    "hasTransparency": true,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "source perspective retained",
+    "caseReferenceURL": "https://www.sony.jp/products/picture/WF-C710N_W_05.jpg",
+    "sourceSha256": "852d360e75a7190f2d41ccabd965c03ff7e49b0b9faca21f732b211893ba3074",
+    "sourceBytes": 45282,
+    "sourceDimensions": [
       626,
       470
     ],
-    "hasTransparency": false,
-    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
-    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "single color product",
-    "caseReferenceURL": "https://www.sony.jp/products/picture/WF-C710N_W_05.jpg"
+    "editingTool": "OpenAI built-in image_gen"
   },
   {
     "model": "WH-CH520",
     "sourcePage": "https://www.sony.jp/headphone/products/WH-CH520/",
-    "imageURL": "https://www.sony.jp/products/picture/WH-CH520_B_01.jpg",
-    "bytes": 47544,
+    "imageURL": "https://www.sony.jp/products/picture/WH-CH520_B_04.jpg",
+    "bytes": 531122,
     "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=54551&flag=1",
-    "resource": "Artwork/WH-CH520-Product.jpg",
-    "sha256": "42d2eeda54b50e14a70680d6a32d2f8748c27f9de8d90e6e3f1c955fb7588cf5",
+    "resource": "Artwork/WH-CH520-Product.png",
+    "sha256": "1687b4b848b7979f8c8fa89de4b1a22118e2ab3bfa97095a21435a41b9b42d46",
     "dimensions": [
+      1448,
+      1086
+    ],
+    "hasTransparency": true,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
+    "statusArtwork": "Hand-authored flat front silhouette following official model photographs, with model-specific headband, yoke and cup proportions.",
+    "photoPresentation": "official frontal photograph, source projection retained",
+    "sourceSha256": "aa47ad5446c1d77cc9f50ea37e950a1f51ab07e146552699b44c9d665fa201a1",
+    "sourceBytes": 47597,
+    "sourceDimensions": [
       626,
       470
     ],
-    "hasTransparency": false,
-    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
-    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "single color product"
+    "editingTool": "OpenAI built-in image_gen"
   },
   {
     "model": "WH-CH530",
     "sourcePage": "https://www.sony.jp/headphone/products/WH-CH530/",
     "imageURL": "https://sony.scene7.com/is/image/sonyglobalsolutions/WH-CH530_B_01?fmt=png-alpha&wid=800",
-    "bytes": 124667,
+    "bytes": 529476,
     "resource": "Artwork/WH-CH530-Product.png",
-    "sha256": "d54a153a9a0ac42002e5344525c49957ee8ba55c0cd65f7227e060609536bf4c",
+    "sha256": "07e96b335ff16b56e04c856f6f94faf6a1b45c8b5a5ea04d97964f188e4eb5be",
     "dimensions": [
-      800,
-      470
+      1637,
+      961
     ],
     "hasTransparency": true,
     "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
     "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "single color product"
+    "photoPresentation": "source perspective retained",
+    "sourceSha256": "d54a153a9a0ac42002e5344525c49957ee8ba55c0cd65f7227e060609536bf4c",
+    "sourceBytes": 124667,
+    "sourceDimensions": [
+      800,
+      470
+    ],
+    "editingTool": "OpenAI built-in image_gen"
   },
   {
     "model": "WH-CH700N",
     "sourcePage": "https://www.sony.jp/headphone/products/WH-CH700N/",
-    "imageURL": "https://www.sony.jp/products/picture/WH-CH700N_B_01.jpg",
-    "bytes": 32280,
+    "imageURL": "https://www.sony.jp/products/picture/WH-CH700N_B_03.jpg",
+    "bytes": 805367,
     "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=50880&flag=1",
-    "resource": "Artwork/WH-CH700N-Product.jpg",
-    "sha256": "eb7d1a4766ed7bac2d8b32f9bfee8d411726469f40859b8c74e65e19e36df729",
+    "resource": "Artwork/WH-CH700N-Product.png",
+    "sha256": "622a1d12d3c2558c540b078dba49d8882b38fbbcab39996092850f18de172983",
     "dimensions": [
+      1448,
+      1086
+    ],
+    "hasTransparency": true,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
+    "statusArtwork": "Hand-authored flat front silhouette following official model photographs, with model-specific headband, yoke and cup proportions.",
+    "photoPresentation": "official frontal photograph, source projection retained",
+    "sourceSha256": "bc8f97d93c6cd17efab9ff0a6d55ffdd979b629a25dda94dfc60df27d8bf11a6",
+    "sourceBytes": 36577,
+    "sourceDimensions": [
       626,
       470
     ],
-    "hasTransparency": false,
-    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
-    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "single color product"
+    "editingTool": "OpenAI built-in image_gen"
   },
   {
     "model": "WH-CH720N",
     "sourcePage": "https://www.sony.jp/headphone/products/WH-CH720N/",
-    "imageURL": "https://www.sony.jp/products/picture/WH-CH720N_B_01.jpg",
-    "bytes": 54991,
+    "imageURL": "https://www.sony.jp/products/picture/WH-CH720N_B_06.jpg",
+    "bytes": 609653,
     "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=54556&flag=1",
-    "resource": "Artwork/WH-CH720N-Product.jpg",
-    "sha256": "c248cc2ff1445ecc05ece2a8997f1dbdcd4de24bc64ce947221640d5a97bb857",
+    "resource": "Artwork/WH-CH720N-Product.png",
+    "sha256": "a4976224dde6fd6cddcf6d28b462f41e3b1cf288e3f2569102b675cc8b7a5d35",
     "dimensions": [
+      1448,
+      1086
+    ],
+    "hasTransparency": true,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
+    "statusArtwork": "Hand-authored flat front silhouette following official model photographs, with model-specific headband, yoke and cup proportions.",
+    "photoPresentation": "official frontal photograph, source projection retained",
+    "sourceSha256": "c29bcc7ce2c0949c8f7a52fa8f884978a04de517835fa3bede1f3d603da5306d",
+    "sourceBytes": 58371,
+    "sourceDimensions": [
       626,
       470
     ],
-    "hasTransparency": false,
-    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
-    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "single color product"
+    "editingTool": "OpenAI built-in image_gen"
   },
   {
     "model": "WH-CH730N",
     "sourcePage": "https://www.sony.jp/headphone/products/WH-CH730N/",
     "imageURL": "https://sony.scene7.com/is/image/sonyglobalsolutions/WH-CH730N_B_01?fmt=png-alpha&wid=800",
-    "bytes": 134757,
+    "bytes": 582468,
     "resource": "Artwork/WH-CH730N-Product.png",
-    "sha256": "8378b52f35ceeeba66cb5140ebacc71d390908d763667202ea275d3c4540133f",
+    "sha256": "2c87080af2468358d06dc7e39c2239cb111fe7e82c2a2ce508fbe515f1d6c64b",
     "dimensions": [
-      800,
-      470
+      1637,
+      961
     ],
     "hasTransparency": true,
     "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
     "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "single color product"
+    "photoPresentation": "source perspective retained",
+    "sourceSha256": "8378b52f35ceeeba66cb5140ebacc71d390908d763667202ea275d3c4540133f",
+    "sourceBytes": 134757,
+    "sourceDimensions": [
+      800,
+      470
+    ],
+    "editingTool": "OpenAI built-in image_gen"
   },
   {
     "model": "WF-H800",
     "sourcePage": "https://www.sony.jp/headphone/products/WF-H800/",
     "imageURL": "https://www.sony.jp/products/picture/WF-H800_R_01.jpg",
-    "bytes": 65252,
+    "bytes": 517669,
     "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=52241&flag=1",
-    "resource": "Artwork/WF-H800-Product.jpg",
-    "sha256": "4ab27ea77eac18183df1dd18375cda9925dcf8d34348880b14665e064ea8fd29",
+    "resource": "Artwork/WF-H800-Product.png",
+    "sha256": "6265249c8ce034a829ea2fd2723d162da13a96b780bc95469910498deda42d85",
     "dimensions": [
+      1448,
+      1086
+    ],
+    "hasTransparency": true,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "source perspective retained",
+    "caseReferenceURL": "https://www.sony.jp/products/picture/WF-H800_R_05.jpg",
+    "sourceSha256": "4ab27ea77eac18183df1dd18375cda9925dcf8d34348880b14665e064ea8fd29",
+    "sourceBytes": 65252,
+    "sourceDimensions": [
       626,
       470
     ],
-    "hasTransparency": false,
-    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
-    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "single color product",
-    "caseReferenceURL": "https://www.sony.jp/products/picture/WF-H800_R_05.jpg"
+    "editingTool": "OpenAI built-in image_gen"
   },
   {
     "model": "WH-H800",
     "sourcePage": "https://www.sony.jp/headphone/products/WH-H800/",
-    "imageURL": "https://www.sony.jp/products/picture/WH-H800_B.jpg",
-    "bytes": 25992,
+    "imageURL": "https://www.sony.jp/products/picture/WH-H800_L_02.jpg",
+    "bytes": 569876,
     "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=50407&flag=1",
-    "resource": "Artwork/WH-H800-Product.jpg",
-    "sha256": "dd3f800db532d4d715c8414fdb8c671cc64215cfde4b6aa1d27341788cefb534",
+    "resource": "Artwork/WH-H800-Product.png",
+    "sha256": "b886944d610be7e4820e7bba8f16f325a87301cf7ce0664113ab98f4ac6fea8b",
     "dimensions": [
+      1448,
+      1086
+    ],
+    "hasTransparency": true,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
+    "statusArtwork": "Hand-authored flat front silhouette following official model photographs, with model-specific headband, yoke and cup proportions.",
+    "photoPresentation": "official frontal photograph, source projection retained",
+    "sourceSha256": "e8179d22b0f22a1e8b00f797f48f3f7e946d9e242805cacaa43d6a6367d1918e",
+    "sourceBytes": 31733,
+    "sourceDimensions": [
       626,
       470
     ],
-    "hasTransparency": false,
-    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
-    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "single color product"
+    "editingTool": "OpenAI built-in image_gen"
   },
   {
     "model": "WH-H810",
     "sourcePage": "https://www.sony.jp/headphone/products/WH-H810/",
     "imageURL": "https://www.sony.jp/products/picture/WH-H810.jpg",
-    "bytes": 110642,
+    "bytes": 981040,
     "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=52247&flag=1",
-    "resource": "Artwork/WH-H810-Product.jpg",
-    "sha256": "0abce0b762e44c31910ca103438165db710ed05142b21fa0c3c78668b58a6e44",
+    "resource": "Artwork/WH-H810-Product.png",
+    "sha256": "6a618ea59d202119f31bd45223e29d9bb0bb26c298fa4109fabfe477617517cf",
     "dimensions": [
+      1448,
+      1086
+    ],
+    "hasTransparency": true,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "source perspective retained",
+    "sourceSha256": "0abce0b762e44c31910ca103438165db710ed05142b21fa0c3c78668b58a6e44",
+    "sourceBytes": 110642,
+    "sourceDimensions": [
       626,
       470
     ],
-    "hasTransparency": false,
-    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
-    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "multiple color variants, whole-device views"
+    "editingTool": "OpenAI built-in image_gen"
   },
   {
     "model": "WH-H900N",
     "sourcePage": "https://www.sony.jp/headphone/products/WH-H900N/",
     "imageURL": "https://www.sony.jp/products/picture/WH-H900N_B.jpg",
-    "bytes": 26269,
+    "bytes": 637267,
     "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=50413&flag=1",
-    "resource": "Artwork/WH-H900N-Product.jpg",
-    "sha256": "7b134d5a27f4efe21b6790afa15f68b1fbf5f61fe801712fb9a6d807ad315d71",
+    "resource": "Artwork/WH-H900N-Product.png",
+    "sha256": "39abea4a3588057f36ee7e9f8ff9248f4296771339d43a11221b26040d77d58f",
     "dimensions": [
+      1448,
+      1086
+    ],
+    "hasTransparency": true,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "source perspective retained",
+    "sourceSha256": "7b134d5a27f4efe21b6790afa15f68b1fbf5f61fe801712fb9a6d807ad315d71",
+    "sourceBytes": 26269,
+    "sourceDimensions": [
       626,
       470
     ],
-    "hasTransparency": false,
-    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
-    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "single color product"
+    "editingTool": "OpenAI built-in image_gen"
   },
   {
     "model": "WH-H910N",
     "sourcePage": "https://www.sony.jp/headphone/products/WH-H910N/",
     "imageURL": "https://www.sony.jp/products/picture/WH-H910N.jpg",
-    "bytes": 92882,
+    "bytes": 832341,
     "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=52253&flag=1",
-    "resource": "Artwork/WH-H910N-Product.jpg",
-    "sha256": "89aff9dcc65177a281d3076c97a562012d45cab60c069b9dc7bbc4945b05045f",
+    "resource": "Artwork/WH-H910N-Product.png",
+    "sha256": "b29b8f1f1e665905d7ecdbbd90acabeaf9c734c6d4d3407087bd0ef2ee2c2262",
     "dimensions": [
+      1448,
+      1086
+    ],
+    "hasTransparency": true,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "source perspective retained",
+    "sourceSha256": "89aff9dcc65177a281d3076c97a562012d45cab60c069b9dc7bbc4945b05045f",
+    "sourceBytes": 92882,
+    "sourceDimensions": [
       626,
       470
     ],
-    "hasTransparency": false,
-    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
-    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "multiple color variants, whole-device views"
+    "editingTool": "OpenAI built-in image_gen"
   },
   {
     "model": "WF-SP700N",
     "sourcePage": "https://www.sony.jp/headphone/products/WF-SP700N/",
     "imageURL": "https://www.sony.jp/products/picture/WF-SP700N_W_01.jpg",
-    "bytes": 28558,
+    "bytes": 465432,
     "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=50898&flag=1",
-    "resource": "Artwork/WF-SP700N-Product.jpg",
-    "sha256": "4f044fe3c33c9d429737ab86e86592fd047ad5d55bf8398e45571fc66aca4a42",
+    "resource": "Artwork/WF-SP700N-Product.png",
+    "sha256": "3a9680afd5154a90f0ef9a67f5d0237c8e46ef47f97f4f821f04a816e17f1537",
     "dimensions": [
+      1448,
+      1086
+    ],
+    "hasTransparency": true,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "source perspective retained",
+    "caseReferenceURL": "https://www.sony.jp/products/picture/WF-SP700N_W_03.jpg",
+    "sourceSha256": "4f044fe3c33c9d429737ab86e86592fd047ad5d55bf8398e45571fc66aca4a42",
+    "sourceBytes": 28558,
+    "sourceDimensions": [
       626,
       470
     ],
-    "hasTransparency": false,
-    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
-    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "single color product",
-    "caseReferenceURL": "https://www.sony.jp/products/picture/WF-SP700N_W_03.jpg"
+    "editingTool": "OpenAI built-in image_gen"
   },
   {
     "model": "WF-SP800N",
     "sourcePage": "https://www.sony.jp/headphone/products/WF-SP800N/",
     "imageURL": "https://www.sony.jp/products/picture/WF-SP800N_B_01.jpg",
-    "bytes": 51844,
+    "bytes": 512934,
     "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=52566&flag=1",
-    "resource": "Artwork/WF-SP800N-Product.jpg",
-    "sha256": "064641d416d56b239b4e28dff8e8449b0df14583dc3361837c52413754ef144a",
+    "resource": "Artwork/WF-SP800N-Product.png",
+    "sha256": "da1c6a6d703c56c032eb7d57c2bff595e718b67d328489285ae0e677e6507a1d",
     "dimensions": [
+      1448,
+      1086
+    ],
+    "hasTransparency": true,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "source perspective retained",
+    "caseReferenceURL": "https://www.sony.jp/products/picture/WF-SP800N_B_05.jpg",
+    "sourceSha256": "064641d416d56b239b4e28dff8e8449b0df14583dc3361837c52413754ef144a",
+    "sourceBytes": 51844,
+    "sourceDimensions": [
       626,
       470
     ],
-    "hasTransparency": false,
-    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
-    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "single color product",
-    "caseReferenceURL": "https://www.sony.jp/products/picture/WF-SP800N_B_05.jpg"
+    "editingTool": "OpenAI built-in image_gen"
   },
   {
     "model": "WF-SP900",
     "sourcePage": "https://www.sony.jp/headphone/products/WF-SP900/",
     "imageURL": "https://www.sony.jp/products/picture/WF-SP900_B_01.jpg",
-    "bytes": 45768,
+    "bytes": 494154,
     "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=51453&flag=1",
-    "resource": "Artwork/WF-SP900-Product.jpg",
-    "sha256": "a757e97a93053ae67a98ddac54715f144b52f96c516b1fcaf71e2021a9a126e2",
+    "resource": "Artwork/WF-SP900-Product.png",
+    "sha256": "50f86f95189d102df4046ae6126a7984fd9a5aaa5486fa03a4ddeef7cc490a5a",
     "dimensions": [
+      1448,
+      1086
+    ],
+    "hasTransparency": true,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "source perspective retained",
+    "caseReferenceURL": "https://www.sony.jp/products/picture/WF-SP900_B_05.jpg",
+    "sourceSha256": "a757e97a93053ae67a98ddac54715f144b52f96c516b1fcaf71e2021a9a126e2",
+    "sourceBytes": 45768,
+    "sourceDimensions": [
       626,
       470
     ],
-    "hasTransparency": false,
-    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
-    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "single color product",
-    "caseReferenceURL": "https://www.sony.jp/products/picture/WF-SP900_B_05.jpg"
+    "editingTool": "OpenAI built-in image_gen"
   },
   {
     "model": "WH-XB700",
     "sourcePage": "https://www.sony.jp/headphone/products/WH-XB700/",
-    "imageURL": "https://www.sony.jp/products/picture/WH-XB700_B_01.jpg",
-    "bytes": 41318,
+    "imageURL": "https://www.sony.jp/products/picture/WH-XB700_B_03.jpg",
+    "bytes": 658709,
     "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=52175&flag=1",
-    "resource": "Artwork/WH-XB700-Product.jpg",
-    "sha256": "edfb1b98783d24a33b4ec24405709a12043f69bfc2719cd6d89a2193cf68fca7",
+    "resource": "Artwork/WH-XB700-Product.png",
+    "sha256": "8b27235a23b08302802fecc26357a0252cc7b1e64874c8687bb3681ba9726b85",
     "dimensions": [
+      1448,
+      1086
+    ],
+    "hasTransparency": true,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
+    "statusArtwork": "Hand-authored flat front silhouette following official model photographs, with model-specific headband, yoke and cup proportions.",
+    "photoPresentation": "official frontal photograph, source projection retained",
+    "sourceSha256": "d588ad5a7e2e9a7dbb1894fd5a52642e099e3428a6886bb31fc8cf08651cb471",
+    "sourceBytes": 49758,
+    "sourceDimensions": [
       626,
       470
     ],
-    "hasTransparency": false,
-    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
-    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "single color product"
+    "editingTool": "OpenAI built-in image_gen"
   },
   {
     "model": "WH-XB900N",
     "sourcePage": "https://www.sony.jp/headphone/products/WH-XB900N/",
-    "imageURL": "https://www.sony.jp/products/picture/WH-XB900N_B_01.jpg",
-    "bytes": 42291,
+    "imageURL": "https://www.sony.jp/products/picture/WH-XB900N_B_04.jpg",
+    "bytes": 643267,
     "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=52178&flag=1",
-    "resource": "Artwork/WH-XB900N-Product.jpg",
-    "sha256": "aaa5df81b1e67b91663189eed708460453707837c2d8052fda18fed3be7c3032",
+    "resource": "Artwork/WH-XB900N-Product.png",
+    "sha256": "83f4cc379b2fe0ef653314ab4f54e291130d0284fb3aaf20f6dd04a8c41f379b",
     "dimensions": [
+      1448,
+      1086
+    ],
+    "hasTransparency": true,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
+    "statusArtwork": "Hand-authored flat front silhouette following official model photographs, with model-specific headband, yoke and cup proportions.",
+    "photoPresentation": "official frontal photograph, source projection retained",
+    "sourceSha256": "7f00062f88c349e9143c86e2c9f1ba7c8211569a6078d0e0688153d7a1f25fa4",
+    "sourceBytes": 45130,
+    "sourceDimensions": [
       626,
       470
     ],
-    "hasTransparency": false,
-    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
-    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "single color product"
+    "editingTool": "OpenAI built-in image_gen"
   },
   {
     "model": "WH-XB910N",
     "sourcePage": "https://www.sony.jp/headphone/products/WH-XB910N/",
-    "imageURL": "https://www.sony.jp/products/picture/WH-XB910N_B_01.jpg",
-    "bytes": 110196,
+    "imageURL": "https://www.sony.jp/products/picture/WH-XB910N_B_03.jpg",
+    "bytes": 774274,
     "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=53651&flag=1",
-    "resource": "Artwork/WH-XB910N-Product.jpg",
-    "sha256": "79f3650d3a88ff15861402756a32c8f71d3575078918f485e6eee6f254f0a313",
+    "resource": "Artwork/WH-XB910N-Product.png",
+    "sha256": "31f5767a3647217c2a5b768d424483a5bdfcd8f81b27236a4be710bebb28c323",
     "dimensions": [
+      1448,
+      1086
+    ],
+    "hasTransparency": true,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
+    "statusArtwork": "Hand-authored flat front silhouette following official model photographs, with model-specific headband, yoke and cup proportions.",
+    "photoPresentation": "official frontal photograph, source projection retained",
+    "sourceSha256": "5e66bb042e8c270b3a972183343f2cc6136ae9d9a22596b3810b2112aa984e1e",
+    "sourceBytes": 81086,
+    "sourceDimensions": [
       626,
       470
     ],
-    "hasTransparency": false,
-    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
-    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "single color product"
+    "editingTool": "OpenAI built-in image_gen"
   },
   {
     "model": "WH-ULT900N",
     "sourcePage": "https://www.sony.jp/headphone/products/ULT_WEAR/",
-    "imageURL": "https://www.sony.jp/products/picture/ULTWEAR_B_01.jpg",
-    "bytes": 40358,
+    "imageURL": "https://www.sony.jp/products/picture/ULTWEAR_B_04.jpg",
+    "bytes": 611559,
     "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=55279&flag=1",
-    "resource": "Artwork/WH-ULT900N-Product.jpg",
-    "sha256": "8612559d9839b24de853475dc484d6a03f94591db0fd02ba1369a82689374a9b",
+    "resource": "Artwork/WH-ULT900N-Product.png",
+    "sha256": "2d5395a93061d65236dc3936c315c699fd08833ba9e90fbfdbf7939a10b29155",
     "dimensions": [
+      1448,
+      1086
+    ],
+    "hasTransparency": true,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
+    "statusArtwork": "Hand-authored flat front silhouette following official model photographs, with model-specific headband, yoke and cup proportions.",
+    "photoPresentation": "official frontal photograph, source projection retained",
+    "sourceSha256": "8bcbcaa5b3aff8bb067932b70449b8af40e80a58290abc65969c4df138a17a0c",
+    "sourceBytes": 42610,
+    "sourceDimensions": [
       626,
       470
     ],
-    "hasTransparency": false,
-    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
-    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "single color product"
+    "editingTool": "OpenAI built-in image_gen"
   },
   {
     "model": "WF-G700N",
     "sourcePage": "https://www.sony.jp/inzone/products/INZONE_Buds/",
     "imageURL": "https://www.sony.jp/products/picture/INZONE_Buds.jpg",
-    "bytes": 41334,
-    "resource": "Artwork/WF-G700N-Product.jpg",
-    "sha256": "d67ac1b213706927d1fc9d3ee95e3aba39464aa0f3e57b4c7bd8b30aef0a8286",
+    "bytes": 589962,
+    "resource": "Artwork/WF-G700N-Product.png",
+    "sha256": "a00217798946f31469ec1c284d2703643556563a8bfa2eb7e49d4d8912146ff3",
     "dimensions": [
+      1448,
+      1086
+    ],
+    "hasTransparency": true,
+    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
+    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
+    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
+    "photoPresentation": "source perspective retained",
+    "sourceSha256": "d67ac1b213706927d1fc9d3ee95e3aba39464aa0f3e57b4c7bd8b30aef0a8286",
+    "sourceBytes": 41334,
+    "sourceDimensions": [
       626,
       470
     ],
-    "hasTransparency": false,
-    "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
-    "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "single color product"
+    "editingTool": "OpenAI built-in image_gen"
   },
   {
     "model": "WH-G910N",
     "sourcePage": "https://www.sony.jp/inzone/products/INZONE_H9II/",
     "imageURL": "https://sony.scene7.com/is/image/sonyglobalsolutions/INZONE_H9II_B_01?fmt=png-alpha&wid=800",
-    "bytes": 134761,
+    "bytes": 527109,
     "resource": "Artwork/WH-G910N-Product.png",
-    "sha256": "eaadfd5f41b57e2774024baedcdd64a6bbf43004131af32d176857d676d11c7f",
+    "sha256": "be3fd1ee7f22e84d2e489693e04251b980d8ae6ddf2ffcb58f92db53dc1fa884",
     "dimensions": [
-      800,
-      470
+      1637,
+      961
     ],
     "hasTransparency": true,
     "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "None. Original manufacturer-served bytes, including CDN format/size parameters where recorded.",
+    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
     "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "single color product"
+    "photoPresentation": "source perspective retained",
+    "sourceSha256": "eaadfd5f41b57e2774024baedcdd64a6bbf43004131af32d176857d676d11c7f",
+    "sourceBytes": 134761,
+    "sourceDimensions": [
+      800,
+      470
+    ],
+    "editingTool": "OpenAI built-in image_gen"
   }
 ]

@@ -46,7 +46,7 @@
           "popupArtwork" : {
             "accessibilityLabel" : "WH-1000XM2",
             "isTemplate" : false,
-            "path" : "Artwork/WH-1000XM2-Product.jpg"
+            "path" : "Artwork/WH-1000XM2-Product.png"
           },
           "role" : "headset"
         }
@@ -68,7 +68,7 @@
       "popupArtwork" : {
         "accessibilityLabel" : "WH-1000XM2",
         "isTemplate" : false,
-        "path" : "Artwork/WH-1000XM2-Product.jpg"
+        "path" : "Artwork/WH-1000XM2-Product.png"
       },
       "verification" : "untested"
     },
@@ -88,7 +88,7 @@
           "popupArtwork" : {
             "accessibilityLabel" : "WH-1000XM3",
             "isTemplate" : false,
-            "path" : "Artwork/WH-1000XM3-Product.jpg"
+            "path" : "Artwork/WH-1000XM3-Product.png"
           },
           "role" : "headset"
         }
@@ -110,7 +110,7 @@
       "popupArtwork" : {
         "accessibilityLabel" : "WH-1000XM3",
         "isTemplate" : false,
-        "path" : "Artwork/WH-1000XM3-Product.jpg"
+        "path" : "Artwork/WH-1000XM3-Product.png"
       },
       "verification" : "untested"
     },
@@ -130,7 +130,7 @@
           "popupArtwork" : {
             "accessibilityLabel" : "WH-1000XM4",
             "isTemplate" : false,
-            "path" : "Artwork/WH-1000XM4-Product.jpg"
+            "path" : "Artwork/WH-1000XM4-Product.png"
           },
           "role" : "headset"
         }
@@ -152,7 +152,7 @@
       "popupArtwork" : {
         "accessibilityLabel" : "WH-1000XM4",
         "isTemplate" : false,
-        "path" : "Artwork/WH-1000XM4-Product.jpg"
+        "path" : "Artwork/WH-1000XM4-Product.png"
       },
       "verification" : "untested"
     },
@@ -214,7 +214,7 @@
           "popupArtwork" : {
             "accessibilityLabel" : "WH-1000XM5",
             "isTemplate" : false,
-            "path" : "Artwork/WH-1000XM5-Product.jpg"
+            "path" : "Artwork/WH-1000XM5-Product.png"
           },
           "role" : "headset"
         }
@@ -236,7 +236,7 @@
       "popupArtwork" : {
         "accessibilityLabel" : "WH-1000XM5",
         "isTemplate" : false,
-        "path" : "Artwork/WH-1000XM5-Product.jpg"
+        "path" : "Artwork/WH-1000XM5-Product.png"
       },
       "verification" : "untested"
     },
@@ -256,7 +256,7 @@
           "popupArtwork" : {
             "accessibilityLabel" : "WH-1000XM6",
             "isTemplate" : false,
-            "path" : "Artwork/WH-1000XM6-Product.jpg"
+            "path" : "Artwork/WH-1000XM6-Product.png"
           },
           "role" : "headset"
         }
@@ -278,7 +278,7 @@
       "popupArtwork" : {
         "accessibilityLabel" : "WH-1000XM6",
         "isTemplate" : false,
-        "path" : "Artwork/WH-1000XM6-Product.jpg"
+        "path" : "Artwork/WH-1000XM6-Product.png"
       },
       "verification" : "untested"
     },
@@ -377,7 +377,7 @@
       "popupArtwork" : {
         "accessibilityLabel" : "WF-1000X",
         "isTemplate" : false,
-        "path" : "Artwork/WF-1000X-Product.jpg"
+        "path" : "Artwork/WF-1000X-Product.png"
       },
       "verification" : "untested"
     },
@@ -434,7 +434,7 @@
       "popupArtwork" : {
         "accessibilityLabel" : "WF-1000XM3",
         "isTemplate" : false,
-        "path" : "Artwork/WF-1000XM3-Product.jpg"
+        "path" : "Artwork/WF-1000XM3-Product.png"
       },
       "verification" : "untested"
     },
@@ -491,7 +491,7 @@
       "popupArtwork" : {
         "accessibilityLabel" : "WF-1000XM4",
         "isTemplate" : false,
-        "path" : "Artwork/WF-1000XM4-Product.jpg"
+        "path" : "Artwork/WF-1000XM4-Product.png"
       },
       "verification" : "untested"
     },
@@ -548,7 +548,7 @@
       "popupArtwork" : {
         "accessibilityLabel" : "WF-1000XM5",
         "isTemplate" : false,
-        "path" : "Artwork/WF-1000XM5-Product.jpg"
+        "path" : "Artwork/WF-1000XM5-Product.png"
       },
       "verification" : "untested"
     },
@@ -605,7 +605,7 @@
       "popupArtwork" : {
         "accessibilityLabel" : "WF-1000XM6",
         "isTemplate" : false,
-        "path" : "Artwork/WF-1000XM6-Product.jpg"
+        "path" : "Artwork/WF-1000XM6-Product.png"
       },
       "verification" : "untested"
     },
@@ -662,7 +662,7 @@
       "popupArtwork" : {
         "accessibilityLabel" : "LinkBuds (WF-L900)",
         "isTemplate" : false,
-        "path" : "Artwork/WF-L900-Product.jpg"
+        "path" : "Artwork/WF-L900-Product.png"
       },
       "verification" : "untested"
     },
@@ -719,7 +719,7 @@
       "popupArtwork" : {
         "accessibilityLabel" : "LinkBuds UC (WF-L900UC)",
         "isTemplate" : false,
-        "path" : "Artwork/WF-L900UC-Product.jpg"
+        "path" : "Artwork/WF-L900UC-Product.png"
       },
       "verification" : "untested"
     },
@@ -776,7 +776,7 @@
       "popupArtwork" : {
         "accessibilityLabel" : "LinkBuds Open (WF-L910)",
         "isTemplate" : false,
-        "path" : "Artwork/WF-L910-Product.jpg"
+        "path" : "Artwork/WF-L910-Product.png"
       },
       "verification" : "untested"
     },
@@ -833,7 +833,7 @@
       "popupArtwork" : {
         "accessibilityLabel" : "LinkBuds Clip (WF-LC900)",
         "isTemplate" : false,
-        "path" : "Artwork/WF-LC900-Product.jpg"
+        "path" : "Artwork/WF-LC900-Product.png"
       },
       "verification" : "untested"
     },
@@ -890,7 +890,7 @@
       "popupArtwork" : {
         "accessibilityLabel" : "LinkBuds S (WF-LS900N)",
         "isTemplate" : false,
-        "path" : "Artwork/WF-LS900N-Product.jpg"
+        "path" : "Artwork/WF-LS900N-Product.png"
       },
       "verification" : "untested"
     },
@@ -947,7 +947,7 @@
       "popupArtwork" : {
         "accessibilityLabel" : "LinkBuds Fit (WF-LS910N)",
         "isTemplate" : false,
-        "path" : "Artwork/WF-LS910N-Product.jpg"
+        "path" : "Artwork/WF-LS910N-Product.png"
       },
       "verification" : "untested"
     },
@@ -1004,7 +1004,7 @@
       "popupArtwork" : {
         "accessibilityLabel" : "WF-C500",
         "isTemplate" : false,
-        "path" : "Artwork/WF-C500-Product.jpg"
+        "path" : "Artwork/WF-C500-Product.png"
       },
       "verification" : "untested"
     },
@@ -1061,7 +1061,7 @@
       "popupArtwork" : {
         "accessibilityLabel" : "WF-C510",
         "isTemplate" : false,
-        "path" : "Artwork/WF-C510-Product.jpg"
+        "path" : "Artwork/WF-C510-Product.png"
       },
       "verification" : "untested"
     },
@@ -1118,7 +1118,7 @@
       "popupArtwork" : {
         "accessibilityLabel" : "WF-C700N",
         "isTemplate" : false,
-        "path" : "Artwork/WF-C700N-Product.jpg"
+        "path" : "Artwork/WF-C700N-Product.png"
       },
       "verification" : "untested"
     },
@@ -1175,7 +1175,7 @@
       "popupArtwork" : {
         "accessibilityLabel" : "WF-C710N",
         "isTemplate" : false,
-        "path" : "Artwork/WF-C710N-Product.jpg"
+        "path" : "Artwork/WF-C710N-Product.png"
       },
       "verification" : "untested"
     },
@@ -1195,7 +1195,7 @@
           "popupArtwork" : {
             "accessibilityLabel" : "WH-CH520",
             "isTemplate" : false,
-            "path" : "Artwork/WH-CH520-Product.jpg"
+            "path" : "Artwork/WH-CH520-Product.png"
           },
           "role" : "headset"
         }
@@ -1217,7 +1217,7 @@
       "popupArtwork" : {
         "accessibilityLabel" : "WH-CH520",
         "isTemplate" : false,
-        "path" : "Artwork/WH-CH520-Product.jpg"
+        "path" : "Artwork/WH-CH520-Product.png"
       },
       "verification" : "untested"
     },
@@ -1279,7 +1279,7 @@
           "popupArtwork" : {
             "accessibilityLabel" : "WH-CH700N",
             "isTemplate" : false,
-            "path" : "Artwork/WH-CH700N-Product.jpg"
+            "path" : "Artwork/WH-CH700N-Product.png"
           },
           "role" : "headset"
         }
@@ -1301,7 +1301,7 @@
       "popupArtwork" : {
         "accessibilityLabel" : "WH-CH700N",
         "isTemplate" : false,
-        "path" : "Artwork/WH-CH700N-Product.jpg"
+        "path" : "Artwork/WH-CH700N-Product.png"
       },
       "verification" : "untested"
     },
@@ -1321,7 +1321,7 @@
           "popupArtwork" : {
             "accessibilityLabel" : "WH-CH720N",
             "isTemplate" : false,
-            "path" : "Artwork/WH-CH720N-Product.jpg"
+            "path" : "Artwork/WH-CH720N-Product.png"
           },
           "role" : "headset"
         }
@@ -1343,7 +1343,7 @@
       "popupArtwork" : {
         "accessibilityLabel" : "WH-CH720N",
         "isTemplate" : false,
-        "path" : "Artwork/WH-CH720N-Product.jpg"
+        "path" : "Artwork/WH-CH720N-Product.png"
       },
       "verification" : "untested"
     },
@@ -1442,7 +1442,7 @@
       "popupArtwork" : {
         "accessibilityLabel" : "WF-H800",
         "isTemplate" : false,
-        "path" : "Artwork/WF-H800-Product.jpg"
+        "path" : "Artwork/WF-H800-Product.png"
       },
       "verification" : "untested"
     },
@@ -1462,7 +1462,7 @@
           "popupArtwork" : {
             "accessibilityLabel" : "WH-H800",
             "isTemplate" : false,
-            "path" : "Artwork/WH-H800-Product.jpg"
+            "path" : "Artwork/WH-H800-Product.png"
           },
           "role" : "headset"
         }
@@ -1484,7 +1484,7 @@
       "popupArtwork" : {
         "accessibilityLabel" : "WH-H800",
         "isTemplate" : false,
-        "path" : "Artwork/WH-H800-Product.jpg"
+        "path" : "Artwork/WH-H800-Product.png"
       },
       "verification" : "untested"
     },
@@ -1504,7 +1504,7 @@
           "popupArtwork" : {
             "accessibilityLabel" : "WH-H810",
             "isTemplate" : false,
-            "path" : "Artwork/WH-H810-Product.jpg"
+            "path" : "Artwork/WH-H810-Product.png"
           },
           "role" : "headset"
         }
@@ -1526,7 +1526,7 @@
       "popupArtwork" : {
         "accessibilityLabel" : "WH-H810",
         "isTemplate" : false,
-        "path" : "Artwork/WH-H810-Product.jpg"
+        "path" : "Artwork/WH-H810-Product.png"
       },
       "verification" : "untested"
     },
@@ -1546,7 +1546,7 @@
           "popupArtwork" : {
             "accessibilityLabel" : "WH-H900N",
             "isTemplate" : false,
-            "path" : "Artwork/WH-H900N-Product.jpg"
+            "path" : "Artwork/WH-H900N-Product.png"
           },
           "role" : "headset"
         }
@@ -1568,7 +1568,7 @@
       "popupArtwork" : {
         "accessibilityLabel" : "WH-H900N",
         "isTemplate" : false,
-        "path" : "Artwork/WH-H900N-Product.jpg"
+        "path" : "Artwork/WH-H900N-Product.png"
       },
       "verification" : "untested"
     },
@@ -1588,7 +1588,7 @@
           "popupArtwork" : {
             "accessibilityLabel" : "WH-H910N",
             "isTemplate" : false,
-            "path" : "Artwork/WH-H910N-Product.jpg"
+            "path" : "Artwork/WH-H910N-Product.png"
           },
           "role" : "headset"
         }
@@ -1610,7 +1610,7 @@
       "popupArtwork" : {
         "accessibilityLabel" : "WH-H910N",
         "isTemplate" : false,
-        "path" : "Artwork/WH-H910N-Product.jpg"
+        "path" : "Artwork/WH-H910N-Product.png"
       },
       "verification" : "untested"
     },
@@ -1667,7 +1667,7 @@
       "popupArtwork" : {
         "accessibilityLabel" : "WF-SP700N",
         "isTemplate" : false,
-        "path" : "Artwork/WF-SP700N-Product.jpg"
+        "path" : "Artwork/WF-SP700N-Product.png"
       },
       "verification" : "untested"
     },
@@ -1724,7 +1724,7 @@
       "popupArtwork" : {
         "accessibilityLabel" : "WF-SP800N",
         "isTemplate" : false,
-        "path" : "Artwork/WF-SP800N-Product.jpg"
+        "path" : "Artwork/WF-SP800N-Product.png"
       },
       "verification" : "untested"
     },
@@ -1781,7 +1781,7 @@
       "popupArtwork" : {
         "accessibilityLabel" : "WF-SP900",
         "isTemplate" : false,
-        "path" : "Artwork/WF-SP900-Product.jpg"
+        "path" : "Artwork/WF-SP900-Product.png"
       },
       "verification" : "untested"
     },
@@ -1801,7 +1801,7 @@
           "popupArtwork" : {
             "accessibilityLabel" : "WH-XB700",
             "isTemplate" : false,
-            "path" : "Artwork/WH-XB700-Product.jpg"
+            "path" : "Artwork/WH-XB700-Product.png"
           },
           "role" : "headset"
         }
@@ -1823,7 +1823,7 @@
       "popupArtwork" : {
         "accessibilityLabel" : "WH-XB700",
         "isTemplate" : false,
-        "path" : "Artwork/WH-XB700-Product.jpg"
+        "path" : "Artwork/WH-XB700-Product.png"
       },
       "verification" : "untested"
     },
@@ -1843,7 +1843,7 @@
           "popupArtwork" : {
             "accessibilityLabel" : "WH-XB900N",
             "isTemplate" : false,
-            "path" : "Artwork/WH-XB900N-Product.jpg"
+            "path" : "Artwork/WH-XB900N-Product.png"
           },
           "role" : "headset"
         }
@@ -1865,7 +1865,7 @@
       "popupArtwork" : {
         "accessibilityLabel" : "WH-XB900N",
         "isTemplate" : false,
-        "path" : "Artwork/WH-XB900N-Product.jpg"
+        "path" : "Artwork/WH-XB900N-Product.png"
       },
       "verification" : "untested"
     },
@@ -1885,7 +1885,7 @@
           "popupArtwork" : {
             "accessibilityLabel" : "WH-XB910N",
             "isTemplate" : false,
-            "path" : "Artwork/WH-XB910N-Product.jpg"
+            "path" : "Artwork/WH-XB910N-Product.png"
           },
           "role" : "headset"
         }
@@ -1907,7 +1907,7 @@
       "popupArtwork" : {
         "accessibilityLabel" : "WH-XB910N",
         "isTemplate" : false,
-        "path" : "Artwork/WH-XB910N-Product.jpg"
+        "path" : "Artwork/WH-XB910N-Product.png"
       },
       "verification" : "untested"
     },
@@ -1927,7 +1927,7 @@
           "popupArtwork" : {
             "accessibilityLabel" : "ULT WEAR (WH-ULT900N)",
             "isTemplate" : false,
-            "path" : "Artwork/WH-ULT900N-Product.jpg"
+            "path" : "Artwork/WH-ULT900N-Product.png"
           },
           "role" : "headset"
         }
@@ -1949,7 +1949,7 @@
       "popupArtwork" : {
         "accessibilityLabel" : "ULT WEAR (WH-ULT900N)",
         "isTemplate" : false,
-        "path" : "Artwork/WH-ULT900N-Product.jpg"
+        "path" : "Artwork/WH-ULT900N-Product.png"
       },
       "verification" : "untested"
     },
@@ -2006,7 +2006,7 @@
       "popupArtwork" : {
         "accessibilityLabel" : "INZONE Buds (WF-G700N)",
         "isTemplate" : false,
-        "path" : "Artwork/WF-G700N-Product.jpg"
+        "path" : "Artwork/WF-G700N-Product.png"
       },
       "verification" : "untested"
     },
@@ -2125,6 +2125,6 @@
   "version" : {
     "major" : 0,
     "minor" : 1,
-    "patch" : 3
+    "patch" : 4
   }
 }

@@ -21,7 +21,7 @@ public struct SonyModel: Sendable, Equatable {
 public enum Catalog {
     public static let extensionID = "com.kshmlg.extension.sony-headphones"
     public static let publisherID = "com.kshmlg"
-    public static let version = ExtensionVersion(0, 1, 3)
+    public static let version = ExtensionVersion(0, 1, 4)
     public static let executable = "SonyHeadphonesExtension"
     public static let v1FamilyID = "sony.mdr-v1-family"
     public static let v2FamilyID = "sony.mdr-v2-family"
@@ -93,8 +93,7 @@ public enum Catalog {
     }
 
     static func productArtwork(_ model: SonyModel) -> ArtworkReference {
-        let suffix = ["WH-1000XX", "WH-1000XM4C", "WH-CH530", "WH-CH730N", "WH-G910N"].contains(model.code) ? "png" : "jpg"
-        return ArtworkReference(path: "Artwork/\(model.code)-Product.\(suffix)", isTemplate: false,
+        return ArtworkReference(path: "Artwork/\(model.code)-Product.png", isTemplate: false,
                                 accessibilityLabel: model.displayName)
     }
 
