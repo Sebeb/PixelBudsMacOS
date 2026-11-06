@@ -1,3 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
-  <g fill="black" fill-rule="evenodd"><path d="M4.2 14V11C4.2 6.1 7 3.1 12 3.1S19.8 6.1 19.8 11V14H16.400000000000002V11C16.400000000000002 8.5 16 6.5 12 6.5S7.6 8.5 7.6 11V14Z"/><rect x="2" y="9.8" width="7.5" height="11.1" rx="3.7" transform="rotate(7 5.75 15.350000000000001)"/><rect x="14.5" y="9.8" width="7.5" height="11.1" rx="3.7" transform="rotate(-7 18.25 15.350000000000001)"/></g>
+  <g fill="black">
+    <path d="M3.3000000000000007 13C2.3000000000000007 6.7 5.5 1.9 12 1.9S21.7 6.7 20.7 13L18.9 13C19.9 7 17.5 3.7 12 3.7S4.1000000000000005 7 5.1000000000000005 13Z"/>
+    
+    <rect x="2.9" y="11.0" width="6.7" height="10.4" rx="1.8" transform="rotate(-29 6.25 16.2)"/>
+    <rect x="14.4" y="11.0" width="6.7" height="10.4" rx="1.8" transform="rotate(29 17.75 16.2)"/>
+  </g>
 </svg>
