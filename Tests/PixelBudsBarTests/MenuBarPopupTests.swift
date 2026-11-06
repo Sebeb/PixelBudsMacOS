@@ -1,0 +1,164 @@
+import AppKit
+import SwiftUI
+import XCTest
+@testable import PixelBudsBar
+
+@MainActor
+private final class PopupSizeFixture: ObservableObject {
+    @Published var height: CGFloat = 80
+}
+
+private struct PopupLifetimeFixture: View {
+    @ObservedObject var size: PopupSizeFixture
+    var appear: () -> Void
+    var disappear: () -> Void
+    var body: some View {
+        Text("Native popup fixture").frame(width: 360, height: size.height)
+            .onAppear(perform: appear).onDisappear(perform: disappear)
+    }
+}
+
+@MainActor
+final class MenuBarPopupTests: XCTestCase {
+    func testContentResizeKeepsTopAnchoredToCurrentButton() {
+        let screen = CGRect(x: 0, y: 0, width: 1512, height: 982)
+        let visible = CGRect(x: 0, y: 38, width: 1512, height: 912)
+        let button = CGRect(x: 1100, y: 950, width: 64, height: 32)
+        let small = MenuBarPopupGeometry.frame(contentSize: CGSize(width: 360, height: 250),
+                                               button: button, screen: screen, visible: visible)
+        let tall = MenuBarPopupGeometry.frame(contentSize: CGSize(width: 360, height: 420),
+                                              button: button, screen: screen, visible: visible)
+        XCTAssertEqual(small.maxY, button.minY - MenuBarPopupGeometry.gap)
+        XCTAssertEqual(tall.maxY, small.maxY)
+        XCTAssertEqual(small.midX, button.midX)
+        let moved = MenuBarPopupGeometry.frame(contentSize: tall.size,
+                                               button: button.offsetBy(dx: -200, dy: 0), screen: screen, visible: visible)
+        XCTAssertEqual(moved.midX, button.midX - 200)
+    }
+
+    func testSecondaryScreenEdgesAndRevealedMenuBar() {
+        let screen = CGRect(x: -1920, y: -300, width: 1920, height: 1080)
+        // Autohide makes visibleFrame reach the top; the live button still wins.
+        let visible = screen.insetBy(dx: 0, dy: 20)
+        for x in [-1920.0, -30.0] {
+            let button = CGRect(x: x, y: 756, width: 30, height: 24)
+            let frame = MenuBarPopupGeometry.frame(contentSize: CGSize(width: 360, height: 1500),
+                                                   button: button, screen: screen, visible: visible)
+            XCTAssertGreaterThanOrEqual(frame.minX, screen.minX)
+            XCTAssertLessThanOrEqual(frame.maxX, screen.maxX)
+            XCTAssertEqual(frame.maxY, 753)
+            XCTAssertEqual(frame.minY, visible.minY)
+        }
+    }
+
+    func testNativePopupLifetimeWithInertContent() throws {
+        guard ProcessInfo.processInfo.environment["MENU_BAR_POPUP_NATIVE_EVIDENCE"] != nil else {
+            throw XCTSkip("Set MENU_BAR_POPUP_NATIVE_EVIDENCE to exercise an inert native status popup")
+        }
+        _ = NSApplication.shared
+        let delegate = AppDelegate()
+        var appears = 0
+        var disappears = 0
+        let size = PopupSizeFixture()
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        let panel = MenuBarPopupPanel()
+        let controller = NativeMenuBarController(delegate: delegate, statusItem: item, panel: panel) {
+            AnyView(PopupLifetimeFixture(size: size, appear: { appears += 1 }, disappear: { disappears += 1 }))
+        }
+        defer { controller.invalidate() }
+        func settle() { RunLoop.current.run(until: Date().addingTimeInterval(0.15)) }
+        settle()
+        XCTAssertEqual(appears, 0)
+        for cycle in 1...3 {
+            controller.togglePopup()
+            settle()
+            XCTAssertEqual(appears, cycle)
+            XCTAssertEqual(disappears, cycle - 1)
+            if cycle == 1 {
+                let top = panel.frame.maxY
+                size.height = 260
+                settle()
+                XCTAssertEqual(panel.frame.height, 260)
+                XCTAssertEqual(panel.frame.maxY, top)
+                XCTAssertEqual(appears, 1)
+                XCTAssertEqual(disappears, 0)
+            }
+            if cycle == 2 { delegate.setStatusInserted(false) }
+            else { controller.dismiss() }
+            settle()
+            XCTAssertEqual(disappears, cycle)
+            controller.dismiss()
+            settle()
+            XCTAssertEqual(disappears, cycle)
+            delegate.setStatusInserted(true)
+        }
+        controller.togglePopup()
+        settle()
+        let child = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 100, height: 100),
+                            styleMask: [.borderless], backing: .buffered, defer: false)
+        child.isReleasedWhenClosed = false
+        panel.addChildWindow(child, ordered: .above)
+        let inside = try XCTUnwrap(NSEvent.mouseEvent(with: .leftMouseDown, location: .zero,
+            modifierFlags: [], timestamp: 0, windowNumber: child.windowNumber, context: nil,
+            eventNumber: 0, clickCount: 1, pressure: 1))
+        controller.handleMouseDown(inside)
+        XCTAssertTrue(panel.isVisible)
+        panel.removeChildWindow(child)
+        child.close()
+        let outside = try XCTUnwrap(NSEvent.mouseEvent(with: .leftMouseDown, location: .zero,
+            modifierFlags: [], timestamp: 0, windowNumber: 0, context: nil,
+            eventNumber: 0, clickCount: 1, pressure: 1))
+        controller.handleMouseDown(outside)
+        settle()
+        XCTAssertFalse(panel.isVisible)
+        XCTAssertEqual(disappears, 4)
+        controller.togglePopup()
+        settle()
+        item.isVisible = false
+        settle()
+        XCTAssertFalse(panel.isVisible)
+        XCTAssertEqual(disappears, 5)
+        delegate.setStatusInserted(true)
+        settle()
+        XCTAssertFalse(item.isVisible, "Model refresh must not undo an external menu bar removal")
+    }
+
+    func testRenderIndependentNativeChromeFixtures() throws {
+        guard let directory = ProcessInfo.processInfo.environment["MENU_BAR_POPUP_NATIVE_EVIDENCE"] else {
+            throw XCTSkip("Set MENU_BAR_POPUP_NATIVE_EVIDENCE to render native popup chrome")
+        }
+        _ = NSApplication.shared
+        try FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)
+        for dark in [false, true] {
+            let panel = MenuBarPopupPanel()
+            panel.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+            let host = NSHostingView(rootView: PopupContentView(
+                presentation: PopupPresentation(snapshot: nil, retained: nil, connection: .idle))
+                .environment(\.colorScheme, dark ? .dark : .light))
+            let size = host.fittingSize
+            let screen = try XCTUnwrap(NSScreen.main)
+            let anchor = CGRect(x: screen.frame.midX, y: screen.visibleFrame.maxY, width: 30, height: 24)
+            panel.setFrame(MenuBarPopupGeometry.frame(contentSize: size, button: anchor,
+                                                      screen: screen.frame, visible: screen.visibleFrame), display: false)
+            host.frame = CGRect(origin: .zero, size: size)
+            panel.contentView?.addSubview(host)
+            panel.orderFrontRegardless()
+            defer { panel.close() }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+            XCTAssertFalse(panel.isOpaque)
+            XCTAssertEqual(panel.contentView?.layer?.cornerRadius, 16)
+            var escaped = 0
+            panel.dismissPopup = { escaped += 1 }
+            panel.cancelOperation(nil)
+            XCTAssertEqual(escaped, 1)
+            let capture = Process()
+            capture.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+            capture.arguments = ["-x", "-o", "-l", String(panel.windowNumber),
+                                 "\(directory)/popup-chrome-\(dark ? "dark" : "light").png"]
+            try capture.run()
+            capture.waitUntilExit()
+            XCTAssertEqual(capture.terminationStatus, 0)
+            print("Native fixture \(dark ? "dark" : "light"): \(panel.frame), button \(anchor), gap \(anchor.minY - panel.frame.maxY)")
+        }
+    }
+}
