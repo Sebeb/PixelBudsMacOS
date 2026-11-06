@@ -167,6 +167,15 @@ usable installation path. A release feed requires separate configuration.
 
 ## Presentation and developer tools
 
+The host owns one `NativeMenuBarController` from launch until termination.
+AppKit lays out its `NSStatusItem`; an arrowless `NSPanel` provides rounded menu
+material without relying on SwiftUI window internals. Popup position is computed
+from the current status button in screen coordinates, with a three-point gap.
+Content resizing keeps the top edge anchored. The controller mounts content only
+while visible and removes it on dismissal so the popup's connection ticket is
+acquired and released once per presentation. Outside clicks and Escape dismiss
+the popup; child menus and device pickers retain their normal interaction.
+
 Popup, status item and preferences consume component and feature descriptors.
 Unavailable readings stay dim or unknown; retained history does not become live
 telemetry. Shared low-battery and visibility rules apply per available component.
@@ -176,6 +185,11 @@ Extensions settings expose install, enable/disable, update, uninstall and versio
 restoration. The developer catalog lists models by provider/version, separate
 menu-bar and popup artwork, firmware scope and feature verification. Browsing
 metadata must not connect to devices. Missing artwork has a neutral fallback.
+Product photos are transparent cutouts. Prefer verified manufacturer front views
+when available; never infer a device's identity or capabilities from its image.
+Provider source records distinguish original image hashes from shipped edits.
+A PNG alpha channel alone does not prove a clean cutout: native light/dark sheets
+also check for opaque rectangles, erased light parts and edge halos.
 Experimental profiles stay visibly untested until hardware evidence justifies
 changing their verification.
 
