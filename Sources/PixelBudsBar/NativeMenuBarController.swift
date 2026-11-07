@@ -46,6 +46,7 @@ private final class MenuBarPopupMaterial: NSVisualEffectView {
 @MainActor
 final class MenuBarPopupPanel: NSPanel {
     var dismissPopup: (() -> Void)?
+    let popupContent = NSView()
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
 
@@ -58,16 +59,31 @@ final class MenuBarPopupPanel: NSPanel {
         hasShadow = true
         level = .popUpMenu
         collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
+        if #available(macOS 26.0, *) {
+            let glass = NSGlassEffectView()
+            glass.style = .regular
+            glass.cornerRadius = effect == .hudWindow ? 32 : 26
+            glass.contentView = popupContent
+            contentView = glass
+        } else {
+            installLegacyMaterial(effect)
+        }
+    }
+
+    private func installLegacyMaterial(_ effect: NSVisualEffectView.Material) {
         let material = MenuBarPopupMaterial()
         material.material = effect
         material.blendingMode = .behindWindow
         material.state = .active
         material.wantsLayer = true
-        material.layer?.cornerRadius = 16
+        material.layer?.cornerRadius = effect == .hudWindow ? 32 : 16
         material.layer?.masksToBounds = true
         material.layer?.borderWidth = 0.5
         contentView = material
         material.updateBorder()
+        popupContent.frame = material.bounds
+        popupContent.autoresizingMask = [.width, .height]
+        material.addSubview(popupContent)
     }
 
     override func cancelOperation(_ sender: Any?) { dismissPopup?() }
@@ -99,6 +115,7 @@ final class NativeMenuBarController: NSObject {
     private var visibilityObservation: NSKeyValueObservation?
     private var localMonitor: Any?
     private var globalMonitor: Any?
+    private var statusMouseUpMonitor: Any?
     private var hostingView: NSHostingView<AnyView>?
     private var contentSize = CGSize.zero
     private var applyingVisibility = false
@@ -125,6 +142,10 @@ final class NativeMenuBarController: NSObject {
         if let button = item.button {
             button.target = self
             button.action = #selector(togglePopup)
+            button.sendAction(on: .leftMouseDown)
+            // AppKit clears the pressed highlight at the end of mouse tracking.
+            // Keep selection in button state for native and accessibility consumers.
+            (button.cell as? NSButtonCell)?.showsStateBy = .changeBackgroundCellMask
             button.imagePosition = .imageOnly
             button.postsFrameChangedNotifications = true
             let appearance = StatusAppearanceView(frame: .zero)
@@ -138,6 +159,7 @@ final class NativeMenuBarController: NSObject {
         delegate.$statusImage.combineLatest(delegate.$statusDescription)
             .sink { [weak self] image, description in
                 self?.item.button?.image = image
+                self?.updateStatusSelection()
                 self?.item.button?.toolTip = description
                 self?.item.button?.setAccessibilityLabel(description)
                 // The menu bar exports a proxy item whose AXTitle and AXHelp
@@ -181,6 +203,12 @@ final class NativeMenuBarController: NSObject {
                 self.reposition()
             }.store(in: &subscriptions)
         self.panel.dismissPopup = { [weak self] in self?.dismiss() }
+        statusMouseUpMonitor = NSEvent.addLocalMonitorForEvents(matching: .leftMouseUp) { [weak self] event in
+            // Status-button tracking clears its pressed highlight after delivering
+            // mouse-up. Restore native selection once that tracking has returned.
+            DispatchQueue.main.async { [weak self] in self?.updateStatusSelection() }
+            return event
+        }
     }
 
     @objc func togglePopup() {
@@ -205,17 +233,38 @@ final class NativeMenuBarController: NSObject {
         contentSize = host.fittingSize
         host.frame = CGRect(origin: .zero, size: contentSize)
         host.autoresizingMask = [.width, .height]
-        panel.contentView?.addSubview(host)
+        panel.popupContent.addSubview(host)
         reposition()
         delegate.dismissPopup = { [weak self] in self?.dismiss() }
-        item.button?.highlight(true)
         panel.makeKeyAndOrderFront(nil)
+        updateStatusSelection()
         localMonitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown]) { [weak self] event in
             self?.handleMouseDown(event)
             return event
         }
-        globalMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown]) { [weak self] _ in
-            self?.dismiss()
+        globalMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown, .leftMouseUp]) { [weak self] event in
+            guard let self else { return }
+            if event.type == .leftMouseUp {
+                // The menu bar may deliver its proxy button's tracking in another process.
+                DispatchQueue.main.async { [weak self] in self?.updateStatusSelection() }
+            } else if !self.statusButtonContains(NSEvent.mouseLocation) {
+                self.dismiss()
+            }
+        }
+    }
+
+    private func statusButtonContains(_ point: NSPoint) -> Bool {
+        guard let button = item.button, let window = button.window else { return false }
+        return window.convertToScreen(button.convert(button.bounds, to: nil)).contains(point)
+    }
+
+    private func updateStatusSelection() {
+        let selected = panel.isVisible || noisePanel.isVisible
+        item.button?.state = selected ? .on : .off
+        item.button?.isHighlighted = selected
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            self.item.button?.isHighlighted = self.panel.isVisible || self.noisePanel.isVisible
         }
     }
 
@@ -241,11 +290,11 @@ final class NativeMenuBarController: NSObject {
         noiseHost = host
         host.frame = CGRect(origin: .zero, size: host.fittingSize)
         host.autoresizingMask = [.width, .height]
-        noisePanel.contentView?.addSubview(host)
+        noisePanel.popupContent.addSubview(host)
         noisePanel.setAccessibilityLabel(mode.name)
         repositionNoiseHUD()
-        item.button?.highlight(true)
         noisePanel.orderFrontRegardless()
+        updateStatusSelection()
         noiseHideTask = Task { [weak self] in
             do { try await Task.sleep(for: duration) } catch { return }
             self?.dismissNoiseHUD()
@@ -258,7 +307,7 @@ final class NativeMenuBarController: NSObject {
         noisePanel.orderOut(nil)
         noiseHost?.removeFromSuperview()
         noiseHost = nil
-        item.button?.highlight(panel.isVisible)
+        updateStatusSelection()
     }
 
     private func repositionNoiseHUD() {
@@ -267,7 +316,7 @@ final class NativeMenuBarController: NSObject {
         let anchor = window.convertToScreen(button.convert(button.bounds, to: nil))
         noisePanel.setFrame(MenuBarPopupGeometry.frame(contentSize: host.fittingSize, button: anchor,
             screen: screen.frame, visible: screen.visibleFrame), display: true)
-        if let bounds = noisePanel.contentView?.bounds { host.frame = bounds }
+        host.frame = noisePanel.popupContent.bounds
     }
 
     private func reposition() {
@@ -279,7 +328,7 @@ final class NativeMenuBarController: NSObject {
                                                   screen: screen.frame, visible: screen.visibleFrame), display: true)
         // The material starts at zero size. Flexible autoresizing applies its
         // first growth to the host's natural size unless we normalize the frame.
-        if let bounds = panel.contentView?.bounds { hostingView?.frame = bounds }
+        hostingView?.frame = panel.popupContent.bounds
     }
 
     func restoreStatusItem() {
@@ -297,12 +346,16 @@ final class NativeMenuBarController: NSObject {
         panel.orderOut(nil)
         hostingView?.removeFromSuperview()
         hostingView = nil
-        item.button?.highlight(false)
+        updateStatusSelection()
         delegate?.dismissPopup = nil
     }
 
     func invalidate() {
         dismiss()
+        if let statusMouseUpMonitor {
+            NSEvent.removeMonitor(statusMouseUpMonitor)
+            self.statusMouseUpMonitor = nil
+        }
         visibilityObservation = nil
         subscriptions.removeAll()
         NSStatusBar.system.removeStatusItem(item)
@@ -312,19 +365,21 @@ final class NativeMenuBarController: NSObject {
 
 struct NoiseHUDContent: View {
     let mode: NoiseMode
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        HStack(spacing: 16) {
+        HStack(spacing: 12) {
             if let image = NoiseControlIcon.image(for: mode) {
-                Image(nsImage: image).resizable().frame(width: 32, height: 32)
+                Image(nsImage: image).resizable().frame(width: 24, height: 24)
             } else {
-                Image(systemName: "waveform").font(.system(size: 30))
+                Image(systemName: "waveform").font(.system(size: 23))
             }
-            Text(mode.name).font(.system(size: 17, weight: .medium))
+            Text(mode.name).font(.system(size: 13, weight: .semibold))
         }
-        .padding(.horizontal, 24)
-        .padding(.vertical, 22)
-        .frame(minWidth: 230, alignment: .leading)
+        // The non-key HUD must keep full contrast instead of inactive button-label styling.
+        .foregroundStyle(colorScheme == .dark ? Color.white : Color.black)
+        .padding(.horizontal, 20)
+        .frame(minWidth: 292, minHeight: 64, alignment: .leading)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }

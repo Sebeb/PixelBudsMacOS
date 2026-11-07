@@ -125,7 +125,7 @@ accepted transport write alone is insufficient. This feedback confirmation runs
 independently of queue completion so accepted writes never delay later choices
 or change picker and automation error behavior. Session replacement cancels
 pending feedback. When the main popup is closed, shortcut confirmation presents
-a rounded material HUD with the shared mode glyph and provider name, highlights
+a capsule-shaped HUD with the shared mode glyph and provider name, highlights
 the status item and dismisses after two seconds. New feedback restarts that timer.
 Opening the main popup dismisses the HUD; clicking the HUD opens the popup.
 Shortcut presses while the main popup is open keep it open without a second HUD.
@@ -187,7 +187,15 @@ Developer menus and presents the preferences window on request.
 
 The host owns one `NativeMenuBarController` from launch until termination.
 AppKit lays out its `NSStatusItem`; an arrowless `NSPanel` provides rounded menu
-material without relying on SwiftUI window internals. Popup position is computed
+glass on macOS 26 and later, with visual-effect material on older systems,
+without relying on SwiftUI window internals. The compact noise notification uses
+a 64-point capsule, 24-point mode glyph and 13-point semibold system text. Glass
+owns its content through `NSGlassEffectView.contentView`; the hosting view stays
+inside that content container so it renders above the glass. Status selection is
+persistent button state derived from either surface being visible, separate from
+the transient mouse-pressed highlight. Status clicks toggle on mouse-down, and
+outside-click monitoring excludes the status button to prevent a close-and-reopen
+race. Popup position is computed
 from the current status button in screen coordinates, with a three-point gap.
 Content resizing keeps the top edge anchored. The controller mounts content only
 while visible and removes it on dismissal so the popup's connection ticket is

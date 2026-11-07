@@ -72,8 +72,8 @@ final class MenuBarPopupTests: XCTestCase {
         for cycle in 1...3 {
             controller.togglePopup()
             settle()
-            XCTAssertEqual(try XCTUnwrap(panel.contentView?.subviews.first).frame,
-                           panel.contentView?.bounds, "Hosted content must match chrome on each presentation")
+            XCTAssertEqual(try XCTUnwrap(panel.popupContent.subviews.first).frame,
+                           panel.popupContent.bounds, "Hosted content must match chrome on each presentation")
             XCTAssertEqual(appears, cycle)
             XCTAssertEqual(disappears, cycle - 1)
             if cycle == 1 {
@@ -82,7 +82,7 @@ final class MenuBarPopupTests: XCTestCase {
                 settle()
                 XCTAssertEqual(panel.frame.height, 260)
                 XCTAssertEqual(panel.frame.maxY, top)
-                XCTAssertEqual(try XCTUnwrap(panel.contentView?.subviews.first).frame, panel.contentView?.bounds)
+                XCTAssertEqual(try XCTUnwrap(panel.popupContent.subviews.first).frame, panel.popupContent.bounds)
                 XCTAssertEqual(appears, 1)
                 XCTAssertEqual(disappears, 0)
             }
@@ -125,6 +125,72 @@ final class MenuBarPopupTests: XCTestCase {
         delegate.setStatusInserted(true)
         settle()
         XCTAssertFalse(item.isVisible, "Model refresh must not undo an external menu bar removal")
+    }
+
+    func testStatusButtonMouseTrackingRetainsSelectionAndToggles() throws {
+        guard let directory = ProcessInfo.processInfo.environment["MENU_BAR_POPUP_NATIVE_EVIDENCE"] else {
+            throw XCTSkip("Set MENU_BAR_POPUP_NATIVE_EVIDENCE to exercise native status-button tracking")
+        }
+        _ = NSApplication.shared
+        let delegate = AppDelegate()
+        let positionKey = "NSStatusItem Preferred Position NoisePopupNativeFixture"
+        UserDefaults.standard.set(0, forKey: positionKey)
+        defer { UserDefaults.standard.removeObject(forKey: positionKey) }
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        item.autosaveName = "NoisePopupNativeFixture"
+        let panel = MenuBarPopupPanel()
+        let hud = MenuBarPopupPanel(material: .hudWindow)
+        let controller = NativeMenuBarController(delegate: delegate, statusItem: item, panel: panel, noisePanel: hud) {
+            AnyView(Text("Headphones").frame(width: 300, height: 200))
+        }
+        defer { controller.invalidate() }
+        let button = try XCTUnwrap(item.button)
+        let image = try XCTUnwrap(NSImage(systemSymbolName: "headphones", accessibilityDescription: nil))
+        image.isTemplate = true
+        delegate.statusImage = image
+        RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+        func click() throws {
+            let window = try XCTUnwrap(button.window)
+            let location = button.convert(NSPoint(x: button.bounds.midX, y: button.bounds.midY), to: nil)
+            func event(_ type: NSEvent.EventType) throws -> NSEvent {
+                try XCTUnwrap(NSEvent.mouseEvent(with: type, location: location, modifierFlags: [],
+                    timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                    context: nil, eventNumber: 0, clickCount: 1, pressure: 1))
+            }
+            NSApp.postEvent(try event(.leftMouseUp), atStart: false)
+            button.mouseDown(with: try event(.leftMouseDown))
+            RunLoop.current.run(until: Date().addingTimeInterval(0.1))
+        }
+        try click()
+        XCTAssertTrue(controller.isPopupVisible)
+        XCTAssertEqual(button.state, .on, "Native mouse-up must retain selection while the popup is open")
+        XCTAssertTrue(button.isHighlighted, "Restore native highlight after mouse tracking clears its pressed state")
+        try click()
+        XCTAssertFalse(controller.isPopupVisible, "A second status click closes rather than reopens the popup")
+        XCTAssertEqual(button.state, .off)
+        controller.showNoiseHUD(.active, duration: .seconds(5))
+        XCTAssertEqual(button.state, .on)
+        // AppKit may clear the transient pressed highlight after mouse tracking.
+        button.highlight(false)
+        XCTAssertEqual(button.state, .on, "Notification selection must not depend on a pressed mouse")
+        try click()
+        XCTAssertFalse(controller.isNoiseHUDVisible)
+        XCTAssertTrue(controller.isPopupVisible)
+        XCTAssertEqual(button.state, .on)
+        delegate.statusDescription = "Updated headphones"
+        RunLoop.current.run(until: Date().addingTimeInterval(0.1))
+        XCTAssertEqual(button.state, .on)
+        try FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)
+        let capture = Process()
+        capture.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+        let screen = try XCTUnwrap(panel.screen)
+        capture.arguments = ["-x", "-R", "0,0,\(Int(screen.frame.width)),80", "\(directory)/status-selection.png"]
+        print("Status selection: button \(button.window?.frame ?? .zero), selected=\(button.state.rawValue), pressed=\(button.isHighlighted)")
+        try capture.run()
+        capture.waitUntilExit()
+        XCTAssertEqual(capture.terminationStatus, 0)
+        controller.dismiss()
+        XCTAssertEqual(button.state, .off)
     }
 
     func testRemovalRecoveryRespectsAutohideAndPermissionTransitions() throws {
@@ -209,12 +275,18 @@ final class MenuBarPopupTests: XCTestCase {
             panel.setFrame(MenuBarPopupGeometry.frame(contentSize: size, button: anchor,
                                                       screen: screen.frame, visible: screen.visibleFrame), display: false)
             host.frame = CGRect(origin: .zero, size: size)
-            panel.contentView?.addSubview(host)
+            panel.popupContent.addSubview(host)
             panel.orderFrontRegardless()
             defer { panel.close() }
             RunLoop.current.run(until: Date().addingTimeInterval(0.2))
             XCTAssertFalse(panel.isOpaque)
-            XCTAssertEqual(panel.contentView?.layer?.cornerRadius, 16)
+            if #available(macOS 26.0, *) {
+                let glass = try XCTUnwrap(panel.contentView as? NSGlassEffectView)
+                XCTAssertEqual(glass.cornerRadius, 26)
+                XCTAssertTrue(glass.contentView === panel.popupContent)
+            } else {
+                XCTAssertEqual(panel.contentView?.layer?.cornerRadius, 16)
+            }
             var escaped = 0
             panel.dismissPopup = { escaped += 1 }
             panel.cancelOperation(nil)

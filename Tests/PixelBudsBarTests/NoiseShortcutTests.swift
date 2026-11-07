@@ -152,7 +152,13 @@ final class NoiseShortcutTests: XCTestCase {
             XCTAssertTrue(controller.isNoiseHUDVisible)
             XCTAssertFalse(controller.isPopupVisible)
             XCTAssertTrue(item.button?.isHighlighted == true)
-            XCTAssertGreaterThan(hud.frame.width, 230)
+            XCTAssertGreaterThanOrEqual(hud.frame.width, 292)
+            XCTAssertEqual(hud.frame.height, 64)
+            if #available(macOS 26.0, *) {
+                let glass = try XCTUnwrap(hud.contentView as? NSGlassEffectView)
+                XCTAssertEqual(glass.cornerRadius, 32)
+                XCTAssertTrue(glass.contentView === hud.popupContent)
+            }
             try FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)
             let capture = Process()
             capture.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
@@ -160,6 +166,14 @@ final class NoiseShortcutTests: XCTestCase {
             try capture.run()
             capture.waitUntilExit()
             XCTAssertEqual(capture.terminationStatus, 0)
+            let screen = try XCTUnwrap(hud.screen)
+            let region = "\(Int(hud.frame.minX)),\(Int(screen.frame.maxY - hud.frame.maxY)),\(Int(hud.frame.width)),\(Int(hud.frame.height))"
+            let composite = Process()
+            composite.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+            composite.arguments = ["-x", "-R", region, "\(directory)/noise-hud-composited-\(appearance.rawValue).png"]
+            try composite.run()
+            composite.waitUntilExit()
+            XCTAssertEqual(composite.terminationStatus, 0)
         }
         controller.showNoiseHUD(.aware, duration: .milliseconds(100))
         settle(0.04)
