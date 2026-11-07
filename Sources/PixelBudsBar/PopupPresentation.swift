@@ -112,8 +112,7 @@ struct PopupPresentation {
             return (artworkProfile ?? value.profile).components.map { descriptor in
                 let state = value.components.first { $0.id == descriptor.id }
                 let kind: PopupComponent.Kind = descriptor.role == .left ? .left : descriptor.role == .right ? .right : descriptor.role == .caseUnit ? .caseUnit : .init(rawValue: descriptor.name)
-                let variantReference = artwork?.variant.components.first { $0.id == descriptor.id }?.popupArtwork
-                let reference = variantReference ?? descriptor.popupArtwork
+                let reference = componentPopupArtwork(descriptor)
                 let path = reference.flatMap { (live?.resourcesURL ?? resourcesURL)?.appendingPathComponent($0.path).path }
                 return PopupComponent(kind: kind, percent: state?.batteryPercent.map(Int32.init),
                     status: updating ? .updating : BudsDisplayState.status(connected: connected,

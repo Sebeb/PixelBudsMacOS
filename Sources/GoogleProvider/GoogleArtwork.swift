@@ -10,9 +10,9 @@ struct GoogleArtwork {
     let right: String
     var variant: ArtworkVariant {
         ArtworkVariant(id: String(id), name: color ?? name, components: [
-            .init(id: "left", popupArtwork: .init(path: right + ".png", accessibilityLabel: "Left")),
+            .init(id: "left", popupArtwork: .init(path: left + ".png", accessibilityLabel: "Left")),
             .init(id: "case", popupArtwork: .init(path: caseUnit == "Unknown-Case" ? "Placeholder-Case.svg" : caseUnit + ".png", accessibilityLabel: "Case")),
-            .init(id: "right", popupArtwork: .init(path: left + ".png", accessibilityLabel: "Right"))])
+            .init(id: "right", popupArtwork: .init(path: right + ".png", accessibilityLabel: "Right"))])
     }
     static let records: [Self] = [
         .init(id: 195735, name: "Pixel Buds Pro 2", modelID: "com.pixelbuds.google.pro2", color: "Hazel", left: "FastPair-1543bbdc94ecdaa7", caseUnit: "FastPair-76af7b8b0cb83da8", right: "FastPair-1ed0beed5ac4fdf3"),

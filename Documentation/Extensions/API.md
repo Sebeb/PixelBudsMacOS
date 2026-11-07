@@ -7,6 +7,10 @@ The four foundation libraries have no IOBluetooth or manufacturer-protobuf depen
 `ModelProfile` is the catalog row and device capability source: model/manufacturer names, firmware range, verification, component topology, feature descriptors, input descriptors and artwork. Both the profile and each component have menu-bar and popup artwork references. References are bundle-relative resource paths; the validated installer resolves them without allowing escape. No helper or device connection is needed to read profiles.
 
 Popup artwork may be supplied per component or as one complete product image.
+Component artwork uses canonical left/right identities. The host exchanges the
+two earbud images in the popup so they face inward, while battery values, labels,
+status symbols and commands keep their original component identity. Providers
+must not pre-swap popup references. Case and headset images are not exchanged.
 When every component omits `popupArtwork`, the host renders the profile's
 `popupArtwork` once, with compact component batteries below it. Supplying
 component photos keeps the separate-component layout. Visual variants follow

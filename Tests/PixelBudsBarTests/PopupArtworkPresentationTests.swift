@@ -82,6 +82,34 @@ final class PopupArtworkPresentationTests: XCTestCase {
         XCTAssertEqual(wide * 3 + PopupArtworkLayout.spacing * 2, PopupArtworkLayout.contentWidth, accuracy: 0.01)
     }
 
+    func testPopupSwapsOnlyEarbudArtworkAndPreservesBatteryIdentity() throws {
+        let root = try resources()
+        var cache = try XCTUnwrap(presentation(resources: root, componentPhoto: true).retained)
+        func art(_ name: String) -> ArtworkReference {
+            .init(path: name + ".png", accessibilityLabel: name)
+        }
+        cache.neutral?.profile.components = [
+            .init(id: "l", role: .left, name: "Left", menuBarArtwork: art("status-left"), popupArtwork: art("left")),
+            .init(id: "c", role: .caseUnit, name: "Case", popupArtwork: art("case")),
+            .init(id: "r", role: .right, name: "Right", menuBarArtwork: art("status-right"), popupArtwork: art("right"))]
+        cache.neutral?.components = [.init(id: "l", batteryPercent: 17), .init(id: "c", batteryPercent: 42),
+                                     .init(id: "r", batteryPercent: 89)]
+        let value = PopupPresentation(snapshot: nil, retained: cache, connection: .idle, resourcesURL: root)
+        XCTAssertEqual(value.components.map(\.id), ["l", "c", "r"])
+        XCTAssertEqual(value.components.map(\.percent), [17, 42, 89])
+        XCTAssertEqual(value.components.map { URL(fileURLWithPath: $0.assetName).lastPathComponent },
+                       ["right.png", "case.png", "left.png"])
+        XCTAssertEqual(value.artworkProfile?.components.first?.menuBarArtwork?.path, "status-left.png")
+
+        cache.neutral?.profile.artworkVariants = [.init(id: "blue", name: "Blue", components: [
+            .init(id: "l", popupArtwork: art("blue-left")), .init(id: "r", popupArtwork: art("blue-right"))])]
+        cache.selectedVariantID = "blue"
+        let variant = PopupPresentation(snapshot: nil, retained: cache, connection: .idle, resourcesURL: root)
+        XCTAssertEqual(variant.components.map { URL(fileURLWithPath: $0.assetName).lastPathComponent },
+                       ["blue-right.png", "case.png", "blue-left.png"])
+        XCTAssertEqual(variant.components.map(\.percent), [17, 42, 89])
+    }
+
     func testRenderWholeProductAndIndividualComponentLayouts() throws {
         guard let output = ProcessInfo.processInfo.environment["POPUP_ARTWORK_EVIDENCE"] else { return }
         let root = try resources()

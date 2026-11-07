@@ -44,6 +44,21 @@ extension PopupPresentation {
         return loadArtwork(reference)
     }
 
+    /// Face the buds toward the center without exchanging battery or command identity.
+    func componentPopupArtwork(_ descriptor: ComponentDescriptor) -> ArtworkReference? {
+        func reference(for component: ComponentDescriptor) -> ArtworkReference? {
+            artwork?.variant.components.first { $0.id == component.id }?.popupArtwork
+                ?? component.popupArtwork
+        }
+        let opposite: ComponentRole? = descriptor.role == .left ? .right : descriptor.role == .right ? .left : nil
+        if let opposite,
+           let peer = artworkProfile?.components.first(where: { $0.role == opposite }),
+           let image = reference(for: peer) {
+            return image
+        }
+        return reference(for: descriptor)
+    }
+
     private func loadArtwork(_ reference: ArtworkReference?) -> NSImage? {
         guard let reference, let resources = (connected ? snapshot?.resourcesURL : nil) ?? resourcesURL,
               let url = try? BundleValidator.contained(reference.path, in: resources),
