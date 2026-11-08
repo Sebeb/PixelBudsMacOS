@@ -1,3 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
-  <g fill="black" fill-rule="evenodd"><g transform="translate(24 0) scale(-1 1)"><path d="M7 4h9c4 0 6 3 6 7s-2 7-6 7h-5l-2 3H5l-3-4V9c0-3 2-5 5-5Z"/></g></g>
+  <defs><mask id="tip-clearance" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="white"/><path fill="black" stroke="black" stroke-width="3.2" stroke-linejoin="round" d="M10 5H17Q23 5 23 11Q23 17 17 17H10Q6 17 6 12V10Q6 5 10 5Z"/></mask></defs>
+  <g transform="translate(24 0) scale(-1 1)"><path fill="black" mask="url(#tip-clearance)" d="M1 12Q1 10 4 10H8V17H4Q1 17 1 15Z"/><path fill="black" fill-rule="evenodd" d="M10 5H17Q23 5 23 11Q23 17 17 17H10Q6 17 6 12V10Q6 5 10 5Z"/></g>
 </svg>

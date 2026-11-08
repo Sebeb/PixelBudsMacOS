@@ -1,5 +1,27 @@
 # Sony artwork evidence
 
+## Current component artwork (0.1.5)
+
+All 20 confirmed earbud models now supply separate 512-pixel left, right and case
+photographs. Their batteries use the shared component layout. The source ledger
+is `../../Resources/Artwork/ComponentSources.json`; each entry records source URLs,
+input hashes and the three exported hashes. See the [complete audit](../../../../Documentation/Artwork/README.md)
+for preparation, projection limits and verification. No new AI image generation
+was used for these component assets.
+
+WH-1000XM4C, WH-H810 and WH-H910N now use single-headset manufacturer cutouts
+instead of color overview compositions. Their raw input ledger is
+`../../Resources/Artwork/HeadsetSources.json`; the existing `Sources.json` records
+the resulting product image and the new original source.
+
+[Sheet 1](components-1.png), [sheet 2](components-2.png) and [sheet 3](components-3.png)
+show every earbud set in popup order, plus enlarged and 18-pixel status symbols,
+in both appearances. Silicone-tip icons now keep clear space between tip and
+body; ring and clip models retain their actual openings. Unknown identities
+continue to use neutral placeholders. Hardware verification remains unchanged.
+
+## Previous whole-product audit (0.1.4)
+
 Sony extension 0.1.4 replaces every confirmed-model popup image with a transparent
 PNG. All 41 previous assets had visible backgrounds: 38 were fully opaque and
 three had transparent padding around opaque white photographs. PNG alpha presence
@@ -20,8 +42,8 @@ XM5, XM6, CH520, CH700N, CH720N, H800, XB700, XB900N, XB910N and ULT900N.
 Their complete headbands and product proportions come from those actual images.
 Other models retain their source perspective. WH-H900N's apparent front option
 was a half-product crop and was rejected. No missing projection was synthesized.
-WH-1000XM4C retains the three exact side views supplied by its official source.
-WH-H810 and WH-H910N retain their official multi-color compositions.
+WH-1000XM4C originally retained the three exact side views supplied by its official source; 0.1.5 replaces that overview with a manufacturer front view.
+WH-H810 and WH-H910N originally retained their official multi-color compositions; 0.1.5 replaces them with single-headset manufacturer views.
 
 All intermediate Sony CDN `png-alpha` conversions of the Japanese JPEG assets
 were rejected: they merely padded white photographs with alpha. None are bundled.
@@ -35,11 +57,11 @@ Status SVGs remain 24-point monochrome templates, rendered at 18 points by the h
 
 ## Presentation and identity rules
 
-Known headset profiles use one component photo. Known earbud profiles put their
-whole-product photograph in `ModelProfile.popupArtwork` and leave component popup
-artwork nil. The shared host shows that photograph once above compact battery
-rows. A multi-color overview is still one product image, never a set of battery
-components. Every battery component retains its own template status silhouette.
+Known headset profiles use one component photo. Known earbud profiles declare
+individual component photos and retain the whole-product profile photo as fallback
+metadata. The shared host places the case between the buds, exchanges the two bud
+images for popup presentation, and keeps batteries attached to their component
+IDs. Every battery component retains its own template status silhouette.
 
 `Catalog.components(headset:caseBattery:model:)` uses confirmed identity only for
 appearance. Discovery controls topology and case availability. Missing identity,

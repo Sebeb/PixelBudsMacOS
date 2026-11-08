@@ -1,0 +1,32 @@
+[
+  {
+    "model": "WH-H810",
+    "singleProduct": true,
+    "pair": {
+      "page": "https://www.sony.com.tw/en/electronics/headband-headphones/wh-h810",
+      "url": "https://www.sony.com.tw/image/6bed9d5456702a85415dc9b6478044c4?fmt=png-alpha&wid=900",
+      "file": "WH-H810-HeadsetSource.png",
+      "sha256": "ab7d1a7a4b130ecaa9b021dd217857e24833f0bffa9bd16ddf2e6ab3763b0bd7"
+    }
+  },
+  {
+    "model": "WH-H910N",
+    "singleProduct": true,
+    "pair": {
+      "page": "https://www.sony.com.tw/en/electronics/headband-headphones/wh-h910n",
+      "url": "https://www.sony.com.tw/image/b82e0ed7221b13b3ac2ee670dad9af2b?fmt=png-alpha&wid=900",
+      "file": "WH-H910N-HeadsetSource.png",
+      "sha256": "5c9a07a86ea873f4463a87961822bb36bbf741fc81a7b833519245b759b8fd8a"
+    }
+  },
+  {
+    "model": "WH-1000XM4C",
+    "singleProduct": true,
+    "pair": {
+      "page": "https://www.sony.co.uk/headphones/products/wh-1000xm4c",
+      "url": "https://sony.scene7.com/is/image/sonyglobalsolutions/Product-Intro-3-M-9?fmt=png-alpha&wid=900",
+      "file": "WH-1000XM4C-HeadsetSource.png",
+      "sha256": "03ce681a8833a19a030a307ae7b67cb137f3ad539fc632382bf93dae1e7b388e"
+    }
+  }
+]

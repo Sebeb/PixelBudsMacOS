@@ -76,28 +76,28 @@
   },
   {
     "model": "WH-1000XM4C",
-    "sourcePage": "https://www.sony.co.uk/headphones/products/wh-1000xm4c/feature-3",
-    "imageURL": "https://sony.scene7.com/is/image/sonyglobalsolutions/feature-3-3-M-10?fmt=png-alpha&wid=800",
-    "bytes": 948570,
+    "sourcePage": "https://www.sony.co.uk/headphones/products/wh-1000xm4c",
+    "imageURL": "https://sony.scene7.com/is/image/sonyglobalsolutions/Product-Intro-3-M-9?fmt=png-alpha&wid=900",
+    "bytes": 95614,
     "resource": "Artwork/WH-1000XM4C-Product.png",
-    "sha256": "9beea447ebfbb418ff2045a5f9caf83cafb016515854639bda94e9c7e14090c9",
+    "sha256": "07bdf346401a6b9f29c6dc2da8939ff391af494f8003f48cb8d51a41f9a44032",
     "dimensions": [
-      1608,
-      978
+      512,
+      512
     ],
     "hasTransparency": true,
     "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
+    "modifications": "Generated derivative of an original manufacturer transparent PNG using native cropping, uniform scaling and padding. No AI image generation or background extraction.",
     "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "source perspective retained",
+    "photoPresentation": "One complete headset, original manufacturer projection retained",
     "statusSharingEvidence": "Sony describes the same classic WH-1000XM4 design in the WH-1000XM4C announcement; physical band/yoke/cup silhouette retained.",
-    "sourceSha256": "a83ddf9b7f4236906701458117c210ad09c40057579e22a5310015092b43cb9d",
-    "sourceBytes": 235031,
+    "sourceSha256": "03ce681a8833a19a030a307ae7b67cb137f3ad539fc632382bf93dae1e7b388e",
+    "sourceBytes": 98274,
     "sourceDimensions": [
-      800,
-      487
+      900,
+      636
     ],
-    "editingTool": "OpenAI built-in image_gen"
+    "editingTool": "Native AppKit crop and resampling"
   },
   {
     "model": "WH-1000XM5",
@@ -740,28 +740,27 @@
   },
   {
     "model": "WH-H810",
-    "sourcePage": "https://www.sony.jp/headphone/products/WH-H810/",
-    "imageURL": "https://www.sony.jp/products/picture/WH-H810.jpg",
-    "bytes": 981040,
-    "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=52247&flag=1",
+    "sourcePage": "https://www.sony.com.tw/en/electronics/headband-headphones/wh-h810",
+    "imageURL": "https://www.sony.com.tw/image/6bed9d5456702a85415dc9b6478044c4?fmt=png-alpha&wid=900",
+    "bytes": 129552,
     "resource": "Artwork/WH-H810-Product.png",
-    "sha256": "6a618ea59d202119f31bd45223e29d9bb0bb26c298fa4109fabfe477617517cf",
+    "sha256": "f75897ec42bb50e3efe16911e26e4c93d9021153e390408ee9532bf1cc22cc03",
     "dimensions": [
-      1448,
-      1086
+      512,
+      512
     ],
     "hasTransparency": true,
     "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
+    "modifications": "Generated derivative of an original manufacturer transparent PNG using native cropping, uniform scaling and padding. No AI image generation or background extraction.",
     "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "source perspective retained",
-    "sourceSha256": "0abce0b762e44c31910ca103438165db710ed05142b21fa0c3c78668b58a6e44",
-    "sourceBytes": 110642,
+    "photoPresentation": "One complete headset, original manufacturer projection retained",
+    "sourceSha256": "ab7d1a7a4b130ecaa9b021dd217857e24833f0bffa9bd16ddf2e6ab3763b0bd7",
+    "sourceBytes": 58261,
     "sourceDimensions": [
-      626,
-      470
+      900,
+      351
     ],
-    "editingTool": "OpenAI built-in image_gen"
+    "editingTool": "Native AppKit crop and resampling"
   },
   {
     "model": "WH-H900N",
@@ -790,28 +789,27 @@
   },
   {
     "model": "WH-H910N",
-    "sourcePage": "https://www.sony.jp/headphone/products/WH-H910N/",
-    "imageURL": "https://www.sony.jp/products/picture/WH-H910N.jpg",
-    "bytes": 832341,
-    "galleryURL": "https://www.sony.jp/webapi/image/product_relate.php?productId=52253&flag=1",
+    "sourcePage": "https://www.sony.com.tw/en/electronics/headband-headphones/wh-h910n",
+    "imageURL": "https://www.sony.com.tw/image/b82e0ed7221b13b3ac2ee670dad9af2b?fmt=png-alpha&wid=900",
+    "bytes": 140772,
     "resource": "Artwork/WH-H910N-Product.png",
-    "sha256": "b29b8f1f1e665905d7ecdbbd90acabeaf9c734c6d4d3407087bd0ef2ee2c2262",
+    "sha256": "eb4360b35c3445d78b5485d8704c3203a6a5eaefbc77cd26e9778007f1daea8f",
     "dimensions": [
-      1448,
-      1086
+      512,
+      512
     ],
     "hasTransparency": true,
     "attribution": "Product photograph: Sony. Copyright retained by Sony; no open-source artwork license asserted.",
-    "modifications": "Background extracted using the built-in OpenAI image_gen tool with transparent_background=true. Generated derivative, not original manufacturer bytes. Product perspective retained.",
+    "modifications": "Generated derivative of an original manufacturer transparent PNG using native cropping, uniform scaling and padding. No AI image generation or background extraction.",
     "statusArtwork": "Original hand-authored filled vector interpretation of the source product geometry; left/right are mirrored presentation silhouettes.",
-    "photoPresentation": "source perspective retained",
-    "sourceSha256": "89aff9dcc65177a281d3076c97a562012d45cab60c069b9dc7bbc4945b05045f",
-    "sourceBytes": 92882,
+    "photoPresentation": "One complete headset, original manufacturer projection retained",
+    "sourceSha256": "5c9a07a86ea873f4463a87961822bb36bbf741fc81a7b833519245b759b8fd8a",
+    "sourceBytes": 64861,
     "sourceDimensions": [
-      626,
-      470
+      900,
+      351
     ],
-    "editingTool": "OpenAI built-in image_gen"
+    "editingTool": "Native AppKit crop and resampling"
   },
   {
     "model": "WF-SP700N",

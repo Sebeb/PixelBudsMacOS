@@ -1,6 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
-  <g fill="black"><path d="m14 7.2-2.2-3.7c-.7-1.2 1-2.4 1.9-1.2l2.9 3.8Z"/>
-    <path d="M7.2 9.2h4.9v3.6H7.2Z"/>
-    <ellipse cx="5.9" cy="10.7" rx="3.5" ry="2.9"/>
-    <rect x="10.2" y="1.8" width="7.6" height="21" rx="3.8" transform="rotate(40 14 12.3)"/></g>
+  <defs><mask id="tip-clearance" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="white"/><path fill="black" stroke="black" stroke-width="3.2" stroke-linejoin="round" d="M12 6L10 3Q9 1 11 1Q13 2 15 5Q20 3 22 7Q24 10 21 14L13 22Q10 25 7 22Q4 19 7 15Z"/></mask></defs>
+  <g><path fill="black" mask="url(#tip-clearance)" d="M1 12Q1 10 4 10H9V17H4Q1 17 1 15Z"/><path fill="black" fill-rule="evenodd" d="M12 6L10 3Q9 1 11 1Q13 2 15 5Q20 3 22 7Q24 10 21 14L13 22Q10 25 7 22Q4 19 7 15Z"/></g>
 </svg>

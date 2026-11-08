@@ -109,7 +109,7 @@ struct PopupPresentation {
     }
     var components: [PopupComponent] {
         if let value = live?.neutral ?? retained?.neutral {
-            return (artworkProfile ?? value.profile).components.map { descriptor in
+            return PopupArtworkLayout.orderedComponents((artworkProfile ?? value.profile).components).map { descriptor in
                 let state = value.components.first { $0.id == descriptor.id }
                 let kind: PopupComponent.Kind = descriptor.role == .left ? .left : descriptor.role == .right ? .right : descriptor.role == .caseUnit ? .caseUnit : .init(rawValue: descriptor.name)
                 let reference = componentPopupArtwork(descriptor)

@@ -82,6 +82,16 @@ final class PopupArtworkPresentationTests: XCTestCase {
         XCTAssertEqual(wide * 3 + PopupArtworkLayout.spacing * 2, PopupArtworkLayout.contentWidth, accuracy: 0.01)
     }
 
+    func testThreePieceEarbudTopologyPlacesCaseBetweenBuds() {
+        let left = ComponentDescriptor(id: "l", role: .left, name: "Left")
+        let right = ComponentDescriptor(id: "r", role: .right, name: "Right")
+        let caseUnit = ComponentDescriptor(id: "c", role: .caseUnit, name: "Case")
+        XCTAssertEqual(PopupArtworkLayout.orderedComponents([left, right, caseUnit]).map(\.id), ["l", "c", "r"])
+        XCTAssertEqual(PopupArtworkLayout.orderedComponents([left, right]).map(\.id), ["l", "r"])
+        let headset = ComponentDescriptor(id: "h", role: .headset, name: "Headphones")
+        XCTAssertEqual(PopupArtworkLayout.orderedComponents([headset]), [headset])
+    }
+
     func testPopupSwapsOnlyEarbudArtworkAndPreservesBatteryIdentity() throws {
         let root = try resources()
         var cache = try XCTUnwrap(presentation(resources: root, componentPhoto: true).retained)

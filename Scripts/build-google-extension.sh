@@ -19,8 +19,8 @@ cat > "$PROVIDER_APP/Contents/Info.plist" <<'PLIST'
 <key>CFBundleExecutable</key><string>GoogleExtension</string>
 <key>CFBundleName</key><string>Google Extension</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.0.0</string>
-<key>CFBundleVersion</key><string>1</string>
+<key>CFBundleShortVersionString</key><string>1.0.2</string>
+<key>CFBundleVersion</key><string>3</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>LSBackgroundOnly</key><true/>
 </dict></plist>

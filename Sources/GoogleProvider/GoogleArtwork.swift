@@ -35,7 +35,7 @@ struct GoogleArtwork {
         .init(id: 11341739, name: "Pixel Buds", modelID: nil, color: "Oh So Orange", left: "FastPair-9f2534fdae0a9341", caseUnit: "FastPair-f4c64cceba317af5", right: "FastPair-cb9f3a031288ac35"),
         .init(id: 12934265, name: "Pixel Buds Pro 2", modelID: "com.pixelbuds.google.pro2", color: "Porcelain", left: "FastPair-f4a71e518b76b0b0", caseUnit: "FastPair-76af7b8b0cb83da8", right: "FastPair-fbba0f95c9405cd3"),
         .init(id: 13921315, name: "Pixel Buds", modelID: nil, color: nil, left: "FastPair-6cd74538aa2efdf6", caseUnit: "FastPair-f4c64cceba317af5", right: "FastPair-33da70d24789ff24"),
-        .init(id: 14298545, name: "Pixel Buds Pro 2", modelID: "com.pixelbuds.google.pro2", color: "Moonstone", left: "FastPair-6964e98305a1b367", caseUnit: "Unknown-Case", right: "FastPair-38057a5eeb01d04f"),
+        .init(id: 14298545, name: "Pixel Buds Pro 2", modelID: "com.pixelbuds.google.pro2", color: "Moonstone", left: "FastPair-6964e98305a1b367", caseUnit: "FastPair-76af7b8b0cb83da8", right: "FastPair-38057a5eeb01d04f"),
         .init(id: 15860238, name: "Pixel Buds Pro", modelID: "com.pixelbuds.google.pro", color: "Fog", left: "FastPair-96a8dad47b8d0779", caseUnit: "FastPair-427cdbfdacfedfec", right: "FastPair-072c059ed9ce0858"),
         .init(id: 16092647, name: "Pixel Buds Pro", modelID: "com.pixelbuds.google.pro", color: "Coral", left: "FastPair-d3c6ae37909aa8ff", caseUnit: "FastPair-427cdbfdacfedfec", right: "FastPair-1570f36f3b00a206"),
         .init(id: 16456173, name: "Pixel Buds Pro 2", modelID: "com.pixelbuds.google.pro2", color: "Wintergreen", left: "FastPair-699c223a2bda8a87", caseUnit: "FastPair-76af7b8b0cb83da8", right: "FastPair-22ba17b647dc788b"),

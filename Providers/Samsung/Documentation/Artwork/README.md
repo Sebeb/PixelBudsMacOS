@@ -1,5 +1,22 @@
 # Samsung product artwork
 
+## Current component artwork (0.1.5)
+
+All ten mainline models now supply separate left, right and case photographs.
+`../../Resources/Artwork/ComponentSources.json` records exact source URLs, input
+hashes and exported component hashes. Existing product photographs remain as
+profile fallback metadata. The [complete audit](../../../../Documentation/Artwork/README.md)
+describes preparation, provenance and native verification. No new AI image
+generation was used for these component assets.
+
+[Sheet 1](components-1.png) and [sheet 2](components-2.png) show popup photo order
+and enlarged/native-size status symbols in both appearances. Silicone-tip models
+use separate tips and bodies with clear space at 18 pixels. Buds Live, Buds3 and
+Buds4 retain their open-fit forms. Left/right symbols use mirrored geometry.
+Unconfirmed families retain neutral fallback artwork.
+
+## Retained whole-product sources
+
 The ten mainline Galaxy Buds models have exact-model Samsung product photographs and provider-owned, hand-authored SVG status silhouettes. FE and Core are outside this catalog's scope. Unconfirmed service families retain neutral placeholders. Artwork is presentation metadata and does not establish identity, capability support or hardware verification.
 
 ## Sources and attribution
@@ -12,7 +29,7 @@ The status SVGs are new vector drawings informed by those manufacturer reference
 
 ## Presentation
 
-Known models set a single non-template `profile.popupArtwork` photo. Their component `popupArtwork` references are nil, allowing the host's shared product-hero layout to render the photograph once above battery rows. Each component retains its own template `menuBarArtwork`. Never assign a pair or complete product photo to each component slot.
+Known models retain a non-template `profile.popupArtwork` photo and declare separate non-template component photos. The shared popup displays left, case and right columns, exchanges only the two bud images, and keeps each battery attached to its original component ID. Each component retains its own template `menuBarArtwork`. Never assign an entire pair photograph to a component slot.
 
 ## Verification
 

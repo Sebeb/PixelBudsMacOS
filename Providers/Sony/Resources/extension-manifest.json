@@ -337,6 +337,11 @@
             "path" : "Artwork/WF-1000X-Left.svg"
           },
           "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-1000X-Left-Product.png"
+          },
           "role" : "left"
         },
         {
@@ -347,6 +352,11 @@
             "path" : "Artwork/WF-1000X-Right.svg"
           },
           "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-1000X-Right-Product.png"
+          },
           "role" : "right"
         },
         {
@@ -357,6 +367,11 @@
             "path" : "Artwork/WF-1000X-Case.svg"
           },
           "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-1000X-Case-Product.png"
+          },
           "role" : "caseUnit"
         }
       ],
@@ -394,6 +409,11 @@
             "path" : "Artwork/WF-1000XM3-Left.svg"
           },
           "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-1000XM3-Left-Product.png"
+          },
           "role" : "left"
         },
         {
@@ -404,6 +424,11 @@
             "path" : "Artwork/WF-1000XM3-Right.svg"
           },
           "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-1000XM3-Right-Product.png"
+          },
           "role" : "right"
         },
         {
@@ -414,6 +439,11 @@
             "path" : "Artwork/WF-1000XM3-Case.svg"
           },
           "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-1000XM3-Case-Product.png"
+          },
           "role" : "caseUnit"
         }
       ],
@@ -451,6 +481,11 @@
             "path" : "Artwork/WF-1000XM4-Left.svg"
           },
           "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-1000XM4-Left-Product.png"
+          },
           "role" : "left"
         },
         {
@@ -461,6 +496,11 @@
             "path" : "Artwork/WF-1000XM4-Right.svg"
           },
           "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-1000XM4-Right-Product.png"
+          },
           "role" : "right"
         },
         {
@@ -471,6 +511,11 @@
             "path" : "Artwork/WF-1000XM4-Case.svg"
           },
           "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-1000XM4-Case-Product.png"
+          },
           "role" : "caseUnit"
         }
       ],
@@ -508,6 +553,11 @@
             "path" : "Artwork/WF-1000XM5-Left.svg"
           },
           "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-1000XM5-Left-Product.png"
+          },
           "role" : "left"
         },
         {
@@ -518,6 +568,11 @@
             "path" : "Artwork/WF-1000XM5-Right.svg"
           },
           "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-1000XM5-Right-Product.png"
+          },
           "role" : "right"
         },
         {
@@ -528,6 +583,11 @@
             "path" : "Artwork/WF-1000XM5-Case.svg"
           },
           "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-1000XM5-Case-Product.png"
+          },
           "role" : "caseUnit"
         }
       ],
@@ -565,6 +625,11 @@
             "path" : "Artwork/WF-1000XM6-Left.svg"
           },
           "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-1000XM6-Left-Product.png"
+          },
           "role" : "left"
         },
         {
@@ -575,6 +640,11 @@
             "path" : "Artwork/WF-1000XM6-Right.svg"
           },
           "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-1000XM6-Right-Product.png"
+          },
           "role" : "right"
         },
         {
@@ -585,6 +655,11 @@
             "path" : "Artwork/WF-1000XM6-Case.svg"
           },
           "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-1000XM6-Case-Product.png"
+          },
           "role" : "caseUnit"
         }
       ],
@@ -622,6 +697,11 @@
             "path" : "Artwork/WF-L900-Left.svg"
           },
           "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-L900-Left-Product.png"
+          },
           "role" : "left"
         },
         {
@@ -632,6 +712,11 @@
             "path" : "Artwork/WF-L900-Right.svg"
           },
           "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-L900-Right-Product.png"
+          },
           "role" : "right"
         },
         {
@@ -642,6 +727,11 @@
             "path" : "Artwork/WF-L900-Case.svg"
           },
           "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-L900-Case-Product.png"
+          },
           "role" : "caseUnit"
         }
       ],
@@ -679,6 +769,11 @@
             "path" : "Artwork/WF-L900UC-Left.svg"
           },
           "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-L900UC-Left-Product.png"
+          },
           "role" : "left"
         },
         {
@@ -689,6 +784,11 @@
             "path" : "Artwork/WF-L900UC-Right.svg"
           },
           "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-L900UC-Right-Product.png"
+          },
           "role" : "right"
         },
         {
@@ -699,6 +799,11 @@
             "path" : "Artwork/WF-L900UC-Case.svg"
           },
           "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-L900UC-Case-Product.png"
+          },
           "role" : "caseUnit"
         }
       ],
@@ -736,6 +841,11 @@
             "path" : "Artwork/WF-L910-Left.svg"
           },
           "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-L910-Left-Product.png"
+          },
           "role" : "left"
         },
         {
@@ -746,6 +856,11 @@
             "path" : "Artwork/WF-L910-Right.svg"
           },
           "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-L910-Right-Product.png"
+          },
           "role" : "right"
         },
         {
@@ -756,6 +871,11 @@
             "path" : "Artwork/WF-L910-Case.svg"
           },
           "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-L910-Case-Product.png"
+          },
           "role" : "caseUnit"
         }
       ],
@@ -793,6 +913,11 @@
             "path" : "Artwork/WF-LC900-Left.svg"
           },
           "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-LC900-Left-Product.png"
+          },
           "role" : "left"
         },
         {
@@ -803,6 +928,11 @@
             "path" : "Artwork/WF-LC900-Right.svg"
           },
           "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-LC900-Right-Product.png"
+          },
           "role" : "right"
         },
         {
@@ -813,6 +943,11 @@
             "path" : "Artwork/WF-LC900-Case.svg"
           },
           "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-LC900-Case-Product.png"
+          },
           "role" : "caseUnit"
         }
       ],
@@ -850,6 +985,11 @@
             "path" : "Artwork/WF-LS900N-Left.svg"
           },
           "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-LS900N-Left-Product.png"
+          },
           "role" : "left"
         },
         {
@@ -860,6 +1000,11 @@
             "path" : "Artwork/WF-LS900N-Right.svg"
           },
           "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-LS900N-Right-Product.png"
+          },
           "role" : "right"
         },
         {
@@ -870,6 +1015,11 @@
             "path" : "Artwork/WF-LS900N-Case.svg"
           },
           "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-LS900N-Case-Product.png"
+          },
           "role" : "caseUnit"
         }
       ],
@@ -907,6 +1057,11 @@
             "path" : "Artwork/WF-LS910N-Left.svg"
           },
           "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-LS910N-Left-Product.png"
+          },
           "role" : "left"
         },
         {
@@ -917,6 +1072,11 @@
             "path" : "Artwork/WF-LS910N-Right.svg"
           },
           "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-LS910N-Right-Product.png"
+          },
           "role" : "right"
         },
         {
@@ -927,6 +1087,11 @@
             "path" : "Artwork/WF-LS910N-Case.svg"
           },
           "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-LS910N-Case-Product.png"
+          },
           "role" : "caseUnit"
         }
       ],
@@ -964,6 +1129,11 @@
             "path" : "Artwork/WF-C500-Left.svg"
           },
           "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-C500-Left-Product.png"
+          },
           "role" : "left"
         },
         {
@@ -974,6 +1144,11 @@
             "path" : "Artwork/WF-C500-Right.svg"
           },
           "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-C500-Right-Product.png"
+          },
           "role" : "right"
         },
         {
@@ -984,6 +1159,11 @@
             "path" : "Artwork/WF-C500-Case.svg"
           },
           "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-C500-Case-Product.png"
+          },
           "role" : "caseUnit"
         }
       ],
@@ -1021,6 +1201,11 @@
             "path" : "Artwork/WF-C510-Left.svg"
           },
           "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-C510-Left-Product.png"
+          },
           "role" : "left"
         },
         {
@@ -1031,6 +1216,11 @@
             "path" : "Artwork/WF-C510-Right.svg"
           },
           "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-C510-Right-Product.png"
+          },
           "role" : "right"
         },
         {
@@ -1041,6 +1231,11 @@
             "path" : "Artwork/WF-C510-Case.svg"
           },
           "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-C510-Case-Product.png"
+          },
           "role" : "caseUnit"
         }
       ],
@@ -1078,6 +1273,11 @@
             "path" : "Artwork/WF-C700N-Left.svg"
           },
           "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-C700N-Left-Product.png"
+          },
           "role" : "left"
         },
         {
@@ -1088,6 +1288,11 @@
             "path" : "Artwork/WF-C700N-Right.svg"
           },
           "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-C700N-Right-Product.png"
+          },
           "role" : "right"
         },
         {
@@ -1098,6 +1303,11 @@
             "path" : "Artwork/WF-C700N-Case.svg"
           },
           "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-C700N-Case-Product.png"
+          },
           "role" : "caseUnit"
         }
       ],
@@ -1135,6 +1345,11 @@
             "path" : "Artwork/WF-C710N-Left.svg"
           },
           "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-C710N-Left-Product.png"
+          },
           "role" : "left"
         },
         {
@@ -1145,6 +1360,11 @@
             "path" : "Artwork/WF-C710N-Right.svg"
           },
           "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-C710N-Right-Product.png"
+          },
           "role" : "right"
         },
         {
@@ -1155,6 +1375,11 @@
             "path" : "Artwork/WF-C710N-Case.svg"
           },
           "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-C710N-Case-Product.png"
+          },
           "role" : "caseUnit"
         }
       ],
@@ -1402,6 +1627,11 @@
             "path" : "Artwork/WF-H800-Left.svg"
           },
           "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-H800-Left-Product.png"
+          },
           "role" : "left"
         },
         {
@@ -1412,6 +1642,11 @@
             "path" : "Artwork/WF-H800-Right.svg"
           },
           "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-H800-Right-Product.png"
+          },
           "role" : "right"
         },
         {
@@ -1422,6 +1657,11 @@
             "path" : "Artwork/WF-H800-Case.svg"
           },
           "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-H800-Case-Product.png"
+          },
           "role" : "caseUnit"
         }
       ],
@@ -1627,6 +1867,11 @@
             "path" : "Artwork/WF-SP700N-Left.svg"
           },
           "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-SP700N-Left-Product.png"
+          },
           "role" : "left"
         },
         {
@@ -1637,6 +1882,11 @@
             "path" : "Artwork/WF-SP700N-Right.svg"
           },
           "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-SP700N-Right-Product.png"
+          },
           "role" : "right"
         },
         {
@@ -1647,6 +1897,11 @@
             "path" : "Artwork/WF-SP700N-Case.svg"
           },
           "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-SP700N-Case-Product.png"
+          },
           "role" : "caseUnit"
         }
       ],
@@ -1684,6 +1939,11 @@
             "path" : "Artwork/WF-SP800N-Left.svg"
           },
           "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-SP800N-Left-Product.png"
+          },
           "role" : "left"
         },
         {
@@ -1694,6 +1954,11 @@
             "path" : "Artwork/WF-SP800N-Right.svg"
           },
           "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-SP800N-Right-Product.png"
+          },
           "role" : "right"
         },
         {
@@ -1704,6 +1969,11 @@
             "path" : "Artwork/WF-SP800N-Case.svg"
           },
           "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-SP800N-Case-Product.png"
+          },
           "role" : "caseUnit"
         }
       ],
@@ -1741,6 +2011,11 @@
             "path" : "Artwork/WF-SP900-Left.svg"
           },
           "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-SP900-Left-Product.png"
+          },
           "role" : "left"
         },
         {
@@ -1751,6 +2026,11 @@
             "path" : "Artwork/WF-SP900-Right.svg"
           },
           "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-SP900-Right-Product.png"
+          },
           "role" : "right"
         },
         {
@@ -1761,6 +2041,11 @@
             "path" : "Artwork/WF-SP900-Case.svg"
           },
           "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-SP900-Case-Product.png"
+          },
           "role" : "caseUnit"
         }
       ],
@@ -1966,6 +2251,11 @@
             "path" : "Artwork/WF-G700N-Left.svg"
           },
           "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-G700N-Left-Product.png"
+          },
           "role" : "left"
         },
         {
@@ -1976,6 +2266,11 @@
             "path" : "Artwork/WF-G700N-Right.svg"
           },
           "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-G700N-Right-Product.png"
+          },
           "role" : "right"
         },
         {
@@ -1986,6 +2281,11 @@
             "path" : "Artwork/WF-G700N-Case.svg"
           },
           "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : false,
+            "path" : "Artwork/WF-G700N-Case-Product.png"
+          },
           "role" : "caseUnit"
         }
       ],
@@ -2125,6 +2425,6 @@
   "version" : {
     "major" : 0,
     "minor" : 1,
-    "patch" : 4
+    "patch" : 5
   }
 }

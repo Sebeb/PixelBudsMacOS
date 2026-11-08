@@ -43,6 +43,11 @@
             "path" : "Artwork/Buds-Left.svg"
           },
           "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/Buds-Left-Product.png"
+          },
           "role" : "left"
         },
         {
@@ -53,6 +58,11 @@
             "path" : "Artwork/Buds-Right.svg"
           },
           "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/Buds-Right-Product.png"
+          },
           "role" : "right"
         }
       ],
@@ -90,6 +100,11 @@
             "path" : "Artwork/BudsPlus-Left.svg"
           },
           "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/BudsPlus-Left-Product.png"
+          },
           "role" : "left"
         },
         {
@@ -100,6 +115,11 @@
             "path" : "Artwork/BudsPlus-Right.svg"
           },
           "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/BudsPlus-Right-Product.png"
+          },
           "role" : "right"
         },
         {
@@ -110,6 +130,11 @@
             "path" : "Artwork/BudsPlus-Case.svg"
           },
           "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : false,
+            "path" : "Artwork/BudsPlus-Case-Product.png"
+          },
           "role" : "caseUnit"
         }
       ],
@@ -324,6 +349,11 @@
             "path" : "Artwork/BudsLive-Left.svg"
           },
           "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/BudsLive-Left-Product.png"
+          },
           "role" : "left"
         },
         {
@@ -334,6 +364,11 @@
             "path" : "Artwork/BudsLive-Right.svg"
           },
           "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/BudsLive-Right-Product.png"
+          },
           "role" : "right"
         },
         {
@@ -344,6 +379,11 @@
             "path" : "Artwork/BudsLive-Case.svg"
           },
           "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : false,
+            "path" : "Artwork/BudsLive-Case-Product.png"
+          },
           "role" : "caseUnit"
         }
       ],
@@ -527,6 +567,11 @@
             "path" : "Artwork/BudsPro-Left.svg"
           },
           "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/BudsPro-Left-Product.png"
+          },
           "role" : "left"
         },
         {
@@ -537,6 +582,11 @@
             "path" : "Artwork/BudsPro-Right.svg"
           },
           "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/BudsPro-Right-Product.png"
+          },
           "role" : "right"
         },
         {
@@ -547,6 +597,11 @@
             "path" : "Artwork/BudsPro-Case.svg"
           },
           "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : false,
+            "path" : "Artwork/BudsPro-Case-Product.png"
+          },
           "role" : "caseUnit"
         }
       ],
@@ -770,6 +825,11 @@
             "path" : "Artwork/Buds2-Left.svg"
           },
           "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/Buds2-Left-Product.png"
+          },
           "role" : "left"
         },
         {
@@ -780,6 +840,11 @@
             "path" : "Artwork/Buds2-Right.svg"
           },
           "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/Buds2-Right-Product.png"
+          },
           "role" : "right"
         },
         {
@@ -790,6 +855,11 @@
             "path" : "Artwork/Buds2-Case.svg"
           },
           "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : false,
+            "path" : "Artwork/Buds2-Case-Product.png"
+          },
           "role" : "caseUnit"
         }
       ],
@@ -1013,6 +1083,11 @@
             "path" : "Artwork/Buds2Pro-Left.svg"
           },
           "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/Buds2Pro-Left-Product.png"
+          },
           "role" : "left"
         },
         {
@@ -1023,6 +1098,11 @@
             "path" : "Artwork/Buds2Pro-Right.svg"
           },
           "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/Buds2Pro-Right-Product.png"
+          },
           "role" : "right"
         },
         {
@@ -1033,6 +1113,11 @@
             "path" : "Artwork/Buds2Pro-Case.svg"
           },
           "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : false,
+            "path" : "Artwork/Buds2Pro-Case-Product.png"
+          },
           "role" : "caseUnit"
         }
       ],
@@ -1225,6 +1310,11 @@
             "path" : "Artwork/Buds3-Left.svg"
           },
           "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/Buds3-Left-Product.png"
+          },
           "role" : "left"
         },
         {
@@ -1235,6 +1325,11 @@
             "path" : "Artwork/Buds3-Right.svg"
           },
           "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/Buds3-Right-Product.png"
+          },
           "role" : "right"
         },
         {
@@ -1245,6 +1340,11 @@
             "path" : "Artwork/Buds3-Case.svg"
           },
           "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : false,
+            "path" : "Artwork/Buds3-Case-Product.png"
+          },
           "role" : "caseUnit"
         }
       ],
@@ -1472,6 +1572,11 @@
             "path" : "Artwork/Buds3Pro-Left.svg"
           },
           "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/Buds3Pro-Left-Product.png"
+          },
           "role" : "left"
         },
         {
@@ -1482,6 +1587,11 @@
             "path" : "Artwork/Buds3Pro-Right.svg"
           },
           "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/Buds3Pro-Right-Product.png"
+          },
           "role" : "right"
         },
         {
@@ -1492,6 +1602,11 @@
             "path" : "Artwork/Buds3Pro-Case.svg"
           },
           "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : false,
+            "path" : "Artwork/Buds3Pro-Case-Product.png"
+          },
           "role" : "caseUnit"
         }
       ],
@@ -1688,6 +1803,11 @@
             "path" : "Artwork/Buds4-Left.svg"
           },
           "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/Buds4-Left-Product.png"
+          },
           "role" : "left"
         },
         {
@@ -1698,6 +1818,11 @@
             "path" : "Artwork/Buds4-Right.svg"
           },
           "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/Buds4-Right-Product.png"
+          },
           "role" : "right"
         },
         {
@@ -1708,6 +1833,11 @@
             "path" : "Artwork/Buds4-Case.svg"
           },
           "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : false,
+            "path" : "Artwork/Buds4-Case-Product.png"
+          },
           "role" : "caseUnit"
         }
       ],
@@ -1935,6 +2065,11 @@
             "path" : "Artwork/Buds4Pro-Left.svg"
           },
           "name" : "Left",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Left earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/Buds4Pro-Left-Product.png"
+          },
           "role" : "left"
         },
         {
@@ -1945,6 +2080,11 @@
             "path" : "Artwork/Buds4Pro-Right.svg"
           },
           "name" : "Right",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Right earbud",
+            "isTemplate" : false,
+            "path" : "Artwork/Buds4Pro-Right-Product.png"
+          },
           "role" : "right"
         },
         {
@@ -1955,6 +2095,11 @@
             "path" : "Artwork/Buds4Pro-Case.svg"
           },
           "name" : "Case",
+          "popupArtwork" : {
+            "accessibilityLabel" : "Charging case",
+            "isTemplate" : false,
+            "path" : "Artwork/Buds4Pro-Case-Product.png"
+          },
           "role" : "caseUnit"
         }
       ],
@@ -2301,6 +2446,6 @@
   "version" : {
     "major" : 0,
     "minor" : 1,
-    "patch" : 4
+    "patch" : 5
   }
 }

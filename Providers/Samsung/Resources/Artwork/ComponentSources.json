@@ -1,0 +1,203 @@
+[
+  {
+    "model": "Buds",
+    "pair": {
+      "page": "https://www.samsung.com/ca/business/audio-sound/galaxy-buds/galaxy-buds-white-sm-r170nzwaxac/",
+      "url": "https://images.samsung.com/is/image/samsung/ca-galaxy-buds-r170-sm-r170nzwaxac-frontwhite-145264216?$624_468_PNG$",
+      "file": "Buds-PairSource.png",
+      "sha256": "095dbd081642927382fa003336c1c4acdf3df80b40ea3d5de3026b9ccd8439cc"
+    },
+    "caseUnit": {
+      "page": "https://www.samsung.com/ca/business/audio-sound/galaxy-buds/galaxy-buds-white-sm-r170nzwaxac/",
+      "url": "https://images.samsung.com/is/image/samsung/ca-galaxy-buds-r170-sm-r170nzwaxac-casefrontwhite-145264202?$624_468_PNG$",
+      "file": "Buds-CaseSource.png",
+      "sha256": "e684023f045e0a68b8a3611c1fedef9334fb536e1860d9676fa1b477e6bdc323"
+    },
+    "outputs": {
+      "Left": "2cbab5b212518e25b29e04064c41b4e416c49e4f8709c1f221eae795e941b25d",
+      "Right": "1c0851a67e45bb66e02a5d5456553f8251ab31258c8c54d33b188f72ca840fd1",
+      "Case": "f488cbc4e7e7482ee5d369d4680cc6a249b13c1532f150fd6350a334301b769c"
+    }
+  },
+  {
+    "model": "Buds2",
+    "pair": {
+      "page": "https://www.samsung.com/ca/support/model/SM-R177NZKAXAC/",
+      "url": "https://images.samsung.com/is/image/samsung/p6pim/in/2108/gallery/in-galaxy-buds2-r177-sm-r177nzkainu-481740606?$624_468_PNG$",
+      "file": "Buds2-PairSource.png",
+      "sha256": "389d9d277424c5d456e57281e24fd03b3b71ec33d9e98b3c9b01c2363bfb4bf7"
+    },
+    "caseUnit": {
+      "page": "https://www.samsung.com/ca/support/model/SM-R177NZKAXAC/",
+      "url": "https://images.samsung.com/is/image/samsung/p6pim/in/2108/gallery/in-galaxy-buds2-r177-sm-r177nzkainu-481740595?$624_468_PNG$",
+      "file": "Buds2-CaseSource.png",
+      "sha256": "e94e283934c812cc8d2a316b5c944cf2dcbaf1fefb82cbc7ca3351a05a7595df"
+    },
+    "outputs": {
+      "Left": "81d7de0624d0b1426977b20c666f9db641809d6289602b711b4895e27bf64ac7",
+      "Right": "a94c44702c4e6d85bc9d6d46497e019c64dddb5fd78767718295cc0e74d292b2",
+      "Case": "ed28c0e2aeb7e99c3104db9177122791c826518fb5ea753cefcc88759b5ae1df"
+    }
+  },
+  {
+    "model": "Buds2Pro",
+    "pair": {
+      "page": "https://www.samsung.com/sg/audio-sound/galaxy-buds/galaxy-buds2-pro-white-sm-r510nzwaxsp/",
+      "url": "https://images.samsung.com/is/image/samsung/p6pim/sg/2208/gallery/sg-galaxy-buds2-pro-r510-sm-r510nzwaxsp-533199521?$624_468_PNG$",
+      "file": "Buds2Pro-PairSource.png",
+      "sha256": "6101f98648af3afa51d848ff441a18b2d8cc62ca1cabc5c93f5b23e3254d04f9"
+    },
+    "caseUnit": {
+      "page": "https://www.samsung.com/sg/audio-sound/galaxy-buds/galaxy-buds2-pro-white-sm-r510nzwaxsp/",
+      "url": "https://images.samsung.com/is/image/samsung/p6pim/sg/2208/gallery/sg-galaxy-buds2-pro-r510-sm-r510nzwaxsp-533199509?$624_468_PNG$",
+      "file": "Buds2Pro-CaseSource.png",
+      "sha256": "11336789826a21c0d4140b4259baaef2e19e38f202b3fefa3e2beb9d6e6c9167"
+    },
+    "outputs": {
+      "Left": "3728bacc63e7fc25e5800c5cdbba91cff4b8f94d70c86613f865ed31f4dfde14",
+      "Right": "28ece897b280333ec305f6a92d61fd70f3942cd7b741f27353893e906b993974",
+      "Case": "18c785cfafe771ac407b7f975717d1854e9912c69cb0734bfae6d4197bcc54d2"
+    }
+  },
+  {
+    "model": "Buds3",
+    "pair": {
+      "page": "https://www.samsung.com/sg/audio-sound/galaxy-buds/galaxy-buds3-silver-sm-r530nzaaasa/",
+      "url": "https://images.samsung.com/is/image/samsung/p6pim/sg/2407/gallery/sg-galaxy-buds3-r530-sm-r530nzaaasa-542191655?$624_468_PNG$",
+      "file": "Buds3-PairSource.png",
+      "sha256": "1586a30c03f9b36ad066a8a4f0241607db519a88fc3085aeb375eaabbea2c165"
+    },
+    "caseUnit": {
+      "page": "https://www.samsung.com/sg/audio-sound/galaxy-buds/galaxy-buds3-silver-sm-r530nzaaasa/",
+      "url": "https://images.samsung.com/is/image/samsung/p6pim/sg/2407/gallery/sg-galaxy-buds3-r530-sm-r530nzaaasa-542191642?$624_468_PNG$",
+      "file": "Buds3-CaseSource.png",
+      "sha256": "b35aa65329ff17169a0a0dcdf5b3d831faa22f0ee94e51f1d7d37eba1f826620"
+    },
+    "outputs": {
+      "Left": "74beb38a0d48999430d047cfd37444bff6396094ac558d316cc1545ea240d7b9",
+      "Right": "674367d56ae2d5fb6178e7728cbec971298672afd16b7065847115ef96edbfd2",
+      "Case": "6e471ba408e2a7cacea20c346c9df80011a82ab75c47ffb5453eb3fde88642fe"
+    }
+  },
+  {
+    "model": "Buds3Pro",
+    "pair": {
+      "page": "https://www.samsung.com/sg/audio-sound/galaxy-buds/galaxy-buds3-pro-silver-sm-r630nzaaasa/",
+      "url": "https://images.samsung.com/is/image/samsung/p6pim/sg/2407/gallery/sg-galaxy-buds3-pro-r630-sm-r630nzaaasa-542136766?$624_468_PNG$",
+      "file": "Buds3Pro-PairSource.png",
+      "sha256": "2b093e6c05628384461ae6179035961c1e28b2921cd914348f96cc05d0ff1778"
+    },
+    "caseUnit": {
+      "page": "https://www.samsung.com/sg/audio-sound/galaxy-buds/galaxy-buds3-pro-silver-sm-r630nzaaasa/",
+      "url": "https://images.samsung.com/is/image/samsung/p6pim/sg/2407/gallery/sg-galaxy-buds3-pro-r630-sm-r630nzaaasa-542136748?$624_468_PNG$",
+      "file": "Buds3Pro-CaseSource.png",
+      "sha256": "e75aec956b5dcc0a0b62110ff4a541df8ba75d42a103e1d9a4ff7fb18c5be648"
+    },
+    "outputs": {
+      "Left": "8faf0ab6e3219488b8f9cd6e83b0a9ce44b14485a4288dde6e8f9e93cd1022d6",
+      "Right": "5eae589beda99a08c41cc9b3d29551c7f063344ec04cad5ccae32ecbf737350f",
+      "Case": "ece5520bd1e2e0cb789eee41918b0d9f028f53c1999ed4d5507bfcd0d7091d4a"
+    }
+  },
+  {
+    "model": "Buds4",
+    "pair": {
+      "page": "https://www.samsung.com/sg/audio-sound/galaxy-buds/galaxy-buds4-white-sm-r540nzwaasa/",
+      "url": "https://images.samsung.com/is/image/samsung/p6pim/sg/s2602/gallery/sg-galaxy-buds4-r540-sm-r540nzwaasa-551000891?$624_468_PNG$",
+      "file": "Buds4-PairSource.png",
+      "sha256": "caaa875b152325f6e7812704479fb6758def61b0f88ce7d35a40bbe40f8a6a2f"
+    },
+    "caseUnit": {
+      "page": "https://www.samsung.com/sg/audio-sound/galaxy-buds/galaxy-buds4-white-sm-r540nzwaasa/",
+      "url": "https://images.samsung.com/is/image/samsung/p6pim/sg/s2602/gallery/sg-galaxy-buds4-r540-sm-r540nzwaasa-551000877?$624_468_PNG$",
+      "file": "Buds4-CaseSource.png",
+      "sha256": "a71692a30d4ef98948728faacc66a35c34028f915f3840cf1aaa69e6cd165042"
+    },
+    "outputs": {
+      "Left": "016277cd47ed7f495c81de98ebfc74b5b358d3339de98dc7346222e3dfd0521d",
+      "Right": "e3ca2dc662837428c0303a1c6ca9475c74e3c817d3a21fffec945d1469cb1fcb",
+      "Case": "9c913ebd6da5e0199b2f5afc606184a208b94c39e8eb2d33896a11ff1cf11857"
+    }
+  },
+  {
+    "model": "Buds4Pro",
+    "pair": {
+      "page": "https://www.samsung.com/sg/audio-sound/galaxy-buds/galaxy-buds4-pro-white-sm-r640nzwaasa/",
+      "url": "https://images.samsung.com/is/image/samsung/p6pim/sg/s2602/gallery/sg-galaxy-buds4-r640-sm-r640nzwaasa-550954950?$624_468_PNG$",
+      "file": "Buds4Pro-PairSource.png",
+      "sha256": "dc224d49cd0944e4139d94a6f003dde564a02425cd544a849aa42ae7b396de70"
+    },
+    "caseUnit": {
+      "page": "https://www.samsung.com/sg/audio-sound/galaxy-buds/galaxy-buds4-pro-white-sm-r640nzwaasa/",
+      "url": "https://images.samsung.com/is/image/samsung/p6pim/sg/s2602/gallery/sg-galaxy-buds4-r640-sm-r640nzwaasa-550954936?$624_468_PNG$",
+      "file": "Buds4Pro-CaseSource.png",
+      "sha256": "ea164b18f668f3865376e032ed970ecf2d9aa3f0207ce8f0610935c1d80f8359"
+    },
+    "outputs": {
+      "Left": "191ff036b4fa4755cfb6c60c426dde935813a6dbf9d21a3c19cbcf7742adab65",
+      "Right": "eeb60519a34471ecdfe01df91738f9edaa058cbb203b04d8b3f7313033bdb720",
+      "Case": "569d358339fad96acb0588754e7cea9d86e084150fa0b7c5af450106a9eb62ba"
+    }
+  },
+  {
+    "model": "BudsLive",
+    "pair": {
+      "page": "https://www.samsung.com/ca/support/model/SM-R180NZNAXAC/",
+      "url": "https://images.samsung.com/is/image/samsung/p6pim/ca/sm-r180nznaxac/gallery/ca-galaxy-buds-live-r180-sm-r180nznaxac-530326625?$624_468_PNG$",
+      "file": "BudsLive-PairSource.png",
+      "sha256": "ddade38eec70965069927d8bc09dd7d729c14c0fca4092ab1b8e6424619fbfd9"
+    },
+    "caseUnit": {
+      "page": "https://www.samsung.com/ca/support/model/SM-R180NZNAXAC/",
+      "url": "https://images.samsung.com/is/image/samsung/p6pim/ca/sm-r180nznaxac/gallery/ca-galaxy-buds-live-r180-sm-r180nznaxac-530326616?$624_468_PNG$",
+      "file": "BudsLive-CaseSource.png",
+      "sha256": "374ead7535040dfdaf7319e4dc57754da7cbe1cad67378d27f241d89ecf75749"
+    },
+    "outputs": {
+      "Left": "da401b273dee8ecbc8a109d8a6391635a337998803ccfc1faa6f6dc9fa472f5c",
+      "Right": "90bf265c4fdd4092aa8163342cb4c646aac4a4f42498006e444733ac18220ff2",
+      "Case": "5057d0d2bbf34e5acaf189ba120398c7f48a2709de74d59b32aa1e018856c30e"
+    }
+  },
+  {
+    "model": "BudsPlus",
+    "pair": {
+      "page": "https://www.samsung.com/ca/support/model/SM-R175NZWAXAC/",
+      "url": "https://images.samsung.com/is/image/samsung/ca/galaxy-s20/gallery/ca-galaxy-buds-plus-r175-sm-r175nzwaxac-frontwhite-208963054?$624_468_PNG$",
+      "file": "BudsPlus-PairSource.png",
+      "sha256": "7f0d7d88d231b130254784ff451400f12f3f97b2aad6c69b39fa5e5c8d9bab16"
+    },
+    "caseUnit": {
+      "page": "https://www.samsung.com/ca/support/model/SM-R175NZWAXAC/",
+      "url": "https://images.samsung.com/is/image/samsung/ca/galaxy-s20/gallery/ca-galaxy-buds-plus-r175-sm-r175nzwaxac-casefrontwhite-208963040?$624_468_PNG$",
+      "file": "BudsPlus-CaseSource.png",
+      "sha256": "e94f07ec9779c69a6df09b4eb2f9b9097d7b4247a20e47185a31b2deab90d6cd"
+    },
+    "outputs": {
+      "Left": "9388b926129c7e381ca5a81a21ce976e0ff14f0610462001d7d6f3d70186c871",
+      "Right": "8850f946519cfe8270e1477e7181306fc766ad5ec49098f67e44e9d68c78cb44",
+      "Case": "c4a691b0778f0d0350a76034a534dba96f6f56bcb4bde72f0ea53ec971fc51bd"
+    }
+  },
+  {
+    "model": "BudsPro",
+    "pair": {
+      "page": "https://www.samsung.com/ca/support/model/SM-R190NZSAXAC/",
+      "url": "https://images.samsung.com/is/image/samsung/p6pim/ca/sm-r190nzsaxac/gallery/ca-galaxy-buds-pro-r190-sm-r190nzsaxac-530313796?$624_468_PNG$",
+      "file": "BudsPro-PairSource.png",
+      "sha256": "2f0c3b44a1bcbdce6f629f8be8750e7d0b38e95c5408b752ccd5aee3819a9818"
+    },
+    "caseUnit": {
+      "page": "https://onepod.nl/products/samsung-galaxy-buds-pro-charging-case-oplaadcase",
+      "url": "https://cdn.shopify.com/s/files/1/0794/1944/1485/files/CPS.png?v=1787775688",
+      "file": "BudsPro-CaseSource.png",
+      "sha256": "5ce15003aa7a009ad82a87d3ac2e207b86ffaf5102b4abbab0883218728e05e4"
+    },
+    "notes": "Pair retains the existing Buds Pro background extraction documented in sources.json. Case is an actual transparent product photograph from the named retailer.",
+    "outputs": {
+      "Left": "83d811c7c87759d486081b76f8257899a7fba1e0e0dcaee9cfd56458d306c63b",
+      "Right": "408542af1ebabcd64d4d3ecb7d3cacd572801a383b18637dbbd8a3dc3b4f7819",
+      "Case": "eca2ff78eaea2bd22d596855674de277c97bcc78f0accf9db4fd132c77658344"
+    }
+  }
+]

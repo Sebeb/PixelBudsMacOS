@@ -1,0 +1,405 @@
+[
+  {
+    "model": "WF-1000X",
+    "pair": {
+      "page": "https://www.sony.com.tw/en/electronics/truly-wireless/wf-1000x",
+      "url": "https://www.sony.com.tw/image/78fbb2d17474726f26581f396cf73f15?fmt=png-alpha&wid=900",
+      "file": "WF-1000X-PairSource.png",
+      "sha256": "8c349d98ae2598ac77d270534013951016127ce07183912df9b478ecfc53f16a"
+    },
+    "caseUnit": {
+      "page": "https://www.sony.com.tw/en/electronics/truly-wireless/wf-1000x",
+      "url": "https://www.sony.com.tw/image/4c2bb7bb4b9176dd54039a05fe930b72?fmt=png-alpha&wid=900",
+      "file": "WF-1000X-CaseSource.png",
+      "sha256": "a236f307c5d0099389df5768e28933e97172c4ea48143a144dfd6909db8cdf9c"
+    },
+    "outputs": {
+      "Left": "8fa5256e008b22c55db104152c4e04fab26734026de5c469a4f6b8ab9773a3dc",
+      "Right": "67f4b756ed45bdf119005c5c6f2d277dcd2e31bb979a23ef4e2d6b49ecbfc5ef",
+      "Case": "dcdac13157215cfc15f7ef8c945ba8bdcd3be5a581e1790a39219b7bebf6d48a"
+    }
+  },
+  {
+    "model": "WF-1000XM3",
+    "pair": {
+      "page": "https://www.sony.com.tw/en/electronics/truly-wireless/wf-1000xm3",
+      "url": "https://www.sony.com.tw/image/dc03477ada8e6194977fbb730ed26801?fmt=png-alpha&wid=900",
+      "file": "WF-1000XM3-PairSource.png",
+      "sha256": "52e9c08739103491dd0a7564b47e1e72e39fd0905df4055b83338802f60b11c0"
+    },
+    "caseUnit": {
+      "page": "https://www.sony.com.tw/en/electronics/truly-wireless/wf-1000xm3",
+      "url": "https://www.sony.com.tw/image/68ee15013415d98fa91e9dfeefa0dabe?fmt=png-alpha&wid=900",
+      "file": "WF-1000XM3-CaseSource.png",
+      "sha256": "0c2fcb988d44a637450e8b6b91c14d2567877dab55e883efb829f54d0f5e6746"
+    },
+    "outputs": {
+      "Left": "87a8318c1abeb7d4fa99d2158c4d0a590b7edf2b51bee819c3d8c65688ef96c9",
+      "Right": "4e6967b2f756d2b091cf1308ad04b837296eb963a1d083b0c9e37cf85e3ed0ba",
+      "Case": "4409efc143e5ff9a07707d8fcdd8d41e14152e4f4e29b4e1a5d3fc3642e2dde7"
+    }
+  },
+  {
+    "model": "WF-1000XM4",
+    "pair": {
+      "page": "https://www.sony.com.hk/en/electronics/truly-wireless/wf-1000xm4",
+      "url": "https://sony.scene7.com/is/image/sonyglobalsolutions/2-wf1000xm4-mobile?$productIntroPlatemobile$&fmt=png-alpha",
+      "file": "WF-1000XM4-PairSource.png",
+      "sha256": "3abbd0058a572516941efb609c552981bb3e8e9c15f68ee405f4c22411125ded"
+    },
+    "caseUnit": {
+      "page": "https://www.sony.com.hk/en/electronics/truly-wireless/wf-1000xm4",
+      "url": "https://sony.scene7.com/is/image/sonyglobalsolutions/5-wf1000xm4-mobile?$productIntroPlatemobile$&fmt=png-alpha",
+      "file": "WF-1000XM4-CaseSource.png",
+      "sha256": "9b6577f09feeadc2b758b0186871a0031b3dd371db1adfa1b1d9ab470a1eeb49"
+    },
+    "outputs": {
+      "Left": "1af200b38a57a8f7ff9dbbd52fa058e25332181ce25d221032218799f7d86b0d",
+      "Right": "b8054e2ea908caef76846738e62f97f14ea46ca285cbbfb789e3e22a677ea0be",
+      "Case": "741cb963feba3fb0b789556c446b8d351d8133dd1cea18508bd6f73394b28f5f"
+    }
+  },
+  {
+    "model": "WF-1000XM5",
+    "pair": {
+      "page": "https://www.sony.co.uk/headphones/products/wf-1000xm5",
+      "url": "https://sony.scene7.com/is/image/sonyglobalsolutions/2_M?fmt=png-alpha&wid=900",
+      "file": "WF-1000XM5-PairSource.png",
+      "sha256": "11ef4563e35535bbcfe2ecb4e5132650d8b10c8ef2393950f73c877449ab6409"
+    },
+    "caseUnit": {
+      "page": "https://www.sony.co.uk/headphones/products/wf-1000xm5",
+      "url": "https://sony.scene7.com/is/image/sonyglobalsolutions/5_M?fmt=png-alpha&wid=900",
+      "file": "WF-1000XM5-CaseSource.png",
+      "sha256": "864ba6a7abaa714ef29f4c1f7cef42d03b7aa9df0472369bcdd6aa355b6d1fca"
+    },
+    "outputs": {
+      "Left": "f6049893468ae8c4cc5bb55f5d0799a9517422f54764cc53d8a37f6f38a6ba76",
+      "Right": "a37b459aaba989da9ae42e908a5fe03dd1aca874ca2d235de69b845624fcb423",
+      "Case": "f675714f0f9bf3b03379b6822c971e52bb62f79a63168db0a35d7f56219fe614"
+    }
+  },
+  {
+    "model": "WF-1000XM6",
+    "pair": {
+      "page": "https://www.sony.co.uk/headphones/products/wf-1000xm6",
+      "url": "https://sony.scene7.com/is/image/sonyglobalsolutions/Product-Intro-Plate-3-1?fmt=png-alpha&wid=900",
+      "file": "WF-1000XM6-PairSource.png",
+      "sha256": "0173321e21acd406e826494fd8a4f1c2fa6b26fd5c9f5ad53577d218d3b8e813"
+    },
+    "caseUnit": {
+      "page": "https://www.sony.co.uk/headphones/products/wf-1000xm6",
+      "url": "https://sony.scene7.com/is/image/sonyglobalsolutions/Product-Intro-Plate-4?fmt=png-alpha&wid=900",
+      "file": "WF-1000XM6-CaseSource.png",
+      "sha256": "79b3dc7fbd8588d7b98b1162f6b1eb6ba716389c14be5737771598fc2a9a4572"
+    },
+    "outputs": {
+      "Left": "7f7695a5505f068a74f838582ca684bc59eed32ded5c3a852eb7ff599aa34c90",
+      "Right": "185512c32e13d533aaf83f3eb73ea1428d2f336d92b93a655420c27337d9f39b",
+      "Case": "cbc4a99d494e0d1c2c3f1a6d3292a1b944ffd45a2a1e2fdf6e698486596507f2"
+    }
+  },
+  {
+    "model": "WF-C500",
+    "pair": {
+      "page": "https://www.sony.com.hk/en/electronics/truly-wireless/wf-c500",
+      "url": "https://www.sony.com.hk/image/5cbc1b3260728da7eeafe044ed7f1248?fmt=png-alpha&wid=900",
+      "file": "WF-C500-PairSource.png",
+      "sha256": "5e9eb1c7c61f297ed726e91788e7c90e86885696c7e74f06ddfa217d7ada3113"
+    },
+    "caseUnit": {
+      "page": "https://www.sony.com.hk/en/electronics/truly-wireless/wf-c500",
+      "url": "https://www.sony.com.hk/image/ab676f3dda4abb8bbef9077ea001d5de?fmt=png-alpha&wid=900",
+      "file": "WF-C500-CaseSource.png",
+      "sha256": "a516e413955c496fcf5a05a5d9fd775dc4a784e469c07ebd8d47da9b2c563d62"
+    },
+    "outputs": {
+      "Left": "e6c04a6b0a2c1eb92761d76a94ead907483e1aadaf2659914254d8d471d33b59",
+      "Right": "d646ef032b87babae0ba8d04f1f64b37137c84f55eaa6df29ddb2318c1bde157",
+      "Case": "ab1cb9467949115698f5e71ac0c8b621e208fd08d1d7ea678a8c5c8e94082eec"
+    }
+  },
+  {
+    "model": "WF-C510",
+    "pair": {
+      "page": "https://www.sony.co.uk/headphones/products/wf-c510",
+      "url": "https://sony.scene7.com/is/image/sonyglobalsolutions/Product-Intro-2-M-5?$productIntroPlatemobile$&fmt=png-alpha",
+      "file": "WF-C510-PairSource.png",
+      "sha256": "cd0b7d200c46997ecb25028df5d6080d038efe8dcbc1fb18a6979eeb344cd802"
+    },
+    "caseUnit": {
+      "page": "https://www.sony.co.uk/headphones/products/wf-c510",
+      "url": "https://sony.scene7.com/is/image/sonyglobalsolutions/Product-Intro-4-M-4?$productIntroPlatemobile$&fmt=png-alpha",
+      "file": "WF-C510-CaseSource.png",
+      "sha256": "4b9da6e6a4bf13036781642d70f9bd98d3b8353a059bbf5dddf399060031e237"
+    },
+    "outputs": {
+      "Left": "8d281244a53256fece219171df07e682fe2d68e3738873a4c7ce2a6a70f80160",
+      "Right": "a740cac78c84a9091ced066d97fa0cec4fe7b1db72562748542e5873ac8942dc",
+      "Case": "97e65ab3837ea2bb76757f10058b072d9326744abdfaa2a8d57712a7e83986b7"
+    }
+  },
+  {
+    "model": "WF-C700N",
+    "pair": {
+      "page": "https://www.sony.co.uk/headphones/products/wf-c700n",
+      "url": "https://sony.scene7.com/is/image/sonyglobalsolutions/WF-C700N_Product-Intro_7_M?$productIntroPlatemobile$&fmt=png-alpha",
+      "file": "WF-C700N-PairSource.png",
+      "sha256": "8b5e1b014e1c2f6605a753e476677ef9413c3e729f354cf7d750f3cf7c991b72"
+    },
+    "caseUnit": {
+      "page": "https://www.sony.co.uk/headphones/products/wf-c700n",
+      "url": "https://sony.scene7.com/is/image/sonyglobalsolutions/WF-C700N_Product-Intro_10_M?$productIntroPlatemobile$&fmt=png-alpha",
+      "file": "WF-C700N-CaseSource.png",
+      "sha256": "9de777cf4c7b96f2922eb9337cdbab4c71be1ac667e94a3aa7eed873be6a4b72"
+    },
+    "outputs": {
+      "Left": "485210a407275c3a3e6a4856205a4e5577577ebbf6d4126ff36c58cc88d3772b",
+      "Right": "6d19edaba25f1cfa911bf77ec08a655132192ca0d244852df6282ca580ac2324",
+      "Case": "a3417b902c68c5ba987c2a11b42cb2b13160844608bd0bb732c434faedf7e845"
+    }
+  },
+  {
+    "model": "WF-C710N",
+    "pair": {
+      "page": "https://www.sony.co.uk/headphones/products/wf-c710n",
+      "url": "https://sony.scene7.com/is/image/sonyglobalsolutions/Product-Intro-2-M-4?$productIntroPlatemobile$&fmt=png-alpha",
+      "file": "WF-C710N-PairSource.png",
+      "sha256": "c5d3085df227922eab7fbd03d80b3ef62115104f946217eb218cfde260b246e3"
+    },
+    "caseUnit": {
+      "page": "https://www.sony.co.uk/headphones/products/wf-c710n",
+      "url": "https://sony.scene7.com/is/image/sonyglobalsolutions/Product-Intro-5-M?$productIntroPlatemobile$&fmt=png-alpha",
+      "file": "WF-C710N-CaseSource.png",
+      "sha256": "b8083afa253c0a6bc10c1af37c298d89eb59b2fe4b25e21f7c6b4f0713defe18"
+    },
+    "outputs": {
+      "Left": "8511de089b7f30351e47d82eba6d7eb2fab1fb33ba875ef686dc411f1d889859",
+      "Right": "c98511dd8ce76a8cefce0484d464f27a5a509d272b6a9dfc7e74456c3576325f",
+      "Case": "73edb5453de8947829924baf15da3de41f531dc8d3937179d28dfb844d292e23"
+    }
+  },
+  {
+    "model": "WF-G700N",
+    "pair": {
+      "page": "https://www.sony.com.hk/en/electronics/gaming-gear/inzone-buds",
+      "url": "https://sony.scene7.com/is/image/sonyglobalsolutions/Product-Intro-Plate_M_06-1?fmt=png-alpha&wid=900",
+      "file": "WF-G700N-PairSource.png",
+      "sha256": "784e24d125c2c6e4cf448465b3e05a01c0aec63fe5a18f91bc75ad8dc9ed74df"
+    },
+    "caseUnit": {
+      "page": "https://www.sony.com.hk/en/electronics/gaming-gear/inzone-buds",
+      "url": "https://sony.scene7.com/is/image/sonyglobalsolutions/Product-Intro-Plate_M_12?fmt=png-alpha&wid=900",
+      "file": "WF-G700N-CaseSource.png",
+      "sha256": "ade56be575225af692f2923b8ddbb453750e24b6f9c19383d33a73208db95555"
+    },
+    "outputs": {
+      "Left": "1d9606456948d5086d619448a9d3ce6453b94cb66d14aa14a7fc9c586e41b8b9",
+      "Right": "af684a6094ffd1d147c65c2bf17c420223661f2619f0a863b29ad8f584a80732",
+      "Case": "f7125caace2ab8fab2f222a4652b7f685357bf8f425df5fc055386068ec573bf"
+    }
+  },
+  {
+    "model": "WF-H800",
+    "pair": {
+      "page": "https://www.sony.com.tw/en/electronics/truly-wireless/wf-h800",
+      "url": "https://www.sony.com.tw/image/8c4942324d9ae038a51d8a061a769e6d?fmt=png-alpha&wid=900",
+      "file": "WF-H800-PairSource.png",
+      "sha256": "98a8881e754532df5b3a79d021682beedc24e30da82eafbbb76a446b7f3ab60e"
+    },
+    "caseUnit": {
+      "page": "https://www.sony.com.tw/en/electronics/truly-wireless/wf-h800",
+      "url": "https://www.sony.com.tw/image/759245f71741d358fefee5042b9634a7?fmt=png-alpha&wid=900",
+      "file": "WF-H800-CaseSource.png",
+      "sha256": "8011b5bbfd59f81b0ae396ed7decf966def46c996a9fb7f98eca7678ab6f8547"
+    },
+    "outputs": {
+      "Left": "483ddeed40c19e27f67e585d2147b7c565dbc6509f9e73db9b33e46058fb4bb3",
+      "Right": "1ccee55efcd7d84ba4b3510126ac79a7016e0ba4055de7cd1fa2b7d3e2380d26",
+      "Case": "588a283f300f20797200c51025c5e26a5601f9e10238a12f8667d1beaf719d68"
+    }
+  },
+  {
+    "model": "WF-L900",
+    "pair": {
+      "page": "https://www.sony.com.hk/en/electronics/truly-wireless/wf-l900",
+      "url": "https://www.sony.com.hk/image/8c6cc5d0f65f8ac7fbd5b703eb223a4e?fmt=png-alpha&wid=900",
+      "file": "WF-L900-PairSource.png",
+      "sha256": "f83b9e6d6b565e4941e4e9288c08c56de920a17ac490c6697621d082f80d6181"
+    },
+    "caseUnit": {
+      "page": "https://www.sony.com.hk/en/electronics/truly-wireless/wf-l900",
+      "url": "https://www.sony.com.hk/image/5b61657949d0b3abd59a021358624278?fmt=png-alpha&wid=900",
+      "file": "WF-L900-CaseSource.png",
+      "sha256": "ba479767ba6e7001e33e285f09552e666e92fd0b355972ada179fb49d7c64c86"
+    },
+    "outputs": {
+      "Left": "68567a05948bd5123731506382ece77293f56ef23b66ebb64bfe62abb66c38c2",
+      "Right": "6b90e867ec35336ba9bb3a2bad90e26df11eee7cc0079ad257a479d188e13ee9",
+      "Case": "193137338e1f929b74919fdd348d67c32bfd87e669fbb630150948b2f57224ff"
+    }
+  },
+  {
+    "model": "WF-L900UC",
+    "pair": {
+      "page": "https://www.sony.com.hk/en/electronics/truly-wireless/wf-l900",
+      "url": "https://www.sony.com.hk/image/12aa8049575cf3699e94453409942115?fmt=png-alpha&wid=900",
+      "file": "WF-L900UC-PairSource.png",
+      "sha256": "3f44a12f309254b82be076d95930d5005156f0cbbc3b8ce2411613384f2585de"
+    },
+    "caseUnit": {
+      "page": "https://www.sony.com.hk/en/electronics/truly-wireless/wf-l900",
+      "url": "https://www.sony.com.hk/image/255d1a35390772922c2d40503e383e11?fmt=png-alpha&wid=900",
+      "file": "WF-L900UC-CaseSource.png",
+      "sha256": "ecd0ea5137bb4fc2b37d2c97ac04ad9033c9a5bbf623385bbdb397db75f3981a"
+    },
+    "outputs": {
+      "Left": "2cdf3105ea9c91bc39ab8e08f7309a70e0c5e1c22d785c82045dec3690c59412",
+      "Right": "7db7f804633cd05c7acf6d3e5bc4e8e167586d5bbc3384fdc9830bab5f93c6cd",
+      "Case": "e8da71d8a170ee464bf16cfe75631866a096fdc803145454ed5a0b00a584776f"
+    }
+  },
+  {
+    "model": "WF-L910",
+    "pair": {
+      "page": "https://www.sony.co.uk/headphones/products/linkbuds-open",
+      "url": "https://sony.scene7.com/is/image/sonyglobalsolutions/product-intro-plate-2-M-1?$productIntroPlatemobile$&fmt=png-alpha",
+      "file": "WF-L910-PairSource.png",
+      "sha256": "983039aebae75ed8b3b99c9433d7f3ba6810ab077b8a514eee01c81c810746e8"
+    },
+    "caseUnit": {
+      "page": "https://www.sony.co.uk/headphones/products/linkbuds-open",
+      "url": "https://sony.scene7.com/is/image/sonyglobalsolutions/product-intro-plate-5-M-1?$productIntroPlatemobile$&fmt=png-alpha",
+      "file": "WF-L910-CaseSource.png",
+      "sha256": "15bd33cd95901e8cecae68159b365ef16e479a74a288e4e2cdaa9eab6c68cd86"
+    },
+    "outputs": {
+      "Left": "959355835d353cea61dd17968da3cee876ca798e134d51650c5222b38beb2d46",
+      "Right": "23fb86d45d2e9a2c8eb4947c38ca0435cbc9e0cbb6cbf2a94908d289eb6bc4ff",
+      "Case": "2ea20c6a980034f39de4147f42b21e8b6b81e753407e02cfc09866e9ffd1e2e7"
+    }
+  },
+  {
+    "model": "WF-LC900",
+    "pair": {
+      "page": "https://www.sony.co.uk/headphones/products/linkbuds-clip",
+      "url": "https://sony.scene7.com/is/image/sonyglobalsolutions/WF-LC900_Product_intro_01_Lavender_2_M?$productIntroPlatemobile$&fmt=png-alpha",
+      "file": "WF-LC900-PairSource.png",
+      "sha256": "02233289d4dea24c39d5990f10bf4d08ef909692d94b485ac8e715ab54c1a987"
+    },
+    "caseUnit": {
+      "page": "https://www.sony.co.uk/headphones/products/linkbuds-clip",
+      "url": "https://sony.scene7.com/is/image/sonyglobalsolutions/WF-LC900_Product_intro_01_Lavender_4_M?$productIntroPlatemobile$&fmt=png-alpha",
+      "file": "WF-LC900-CaseSource.png",
+      "sha256": "c08dd7f9f72763cfc133e6da5d5c5f4ee7068e9fb28e40cd7166ec51e8547a0d"
+    },
+    "split": 0.48565840938722293,
+    "outputs": {
+      "Left": "30afa2f41a6588d93b1d12d795ebbed76ca8f27f50c7ce0443ad5a4a71ef4c98",
+      "Right": "fa1f48feda8da2edd084978ff042247ceb56295a143c9c5c6d5c63858ee377de",
+      "Case": "de6f2a8589b0f0715218974e38cbedc4994a57406ae0676193d0dbdfc5542375"
+    },
+    "mirroredOutsideView": true,
+    "notes": "The manufacturer pair mixes inner and outer projections. Both component images use the genuine unlettered outer projection; one is reflected for symmetry. No product geometry is generated."
+  },
+  {
+    "model": "WF-LS900N",
+    "pair": {
+      "page": "https://www.dimprice.co.uk/sony-linkbuds-s-truly-wireless-noise-cancelling-headphones-white",
+      "url": "https://www.dimprice.co.uk/image/cache/catalog/Sony/sony-linkbuds-s-white---2-800x800.png",
+      "file": "WF-LS900N-PairSource.png",
+      "sha256": "6a693f723d36095f131a2797d45e6ebdf40042ba42d111edcfa85c460d6123c1"
+    },
+    "caseUnit": {
+      "page": "https://www.dimprice.co.uk/sony-linkbuds-s-truly-wireless-noise-cancelling-headphones-white",
+      "url": "https://www.dimprice.co.uk/image/cache/catalog/Sony/sony-linkbuds-s-white---4-800x800.png",
+      "file": "WF-LS900N-CaseSource.png",
+      "sha256": "f5fe518fc21605b1d502d16392cdfe6c6d27c49f8f5c1abf8855cad3bf28d698"
+    },
+    "outputs": {
+      "Left": "39355716a88579463a8a684ba72938c8400664480087e61043820250bfa2e7b4",
+      "Right": "8088e80f88de711b26b89a6a73765f565c4de2215250c4288cea6cbe01f304a8",
+      "Case": "9a62a283dc8f96674863feca5ab5a03ac3377fbd09d50c668d8a65ef8b63688a"
+    }
+  },
+  {
+    "model": "WF-LS910N",
+    "pair": {
+      "page": "https://www.sony.co.uk/headphones/products/linkbuds-fit",
+      "url": "https://sony.scene7.com/is/image/sonyglobalsolutions/LinkbudsFit_Overview_Product_intro_Pink_04_M?$productIntroPlatemobile$&fmt=png-alpha",
+      "file": "WF-LS910N-PairSource.png",
+      "sha256": "2ed5f96e2fd274c65d67f4b8f63fc9c18e61b276ffa364b809b06e12df70b46f"
+    },
+    "caseUnit": {
+      "page": "https://www.sony.co.uk/headphones/products/linkbuds-fit",
+      "url": "https://sony.scene7.com/is/image/sonyglobalsolutions/LinkbudsFit_Overview_Product_intro_Pink_07_M?$productIntroPlatemobile$&fmt=png-alpha",
+      "file": "WF-LS910N-CaseSource.png",
+      "sha256": "84a3caa06604c5d3f40841affd80a9af69fc0dad8feb552a0744068e5c9df913"
+    },
+    "outputs": {
+      "Left": "e5bc570dc3e4d9fdbff17890b59155afe3ccf61f28a8b8cbabe5e3043b13e8a3",
+      "Right": "38a71dd84b6a6ca7f12aa685a592c57a3bca7c176b502e056ca94266bfd5f561",
+      "Case": "f811efb5774911247f54d93d68f4ef4615c620982ef3009fd79389a255d1d2fa"
+    }
+  },
+  {
+    "model": "WF-SP700N",
+    "pair": {
+      "page": "https://www.sony.com.tw/en/electronics/truly-wireless/wf-sp700n",
+      "url": "https://www.sony.com.tw/image/cea3ca8c419840f75a15b3a998b533f0?fmt=png-alpha&wid=900",
+      "file": "WF-SP700N-PairSource.png",
+      "sha256": "9bdad2ca42373706d8fd852d4aa80468d6d4c59b0645f115a145abd518f46579"
+    },
+    "caseUnit": {
+      "page": "https://www.sony.com.tw/en/electronics/truly-wireless/wf-sp700n",
+      "url": "https://www.sony.com.tw/image/4b8c69a3adacb0c07d8fde0214586ba5?fmt=png-alpha&wid=900",
+      "file": "WF-SP700N-CaseSource.png",
+      "sha256": "a3db3cfea0398b5f87d06f4dbc5295e4ab2eb199bdb4556d890e27eb4cf32905"
+    },
+    "outputs": {
+      "Left": "4b5c09262701e1053e1a20cdb7f973509b320707b47d96832482e1dfc8f9d7d5",
+      "Right": "78b8b05a2b682eea99aa49990727f41ca73c576c6e7e0077de2a94b4879adee9",
+      "Case": "77160122c01a0531dde54b09b92ecf5c6a8097740666e10d4d13040942443d7f"
+    }
+  },
+  {
+    "model": "WF-SP800N",
+    "pair": {
+      "page": "https://www.sony.com.tw/en/electronics/truly-wireless/wf-sp800n",
+      "url": "https://www.sony.com.tw/image/68114e9aa775cfa628f80e8dc2b46262?fmt=png-alpha&wid=900",
+      "file": "WF-SP800N-PairSource.png",
+      "sha256": "46d00f5894a7f38f0b4c55446174580f328c09cf1d58642c2f2d54d6524bfd46"
+    },
+    "caseUnit": {
+      "page": "https://www.sony.com.tw/en/electronics/truly-wireless/wf-sp800n",
+      "url": "https://www.sony.com.tw/image/b07de15e28688a57d508e8e7cac40260?fmt=png-alpha&wid=900",
+      "file": "WF-SP800N-CaseSource.png",
+      "sha256": "63c47836062017910a67b3768a3c27fe8369aeb8e62b5a18c51b4376fc5a47f4"
+    },
+    "outputs": {
+      "Left": "d7d22c40a93e2562c29a8e8519d95c8b7fc21e1a619d102a60e8960a174ff365",
+      "Right": "1e9e43dcbe0a095d9b17dc0bdf3d71a66e0830f961d51c704d38abcdd592c91a",
+      "Case": "cf150ae9cf6ebbe1c06dfedc57656cb272cd0b8181f0be397ebfad0048cfec1c"
+    }
+  },
+  {
+    "model": "WF-SP900",
+    "pair": {
+      "page": "https://www.sony.com.tw/en/electronics/walkman/wf-sp900",
+      "url": "https://www.sony.com.tw/image/7bf6491a4e917f8f6b11efdad06deb4f?fmt=png-alpha&wid=900",
+      "file": "WF-SP900-PairSource.png",
+      "sha256": "9476feb8c1e5ec766da4eb42c6e97e69d68ae02aaac642c8a84e2404b6677cab"
+    },
+    "caseUnit": {
+      "page": "https://www.sony.com.tw/en/electronics/walkman/wf-sp900",
+      "url": "https://www.sony.com.tw/image/da375b38299f9f453205b3d048c1c0c1?fmt=png-alpha&wid=900",
+      "file": "WF-SP900-CaseSource.png",
+      "sha256": "e756a767740bfbe43d2d72a4f2c59b6899584883bdc69dbd810b19daec4a8c97"
+    },
+    "outputs": {
+      "Left": "0646eda4e37528bb10a45914d6574e53b24ea36337860aef1fcabf3f4c8b8bbe",
+      "Right": "0b62f85f94d30bb2a2c4e7b4ca0eaced0878a826738df5a6c1d4ec1f07010916",
+      "Case": "7366769eba896ae7d6d88a759fd1ce0cf1fbc2fb1240dbb759d00ba39b7d69b2"
+    }
+  }
+]

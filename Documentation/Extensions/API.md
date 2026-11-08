@@ -11,6 +11,9 @@ Component artwork uses canonical left/right identities. The host exchanges the
 two earbud images in the popup so they face inward, while battery values, labels,
 status symbols and commands keep their original component identity. Providers
 must not pre-swap popup references. Case and headset images are not exchanged.
+For a three-component left/case/right topology, the popup places the case between
+the buds regardless of the provider's descriptor order. Other topologies retain
+their descriptor order.
 When every component omits `popupArtwork`, the host renders the profile's
 `popupArtwork` once, with compact component batteries below it. Supplying
 component photos keeps the separate-component layout. Visual variants follow

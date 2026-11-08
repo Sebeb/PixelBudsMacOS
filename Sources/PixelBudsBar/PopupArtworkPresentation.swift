@@ -76,6 +76,14 @@ enum PopupArtworkLayout {
     static let productHeight: CGFloat = 144
     static var contentWidth: CGFloat { popupWidth - padding * 2 }
 
+    static func orderedComponents(_ components: [ComponentDescriptor]) -> [ComponentDescriptor] {
+        guard components.count == 3,
+              let left = components.first(where: { $0.role == .left }),
+              let caseUnit = components.first(where: { $0.role == .caseUnit }),
+              let right = components.first(where: { $0.role == .right }) else { return components }
+        return [left, caseUnit, right]
+    }
+
     static func imageWidth(_ size: NSSize, height: CGFloat, availableWidth: CGFloat) -> CGFloat {
         guard size.width > 0, size.height > 0 else { return min(height, availableWidth) }
         return min(availableWidth, height * size.width / size.height)

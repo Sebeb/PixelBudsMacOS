@@ -27,7 +27,7 @@ final class GoogleArtworkTests: XCTestCase {
         }
         XCTAssertFalse(GoogleArtwork.records.contains { $0.id == 0xffffff })
         let moonstone = try XCTUnwrap(GoogleArtwork.records.first { $0.id == 14298545 })
-        XCTAssertEqual(moonstone.variant.components.first { $0.id == "case" }?.popupArtwork?.path, "Placeholder-Case.svg")
+        XCTAssertEqual(moonstone.variant.components.first { $0.id == "case" }?.popupArtwork?.path, "FastPair-76af7b8b0cb83da8.png")
         XCTAssertTrue(GoogleProfiles.manifest.models.allSatisfy { profile in
             profile.artworkVariants.allSatisfy { variant in GoogleArtwork.records.first { String($0.id) == variant.id }?.modelID == profile.id }
         })

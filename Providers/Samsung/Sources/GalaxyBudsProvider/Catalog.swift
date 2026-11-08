@@ -7,7 +7,7 @@ import GalaxyBudsProtocol
 public enum Catalog {
     public static let extensionID = "com.kshmlg.extension.galaxy-buds"
     public static let publisherID = "com.kshmlg"
-    public static let version = ExtensionVersion(0, 1, 4)
+    public static let version = ExtensionVersion(0, 1, 5)
     public static let executable = "GalaxyBudsExtension"
     public static let ambientLevelFeature = extensionID + ".ambientLevel"
 
@@ -93,15 +93,19 @@ public enum Catalog {
 
     static func components(caseBattery: Bool, artworkStem: String? = nil) -> [ComponentDescriptor] {
         let stem = artworkStem ?? "Placeholder"
-        // Manufacturer galleries supply pairs or complete products. The profile image
-        // is shown once; component rows use their own monochrome status silhouettes.
+        func photo(_ role: String, _ label: String) -> ArtworkReference? {
+            artworkStem.map { .init(path: "Artwork/\($0)-\(role)-Product.png", accessibilityLabel: label) }
+        }
         var list: [ComponentDescriptor] = [
-            .init(id: "left", role: .left, name: "Left", menuBarArtwork: art("\(stem)-Left.svg", "Left earbud")),
-            .init(id: "right", role: .right, name: "Right", menuBarArtwork: art("\(stem)-Right.svg", "Right earbud")),
+            .init(id: "left", role: .left, name: "Left", menuBarArtwork: art("\(stem)-Left.svg", "Left earbud"),
+                  popupArtwork: photo("Left", "Left earbud")),
+            .init(id: "right", role: .right, name: "Right", menuBarArtwork: art("\(stem)-Right.svg", "Right earbud"),
+                  popupArtwork: photo("Right", "Right earbud")),
         ]
         if caseBattery {
             list.append(.init(id: "case", role: .caseUnit, name: "Case",
-                              menuBarArtwork: art("\(stem)-Case.svg", "Charging case")))
+                              menuBarArtwork: art("\(stem)-Case.svg", "Charging case"),
+                              popupArtwork: photo("Case", "Charging case")))
         }
         return list
     }

@@ -21,7 +21,7 @@ public struct SonyModel: Sendable, Equatable {
 public enum Catalog {
     public static let extensionID = "com.kshmlg.extension.sony-headphones"
     public static let publisherID = "com.kshmlg"
-    public static let version = ExtensionVersion(0, 1, 4)
+    public static let version = ExtensionVersion(0, 1, 5)
     public static let executable = "SonyHeadphonesExtension"
     public static let v1FamilyID = "sony.mdr-v1-family"
     public static let v2FamilyID = "sony.mdr-v2-family"
@@ -106,11 +106,14 @@ public enum Catalog {
                               popupArtwork: productArtwork(model))]
             }
             var list: [ComponentDescriptor] = [
-                .init(id: "left", role: .left, name: "Left", menuBarArtwork: art("\(model.code)-Left.svg", "Left earbud")),
-                .init(id: "right", role: .right, name: "Right", menuBarArtwork: art("\(model.code)-Right.svg", "Right earbud")),
+                .init(id: "left", role: .left, name: "Left", menuBarArtwork: art("\(model.code)-Left.svg", "Left earbud"),
+                      popupArtwork: .init(path: "Artwork/\(model.code)-Left-Product.png", accessibilityLabel: "Left earbud")),
+                .init(id: "right", role: .right, name: "Right", menuBarArtwork: art("\(model.code)-Right.svg", "Right earbud"),
+                      popupArtwork: .init(path: "Artwork/\(model.code)-Right-Product.png", accessibilityLabel: "Right earbud")),
             ]
             if caseBattery {
-                list.append(.init(id: "case", role: .caseUnit, name: "Case", menuBarArtwork: art("\(model.code)-Case.svg", "Charging case")))
+                list.append(.init(id: "case", role: .caseUnit, name: "Case", menuBarArtwork: art("\(model.code)-Case.svg", "Charging case"),
+                                  popupArtwork: .init(path: "Artwork/\(model.code)-Case-Product.png", accessibilityLabel: "Charging case")))
             }
             return list
         }
