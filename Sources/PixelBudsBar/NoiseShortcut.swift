@@ -4,12 +4,22 @@ import ExtensionProtocol
 
 /// Provider order and stable IDs define cycling, including unfamiliar modes.
 enum NoiseShortcut {
-    static func next(in snapshot: DeviceSnapshot, pending: NoiseMode?) -> NoiseMode? {
+    enum Target: String, CaseIterable {
+        case off
+        case ambient = "transparency"
+        case noiseCancellation = "cancellation"
+    }
+
+    private static func availableModes(in snapshot: DeviceSnapshot) -> [NoiseModeDescriptor] {
         guard let descriptor = snapshot.profile.features.first(where: { $0.id == CommonFeature.noiseControl }),
               descriptor.access != .readOnly, descriptor.verification != .unsupported,
-              let state = snapshot.features.first(where: { $0.id == descriptor.id }),
-              state.availability == .ready, case .choice(let current) = state.value else { return nil }
-        let modes = descriptor.noiseModes.filter { mode in descriptor.choices.contains { $0.id == mode.id } }
+              snapshot.features.first(where: { $0.id == descriptor.id })?.availability == .ready else { return [] }
+        return descriptor.noiseModes.filter { mode in descriptor.choices.contains { $0.id == mode.id } }
+    }
+
+    static func next(in snapshot: DeviceSnapshot, pending: NoiseMode?) -> NoiseMode? {
+        guard case .choice(let current) = snapshot.features.first(where: { $0.id == CommonFeature.noiseControl })?.value else { return nil }
+        let modes = availableModes(in: snapshot)
         guard modes.count > 1, let index = modes.firstIndex(where: { $0.id == (pending?.id ?? current) }) else { return nil }
         let next = modes[(index + 1) % modes.count]
         return NoiseMode(id: next.id, name: next.name, category: next.category)
@@ -18,6 +28,12 @@ enum NoiseShortcut {
     static func next(in snapshot: DeviceSnapshot, pending: NoiseMode?, bothInCase: Bool) -> NoiseMode? {
         guard !bothInCase else { return nil }
         return next(in: snapshot, pending: pending)
+    }
+
+    static func mode(for target: Target, in snapshot: DeviceSnapshot, bothInCase: Bool) -> NoiseMode? {
+        guard !bothInCase,
+              let mode = availableModes(in: snapshot).first(where: { $0.category == target.rawValue }) else { return nil }
+        return NoiseMode(id: mode.id, name: mode.name, category: mode.category)
     }
 }
 

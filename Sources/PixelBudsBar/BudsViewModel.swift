@@ -454,6 +454,16 @@ final class BudsViewModel: ObservableObject {
     func cycleNoiseMode(showFeedback: Bool = true) {
         guard connectionState == .connected, let state = snapshot?.neutral,
               let mode = NoiseShortcut.next(in: state, pending: pendingAnc, bothInCase: snapshot?.bothInCase != false) else { return }
+        performNoiseShortcut(mode, showFeedback: showFeedback)
+    }
+
+    func selectNoiseMode(_ target: NoiseShortcut.Target, showFeedback: Bool = true) {
+        guard connectionState == .connected, let state = snapshot?.neutral,
+              let mode = NoiseShortcut.mode(for: target, in: state, bothInCase: snapshot?.bothInCase != false) else { return }
+        performNoiseShortcut(mode, showFeedback: showFeedback)
+    }
+
+    private func performNoiseShortcut(_ mode: NoiseMode, showFeedback: Bool) {
         shortcutNoiseFeedback.cancel()
         if showFeedback { shortcutNoiseFeedback.begin(mode) }
         noiseControlQueue.select(mode)

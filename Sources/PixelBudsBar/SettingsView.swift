@@ -149,6 +149,21 @@ struct SettingsView: View {
                     Spacer()
                     KeyboardShortcuts.Recorder(for: .cycleNoiseMode)
                 }
+                HStack {
+                    Text("Noise control off shortcut")
+                    Spacer()
+                    KeyboardShortcuts.Recorder(for: .noiseControlOff)
+                }
+                HStack {
+                    Text("Ambient mode shortcut")
+                    Spacer()
+                    KeyboardShortcuts.Recorder(for: .ambientMode)
+                }
+                HStack {
+                    Text("ANC on shortcut")
+                    Spacer()
+                    KeyboardShortcuts.Recorder(for: .noiseCancellationOn)
+                }
                 if loginItem.state == .requiresApproval {
                     HStack {
                         Image(systemName: "exclamationmark.triangle.fill")

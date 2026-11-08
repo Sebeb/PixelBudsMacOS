@@ -115,6 +115,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, Obse
             guard let self else { return }
             self.model.cycleNoiseMode(showFeedback: self.menuBarController?.isPopupVisible != true)
         }
+        let directNoiseShortcuts: [(KeyboardShortcuts.Name, NoiseShortcut.Target)] = [
+            (.noiseControlOff, .off), (.ambientMode, .ambient), (.noiseCancellationOn, .noiseCancellation)
+        ]
+        for (name, target) in directNoiseShortcuts {
+            KeyboardShortcuts.onKeyUp(for: name) { [weak self] in
+                guard let self else { return }
+                self.model.selectNoiseMode(target, showFeedback: self.menuBarController?.isPopupVisible != true)
+            }
+        }
         model.$shortcutNoiseMode.sink { [weak self] mode in
             if let mode { self?.menuBarController?.showNoiseHUD(mode) }
             else { self?.menuBarController?.dismissNoiseHUD() }

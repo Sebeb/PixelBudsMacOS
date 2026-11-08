@@ -118,7 +118,13 @@ as write errors, without poisoning connection state.
 
 The configurable noise-control shortcut starts unassigned and cycles the live
 provider's advertised modes in descriptor order, ignoring presses while all
-listening components are docked. Rapid presses advance from the
+listening components are docked. Separate configurable shortcuts select Off,
+Ambient or ANC directly through the provider's `off`, `transparency` and
+`cancellation` categories. They use the first advertised selectable mode in the
+requested category, as automation does, and remain inactive if that category is
+unavailable. A direct choice can be written while its current value is unread;
+cycling requires the current mode. All shortcuts use the same queue and confirmed
+notification behavior. Rapid presses advance from the
 latest pending choice through the shared queue. A confirmed provider result or a
 newer matching canonical snapshot is required before displaying HUD feedback; an
 accepted transport write alone is insufficient. This feedback confirmation runs

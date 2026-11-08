@@ -10,6 +10,10 @@ extension KeyboardShortcuts.Name {
     /// Cycles only the selected device's live advertised noise modes.
     static let cycleNoiseMode = Self("cycleNoiseMode")
 
+    static let noiseControlOff = Self("noiseControlOff")
+    static let ambientMode = Self("ambientMode")
+    static let noiseCancellationOn = Self("noiseCancellationOn")
+
     /// Finds the selected device's supported components.
     static let ringBuds = Self("ringBuds")
 }

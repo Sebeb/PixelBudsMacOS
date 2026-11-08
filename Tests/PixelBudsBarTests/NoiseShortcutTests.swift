@@ -43,6 +43,44 @@ final class NoiseShortcutTests: XCTestCase {
         XCTAssertNil(NoiseShortcut.next(in: state, pending: nil))
     }
 
+    func testDirectShortcutsUseCategoriesAndAdvertisedSelectableIDs() {
+        var state = fixture()
+        XCTAssertEqual(NoiseShortcut.mode(for: .ambient, in: state, bothInCase: false)?.id, "ambient-10")
+        XCTAssertEqual(NoiseShortcut.mode(for: .noiseCancellation, in: state, bothInCase: false)?.id, "nc-20")
+        XCTAssertNil(NoiseShortcut.mode(for: .off, in: state, bothInCase: false))
+        let off = NoiseModeDescriptor(id: "vendor-bypass", name: "Normal", category: "off")
+        state.profile.features[0].noiseModes.append(off)
+        state.profile.features[0].choices.append(.init(id: off.id, name: off.name))
+        XCTAssertEqual(NoiseShortcut.mode(for: .off, in: state, bothInCase: false)?.id, off.id)
+        state.profile.features[0].choices.removeAll { $0.id == "nc-20" }
+        XCTAssertEqual(NoiseShortcut.mode(for: .noiseCancellation, in: state, bothInCase: false)?.id, "wind-30",
+                       "The target must be a selectable provider mode, even when multiple modes share a category")
+    }
+
+    func testDirectShortcutsDoNotRequireCurrentValueOrMultipleModes() {
+        var state = fixture()
+        state.features[0].value = nil
+        state.profile.features[0].choices = [.init(id: "ambient-10", name: "Ambient sound")]
+        XCTAssertEqual(NoiseShortcut.mode(for: .ambient, in: state, bothInCase: false)?.id, "ambient-10")
+        XCTAssertNil(NoiseShortcut.next(in: state, pending: nil))
+    }
+
+    func testDirectShortcutsRejectUnavailableReadOnlyUnsupportedAndDockedState() {
+        var state = fixture()
+        XCTAssertNil(NoiseShortcut.mode(for: .ambient, in: state, bothInCase: true))
+        state.features[0].availability = .loading
+        XCTAssertNil(NoiseShortcut.mode(for: .ambient, in: state, bothInCase: false))
+        state = fixture()
+        state.profile.features[0].access = .readOnly
+        XCTAssertNil(NoiseShortcut.mode(for: .ambient, in: state, bothInCase: false))
+        state = fixture()
+        state.profile.features[0].verification = .unsupported
+        XCTAssertNil(NoiseShortcut.mode(for: .ambient, in: state, bothInCase: false))
+        state = fixture()
+        state.profile.features.removeAll()
+        XCTAssertNil(NoiseShortcut.mode(for: .ambient, in: state, bothInCase: false))
+    }
+
     func testFeedbackRequiresFreshTelemetryAndRejectsSupersededCompletions() throws {
         var state = fixture()
         let first = try XCTUnwrap(NoiseShortcut.next(in: state, pending: nil))
