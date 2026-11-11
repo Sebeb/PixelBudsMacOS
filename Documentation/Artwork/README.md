@@ -75,6 +75,8 @@ The component sheets show popup photo order, enlarged status symbols and actual
 - [Samsung sheets](../../Providers/Samsung/Documentation/Artwork/README.md)
 - Google visual records: [1](google-variants-1.png), [2](google-variants-2.png), [3](google-variants-3.png)
 - Actual SwiftUI popup windows: [Sony XM5](sony-xm5-popup-dark.png), [Galaxy Buds3 Pro](samsung-buds3pro-popup-light.png)
+- Final native refinements: [LinkBuds Clip](sony-clip-popup-dark.png), [WH-H910N](sony-h910n-popup-light.png)
+- [Installed Sony 0.1.5 artwork in the running app catalog](installed-sony-catalog.png)
 
 Generate the component sheets using:
 
@@ -92,8 +94,15 @@ render the host's SwiftUI/AppKit views.
 
 The clean host build and test suite, both provider suites and universal app
 packaging passed. The native fixture pass captured 106 popup windows across the
-Sony and Samsung catalogs. A final four-model capture retry after the Clip and
-headset refinements could not capture the screen because the macOS session was
-locked with no active displays. Those final assets passed decoding and source
-hash checks. Installing the updated packages through Extensions and checking the
-normal running app remain pending an unlocked desktop session.
+Sony and Samsung catalogs. After unlocking the desktop on 2026-11-11, the final
+four-model native fixture retry passed with eight captures covering both
+appearances. Clip symmetry and the three single-headset photographs were
+visually checked in those final captures.
+
+Sony was updated from 0.1.4 to 0.1.5 through the normal Extensions UI. Google
+1.0.2 was installed by the bundled seed update. Samsung 0.1.5 remains available
+as a packaged extension; its previous uninstalled state was preserved. The
+running app's catalog rendered the installed Sony component artwork. A real
+status-item click opened the WF-1000XM5 popup with separate inward-facing bud
+photos, a centered case and a battery bar under each product image. No headphone
+setting commands or independent Bluetooth probes were used for these checks.
