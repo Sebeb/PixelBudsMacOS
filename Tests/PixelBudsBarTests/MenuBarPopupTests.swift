@@ -20,6 +20,16 @@ private struct PopupLifetimeFixture: View {
 
 @MainActor
 final class MenuBarPopupTests: XCTestCase {
+    func testGlobalClickCoordinatesRemainIndependentOfCursorMovement() {
+        let primary = CGRect(x: 0, y: 0, width: 1512, height: 982)
+        XCTAssertEqual(MenuBarPopupGeometry.screenPoint(quartz: CGPoint(x: 1100, y: 12), primaryScreen: primary),
+                       NSPoint(x: 1100, y: 970))
+        XCTAssertEqual(MenuBarPopupGeometry.screenPoint(quartz: CGPoint(x: -400, y: -100), primaryScreen: primary),
+                       NSPoint(x: -400, y: 1082), "Displays above and left of the primary retain global coordinates")
+        XCTAssertEqual(MenuBarPopupGeometry.screenPoint(quartz: CGPoint(x: 1700, y: 1100), primaryScreen: primary),
+                       NSPoint(x: 1700, y: -118), "Displays below and right use the same primary-screen origin")
+    }
+
     func testContentResizeKeepsTopAnchoredToCurrentButton() {
         let screen = CGRect(x: 0, y: 0, width: 1512, height: 982)
         let visible = CGRect(x: 0, y: 38, width: 1512, height: 912)
@@ -127,7 +137,7 @@ final class MenuBarPopupTests: XCTestCase {
         XCTAssertFalse(item.isVisible, "Model refresh must not undo an external menu bar removal")
     }
 
-    func testStatusButtonMouseTrackingRetainsSelectionAndToggles() throws {
+    func testStatusButtonActivationRetainsSelectionAndToggles() throws {
         guard let directory = ProcessInfo.processInfo.environment["MENU_BAR_POPUP_NATIVE_EVIDENCE"] else {
             throw XCTSkip("Set MENU_BAR_POPUP_NATIVE_EVIDENCE to exercise native status-button tracking")
         }
@@ -144,27 +154,24 @@ final class MenuBarPopupTests: XCTestCase {
             AnyView(Text("Headphones").frame(width: 300, height: 200))
         }
         defer { controller.invalidate() }
-        let button = try XCTUnwrap(item.button)
+        let button = controller.statusButton
         let image = try XCTUnwrap(NSImage(systemSymbolName: "headphones", accessibilityDescription: nil))
         image.isTemplate = true
         delegate.statusImage = image
         RunLoop.current.run(until: Date().addingTimeInterval(0.2))
         func click() throws {
-            let window = try XCTUnwrap(button.window)
-            let location = button.convert(NSPoint(x: button.bounds.midX, y: button.bounds.midY), to: nil)
-            func event(_ type: NSEvent.EventType) throws -> NSEvent {
-                try XCTUnwrap(NSEvent.mouseEvent(with: type, location: location, modifierFlags: [],
-                    timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
-                    context: nil, eventNumber: 0, clickCount: 1, pressure: 1))
-            }
-            NSApp.postEvent(try event(.leftMouseUp), atStart: false)
-            button.mouseDown(with: try event(.leftMouseDown))
+            button.performClick(nil)
             RunLoop.current.run(until: Date().addingTimeInterval(0.1))
         }
         try click()
         XCTAssertTrue(controller.isPopupVisible)
         XCTAssertEqual(button.state, .on, "Native mouse-up must retain selection while the popup is open")
-        XCTAssertTrue(button.isHighlighted, "Restore native highlight after mouse tracking clears its pressed state")
+        let selectedBitmap = try XCTUnwrap(button.bitmapImageRepForCachingDisplay(in: button.bounds))
+        button.cacheDisplay(in: button.bounds, to: selectedBitmap)
+        let sampleX = Int(3 * CGFloat(selectedBitmap.pixelsWide) / button.bounds.width)
+        let selectedBackground = try XCTUnwrap(selectedBitmap.colorAt(x: sampleX, y: selectedBitmap.pixelsHigh / 2))
+        XCTAssertGreaterThan(selectedBackground.alphaComponent, 0.1,
+                             "Selection must paint a background, rather than only report AXSelected")
         try click()
         XCTAssertFalse(controller.isPopupVisible, "A second status click closes rather than reopens the popup")
         XCTAssertEqual(button.state, .off)
@@ -191,6 +198,35 @@ final class MenuBarPopupTests: XCTestCase {
         XCTAssertEqual(capture.terminationStatus, 0)
         controller.dismiss()
         XCTAssertEqual(button.state, .off)
+    }
+
+    func testGlobalDismissalUsesTheCapturedClickPosition() throws {
+        guard ProcessInfo.processInfo.environment["MENU_BAR_POPUP_NATIVE_EVIDENCE"] != nil else {
+            throw XCTSkip("Set MENU_BAR_POPUP_NATIVE_EVIDENCE for captured global-click verification")
+        }
+        _ = NSApplication.shared
+        let delegate = AppDelegate()
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        let controller = NativeMenuBarController(delegate: delegate, statusItem: item) {
+            AnyView(Text("Headphones").frame(width: 300, height: 200))
+        }
+        defer { controller.invalidate() }
+        controller.togglePopup()
+        RunLoop.current.run(until: Date().addingTimeInterval(0.15))
+        let button = controller.statusButton
+        let window = try XCTUnwrap(button.window)
+        let rect = window.convertToScreen(button.convert(button.bounds, to: nil))
+        let primary = try XCTUnwrap(NSScreen.screens.first)
+        func click(x: CGFloat) throws -> NSEvent {
+            let captured = CGPoint(x: x, y: primary.frame.maxY - rect.midY)
+            let event = try XCTUnwrap(CGEvent(mouseEventSource: nil, mouseType: .leftMouseDown,
+                mouseCursorPosition: captured, mouseButton: .left))
+            return try XCTUnwrap(NSEvent(cgEvent: event))
+        }
+        controller.handleGlobalMouseEvent(try click(x: rect.midX))
+        XCTAssertTrue(controller.isPopupVisible, "A status click must survive delayed global delivery")
+        controller.handleGlobalMouseEvent(try click(x: rect.maxX + 100))
+        XCTAssertFalse(controller.isPopupVisible, "Captured outside clicks still dismiss")
     }
 
     func testRemovalRecoveryRespectsAutohideAndPermissionTransitions() throws {

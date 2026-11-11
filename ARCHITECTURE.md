@@ -197,11 +197,14 @@ glass on macOS 26 and later, with visual-effect material on older systems,
 without relying on SwiftUI window internals. The compact noise notification uses
 a 64-point capsule, 24-point mode glyph and 13-point semibold system text. Glass
 owns its content through `NSGlassEffectView.contentView`; the hosting view stays
-inside that content container so it renders above the glass. Status selection is
-persistent button state derived from either surface being visible, separate from
-the transient mouse-pressed highlight. Status clicks toggle on mouse-down, and
-outside-click monitoring excludes the status button to prevent a close-and-reopen
-race. Popup position is computed
+inside that content container so it renders above the glass. The status item
+embeds a native button view which paints its selected capsule explicitly. This
+keeps passive notifications highlighted without requiring a system menu-tracking
+session. Selection follows either surface being visible, independently of the
+transient pressed state. Template glyphs follow the menu-bar appearance, while
+colored battery composites retain their colors. Status clicks toggle on mouse-down.
+Outside-click monitoring uses the captured event position and excludes the status
+button to prevent a delayed close-and-reopen race, including across displays. Popup position is computed
 from the current status button in screen coordinates, with a three-point gap.
 Content resizing keeps the top edge anchored. The controller mounts content only
 while visible and removes it on dismissal so the popup's connection ticket is

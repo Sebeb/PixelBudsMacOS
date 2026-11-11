@@ -18,6 +18,10 @@ extension EnvironmentValues {
 enum MenuBarPopupGeometry {
     static let gap: CGFloat = 3
 
+    static func screenPoint(quartz point: CGPoint, primaryScreen: CGRect) -> NSPoint {
+        NSPoint(x: point.x, y: primaryScreen.maxY - point.y)
+    }
+
     static func frame(contentSize: CGSize, button: CGRect, screen: CGRect, visible: CGRect) -> CGRect {
         let top = min(button.minY - gap, screen.maxY)
         let width = min(contentSize.width, screen.width)
@@ -98,6 +102,40 @@ private final class StatusAppearanceView: NSView {
     }
 }
 
+/// A custom status view keeps selection visible for passive feedback as well as
+/// custom panels. The default status button's remote menu-bar rendering can
+/// ignore local selection outside system-owned menu tracking.
+@MainActor
+private final class PersistentStatusButton: NSButton {
+    override var isOpaque: Bool { false }
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+    override func draw(_ dirtyRect: NSRect) {
+        effectiveAppearance.performAsCurrentDrawingAppearance {
+            if state == .on || isHighlighted {
+                let height = min(24, bounds.height)
+                let rect = NSRect(x: 0, y: (bounds.height - height) / 2, width: bounds.width, height: height)
+                NSColor.labelColor.withAlphaComponent(0.15).setFill()
+                NSBezierPath(roundedRect: rect, xRadius: height / 2, yRadius: height / 2).fill()
+            }
+            guard let image else { return }
+            let rect = NSRect(x: (bounds.width - image.size.width) / 2,
+                              y: (bounds.height - image.size.height) / 2,
+                              width: image.size.width, height: image.size.height)
+            let context = NSGraphicsContext.current!.cgContext
+            context.saveGState()
+            context.beginTransparencyLayer(auxiliaryInfo: nil)
+            image.draw(in: rect)
+            if image.isTemplate {
+                NSColor.labelColor.setFill()
+                rect.fill(using: .sourceIn)
+            }
+            context.endTransparencyLayer()
+            context.restoreGState()
+        }
+    }
+}
+
 /// Owned by AppDelegate from launch until termination. Each visible popup owns
 /// exactly one hosting view; releasing it on dismissal balances SwiftUI lifetime
 /// callbacks. Monitors exist only while that popup is visible.
@@ -105,6 +143,7 @@ private final class StatusAppearanceView: NSView {
 final class NativeMenuBarController: NSObject {
     private weak var delegate: AppDelegate?
     private let item: NSStatusItem
+    let statusButton: NSButton
     private let panel: MenuBarPopupPanel
     private let noisePanel: MenuBarPopupPanel
     private var noiseHost: NSHostingView<AnyView>?
@@ -115,7 +154,6 @@ final class NativeMenuBarController: NSObject {
     private var visibilityObservation: NSKeyValueObservation?
     private var localMonitor: Any?
     private var globalMonitor: Any?
-    private var statusMouseUpMonitor: Any?
     private var hostingView: NSHostingView<AnyView>?
     private var contentSize = CGSize.zero
     private var applyingVisibility = false
@@ -135,17 +173,21 @@ final class NativeMenuBarController: NSObject {
                                            checkForUpdates: delegate.checkForUpdates))
         }
         item = statusItem ?? NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        statusButton = PersistentStatusButton(frame: NSRect(x: 0, y: 0, width: 30, height: NSStatusBar.system.thickness))
         super.init()
+        item.view = statusButton
+        item.target = self
+        item.action = #selector(togglePopup)
         if statusItem == nil { item.autosaveName = "PixelBudsBar" }
         item.behavior = [.removalAllowed]
         self.panel.setAccessibilityLabel("Headphones")
-        if let button = item.button {
+        do {
+            let button = statusButton
             button.target = self
             button.action = #selector(togglePopup)
             button.sendAction(on: .leftMouseDown)
-            // AppKit clears the pressed highlight at the end of mouse tracking.
-            // Keep selection in button state for native and accessibility consumers.
-            (button.cell as? NSButtonCell)?.showsStateBy = .changeBackgroundCellMask
+            button.isBordered = false
+            button.setButtonType(.toggle)
             button.imagePosition = .imageOnly
             button.postsFrameChangedNotifications = true
             let appearance = StatusAppearanceView(frame: .zero)
@@ -158,14 +200,18 @@ final class NativeMenuBarController: NSObject {
         }
         delegate.$statusImage.combineLatest(delegate.$statusDescription)
             .sink { [weak self] image, description in
-                self?.item.button?.image = image
-                self?.updateStatusSelection()
-                self?.item.button?.toolTip = description
-                self?.item.button?.setAccessibilityLabel(description)
+                guard let self else { return }
+                self.statusButton.image = image
+                let width = image.size.width + 12
+                self.statusButton.setFrameSize(NSSize(width: width, height: NSStatusBar.system.thickness))
+                self.item.length = width
+                self.updateStatusSelection()
+                self.statusButton.toolTip = description
+                self.statusButton.setAccessibilityLabel(description)
                 // The menu bar exports a proxy item whose AXTitle and AXHelp
                 // use these attributes rather than the image-only button title.
-                self?.item.button?.setAccessibilityTitle(description)
-                self?.item.button?.setAccessibilityHelp(description)
+                self.statusButton.setAccessibilityTitle(description)
+                self.statusButton.setAccessibilityHelp(description)
                 DispatchQueue.main.async { [weak self] in self?.reposition() }
             }.store(in: &subscriptions)
         delegate.$statusIsInserted.sink { [weak self] inserted in
@@ -195,20 +241,14 @@ final class NativeMenuBarController: NSObject {
             .sink { [weak self] _ in self?.dismiss() }.store(in: &subscriptions)
         NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)
             .sink { [weak self] _ in self?.reposition() }.store(in: &subscriptions)
-        NotificationCenter.default.publisher(for: NSView.frameDidChangeNotification, object: item.button)
+        NotificationCenter.default.publisher(for: NSView.frameDidChangeNotification, object: statusButton)
             .sink { [weak self] _ in self?.reposition() }.store(in: &subscriptions)
         NotificationCenter.default.publisher(for: NSWindow.didMoveNotification)
             .sink { [weak self] notification in
-                guard let self, notification.object as? NSWindow === self.item.button?.window else { return }
+                guard let self, notification.object as? NSWindow === self.statusButton.window else { return }
                 self.reposition()
             }.store(in: &subscriptions)
         self.panel.dismissPopup = { [weak self] in self?.dismiss() }
-        statusMouseUpMonitor = NSEvent.addLocalMonitorForEvents(matching: .leftMouseUp) { [weak self] event in
-            // Status-button tracking clears its pressed highlight after delivering
-            // mouse-up. Restore native selection once that tracking has returned.
-            DispatchQueue.main.async { [weak self] in self?.updateStatusSelection() }
-            return event
-        }
     }
 
     @objc func togglePopup() {
@@ -242,30 +282,32 @@ final class NativeMenuBarController: NSObject {
             self?.handleMouseDown(event)
             return event
         }
-        globalMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown, .leftMouseUp]) { [weak self] event in
-            guard let self else { return }
-            if event.type == .leftMouseUp {
-                // The menu bar may deliver its proxy button's tracking in another process.
-                DispatchQueue.main.async { [weak self] in self?.updateStatusSelection() }
-            } else if !self.statusButtonContains(NSEvent.mouseLocation) {
-                self.dismiss()
-            }
+        globalMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown]) { [weak self] event in
+            self?.handleGlobalMouseEvent(event)
         }
     }
 
+    func handleGlobalMouseEvent(_ event: NSEvent) {
+        // A delayed global callback must use the click's position, even
+        // if the pointer has already moved away from the status item.
+        let point: NSPoint
+        if let click = event.cgEvent, let primary = NSScreen.screens.first {
+            point = MenuBarPopupGeometry.screenPoint(quartz: click.location, primaryScreen: primary.frame)
+        } else {
+            point = event.locationInWindow
+        }
+        if !statusButtonContains(point) { dismiss() }
+    }
+
     private func statusButtonContains(_ point: NSPoint) -> Bool {
-        guard let button = item.button, let window = button.window else { return false }
+        let button = statusButton
+        guard let window = button.window else { return false }
         return window.convertToScreen(button.convert(button.bounds, to: nil)).contains(point)
     }
 
     private func updateStatusSelection() {
-        let selected = panel.isVisible || noisePanel.isVisible
-        item.button?.state = selected ? .on : .off
-        item.button?.isHighlighted = selected
-        DispatchQueue.main.async { [weak self] in
-            guard let self else { return }
-            self.item.button?.isHighlighted = self.panel.isVisible || self.noisePanel.isVisible
-        }
+        statusButton.state = panel.isVisible || noisePanel.isVisible ? .on : .off
+        statusButton.needsDisplay = true
     }
 
     func handleMouseDown(_ event: NSEvent) {
@@ -275,7 +317,8 @@ final class NativeMenuBarController: NSObject {
             if current === panel { return }
             window = current.parent
         }
-        if let button = item.button, event.window === button.window,
+        let button = statusButton
+        if event.window === button.window,
            button.convert(button.bounds, to: nil).contains(event.locationInWindow) { return }
         dismiss()
     }
@@ -311,8 +354,8 @@ final class NativeMenuBarController: NSObject {
     }
 
     private func repositionNoiseHUD() {
-        guard let host = noiseHost, let button = item.button,
-              let window = button.window, let screen = window.screen else { return }
+        let button = statusButton
+        guard let host = noiseHost, let window = button.window, let screen = window.screen else { return }
         let anchor = window.convertToScreen(button.convert(button.bounds, to: nil))
         noisePanel.setFrame(MenuBarPopupGeometry.frame(contentSize: host.fittingSize, button: anchor,
             screen: screen.frame, visible: screen.visibleFrame), display: true)
@@ -321,8 +364,8 @@ final class NativeMenuBarController: NSObject {
 
     private func reposition() {
         repositionNoiseHUD()
-        guard let button = item.button, let window = button.window, let screen = window.screen,
-              hostingView != nil else { return }
+        let button = statusButton
+        guard let window = button.window, let screen = window.screen, hostingView != nil else { return }
         let anchor = window.convertToScreen(button.convert(button.bounds, to: nil))
         panel.setFrame(MenuBarPopupGeometry.frame(contentSize: contentSize, button: anchor,
                                                   screen: screen.frame, visible: screen.visibleFrame), display: true)
@@ -352,10 +395,6 @@ final class NativeMenuBarController: NSObject {
 
     func invalidate() {
         dismiss()
-        if let statusMouseUpMonitor {
-            NSEvent.removeMonitor(statusMouseUpMonitor)
-            self.statusMouseUpMonitor = nil
-        }
         visibilityObservation = nil
         subscriptions.removeAll()
         NSStatusBar.system.removeStatusItem(item)

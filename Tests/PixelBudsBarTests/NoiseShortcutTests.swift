@@ -189,7 +189,7 @@ final class NoiseShortcutTests: XCTestCase {
             settle()
             XCTAssertTrue(controller.isNoiseHUDVisible)
             XCTAssertFalse(controller.isPopupVisible)
-            XCTAssertTrue(item.button?.isHighlighted == true)
+            XCTAssertTrue(controller.statusButton.state == .on)
             XCTAssertGreaterThanOrEqual(hud.frame.width, 292)
             XCTAssertEqual(hud.frame.height, 64)
             if #available(macOS 26.0, *) {
@@ -220,13 +220,13 @@ final class NoiseShortcutTests: XCTestCase {
         XCTAssertTrue(controller.isNoiseHUDVisible, "The old timer must not close a newer HUD")
         settle(0.25)
         XCTAssertFalse(controller.isNoiseHUDVisible)
-        XCTAssertFalse(item.button?.isHighlighted == true)
+        XCTAssertFalse(controller.statusButton.state == .on)
         controller.showNoiseHUD(.aware)
         settle(1.7)
         XCTAssertTrue(controller.isNoiseHUDVisible, "Default feedback should remain visible for about two seconds")
         settle(0.45)
         XCTAssertFalse(controller.isNoiseHUDVisible)
-        XCTAssertFalse(item.button?.isHighlighted == true)
+        XCTAssertFalse(controller.statusButton.state == .on)
         controller.showNoiseHUD(.aware)
         settle()
         for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
@@ -239,11 +239,11 @@ final class NoiseShortcutTests: XCTestCase {
         settle()
         XCTAssertTrue(controller.isPopupVisible)
         XCTAssertFalse(controller.isNoiseHUDVisible)
-        XCTAssertTrue(item.button?.isHighlighted == true)
+        XCTAssertTrue(controller.statusButton.state == .on)
         controller.showNoiseHUD(.active)
         XCTAssertFalse(controller.isNoiseHUDVisible)
         XCTAssertTrue(controller.isPopupVisible)
         controller.dismiss()
-        XCTAssertFalse(item.button?.isHighlighted == true)
+        XCTAssertFalse(controller.statusButton.state == .on)
     }
 }
