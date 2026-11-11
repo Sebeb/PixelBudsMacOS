@@ -194,8 +194,10 @@ final class NoiseShortcutTests: XCTestCase {
             XCTAssertEqual(hud.frame.height, 64)
             if #available(macOS 26.0, *) {
                 let glass = try XCTUnwrap(hud.contentView as? NSGlassEffectView)
+                XCTAssertEqual(glass.style, .clear)
                 XCTAssertEqual(glass.cornerRadius, 32)
                 XCTAssertTrue(glass.contentView === hud.popupContent)
+                XCTAssertFalse(hud.hasShadow)
             }
             try FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)
             let capture = Process()

@@ -22,7 +22,8 @@ enum MenuBarPopupGeometry {
         NSPoint(x: point.x, y: primaryScreen.maxY - point.y)
     }
 
-    static func frame(contentSize: CGSize, button: CGRect, screen: CGRect, visible: CGRect) -> CGRect {
+    static func frame(contentSize: CGSize, button: CGRect, screen: CGRect, visible: CGRect,
+                      gap: CGFloat = gap) -> CGRect {
         let top = min(button.minY - gap, screen.maxY)
         let width = min(contentSize.width, screen.width)
         let height = min(contentSize.height, max(0, top - visible.minY))
@@ -48,13 +49,69 @@ private final class MenuBarPopupMaterial: NSVisualEffectView {
 }
 
 @MainActor
+private final class NoiseHUDGlassContent: NSView {
+    private let rim = CAGradientLayer()
+    private let outline = CAShapeLayer()
+    private let softRim = CAShapeLayer()
+    private let innerRim = CAShapeLayer()
+
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        wantsLayer = true
+        let reflection = NSColor.white.withAlphaComponent(0.28).cgColor
+        rim.colors = [reflection, NSColor.clear.cgColor, NSColor.clear.cgColor, reflection]
+        rim.locations = [0, 0.35, 0.65, 1]
+        rim.startPoint = CGPoint(x: 0.5, y: 1)
+        rim.endPoint = CGPoint(x: 0.5, y: 0)
+        rim.cornerRadius = 32
+        rim.masksToBounds = true
+        let mask = CALayer()
+        for stroke in [softRim, innerRim, outline] {
+            stroke.fillColor = nil
+            stroke.strokeColor = NSColor.white.cgColor
+            mask.addSublayer(stroke)
+        }
+        softRim.lineWidth = 5
+        softRim.opacity = 0.05
+        innerRim.lineWidth = 2.5
+        innerRim.opacity = 0.12
+        outline.lineWidth = 0.75
+        rim.mask = mask
+        layer?.addSublayer(rim)
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override func layout() {
+        super.layout()
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        rim.frame = bounds
+        rim.mask?.frame = rim.bounds
+        let inset = outline.lineWidth / 2
+        let path = CGPath(roundedRect: bounds.insetBy(dx: inset, dy: inset),
+                          cornerWidth: 32 - inset, cornerHeight: 32 - inset, transform: nil)
+        for stroke in [softRim, innerRim, outline] {
+            stroke.frame = rim.bounds
+            stroke.path = path
+        }
+        CATransaction.commit()
+    }
+}
+
+@MainActor
 final class MenuBarPopupPanel: NSPanel {
     var dismissPopup: (() -> Void)?
-    let popupContent = NSView()
+    let popupContent: NSView
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
 
     init(material effect: NSVisualEffectView.Material = .menu) {
+        if #available(macOS 26.0, *), effect == .hudWindow {
+            popupContent = NoiseHUDGlassContent(frame: .zero)
+        } else {
+            popupContent = NSView()
+        }
         super.init(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel],
                    backing: .buffered, defer: false)
         isReleasedWhenClosed = false
@@ -65,8 +122,11 @@ final class MenuBarPopupPanel: NSPanel {
         collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
         if #available(macOS 26.0, *) {
             let glass = NSGlassEffectView()
-            glass.style = .regular
+            glass.style = effect == .hudWindow ? .clear : .regular
             glass.cornerRadius = effect == .hudWindow ? 32 : 26
+            // WindowServer's borderless-window shadow adds a dark perimeter
+            // around the glass. Passive system feedback uses a light rim instead.
+            if effect == .hudWindow { hasShadow = false }
             glass.contentView = popupContent
             contentView = glass
         } else {
@@ -358,7 +418,7 @@ final class NativeMenuBarController: NSObject {
         guard let host = noiseHost, let window = button.window, let screen = window.screen else { return }
         let anchor = window.convertToScreen(button.convert(button.bounds, to: nil))
         noisePanel.setFrame(MenuBarPopupGeometry.frame(contentSize: host.fittingSize, button: anchor,
-            screen: screen.frame, visible: screen.visibleFrame), display: true)
+            screen: screen.frame, visible: screen.visibleFrame, gap: 15), display: true)
         host.frame = noisePanel.popupContent.bounds
     }
 

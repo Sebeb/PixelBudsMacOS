@@ -195,7 +195,9 @@ The host owns one `NativeMenuBarController` from launch until termination.
 AppKit lays out its `NSStatusItem`; an arrowless `NSPanel` provides rounded menu
 glass on macOS 26 and later, with visual-effect material on older systems,
 without relying on SwiftUI window internals. The compact noise notification uses
-a 64-point capsule, 24-point mode glyph and 13-point semibold system text. Glass
+clear glass in a 64-point capsule, a 24-point mode glyph and 13-point semibold
+system text. It sits 15 points below the status button and uses a thin graduated
+light rim instead of the dark perimeter added by a borderless window's shadow. Glass
 owns its content through `NSGlassEffectView.contentView`; the hosting view stays
 inside that content container so it renders above the glass. The status item
 embeds a native button view which paints its selected capsule explicitly. This
